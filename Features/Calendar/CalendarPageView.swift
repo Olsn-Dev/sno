@@ -2,33 +2,33 @@ import SwiftUI
 
 struct DayHeader: View {
     let day: Date
-    @Environment(\.accent) private var accent
 
     var body: some View {
         let today = Swedish.calendar.isDateInToday(day)
         VStack(spacing: 3) {
             Text(verbatim: Swedish.string(day, .dateTime.weekday(.abbreviated)).capitalized)
                 .font(.app(11, today ? .bold : .regular))
+                .foregroundStyle(today ? Paint.ink : .muted)
             Text(verbatim: Swedish.string(day, .dateTime.day()))
                 .font(.app(14, today ? .bold : .regular))
                 .padding(.horizontal, 12).padding(.vertical, 2)
-                .background(today ? accent : .clear, in: Capsule())
+                .foregroundStyle(today ? Paint.onAccent : .muted)
+                .background(today ? Paint.accent : .clear, in: Capsule())
         }
-        .foregroundStyle(today ? Color.ink : .muted)
     }
 }
 
 /// Block style encodes the source: white = TimeEdit, dark = Apple Calendar, gold = Canvas.
 struct EventStyle {
-    let fill: Color
-    let text: Color
+    let fill: Paint
+    let text: Paint
     let name: LocalizedStringKey
 
-    static func of(_ source: EventSource, accent: Color) -> EventStyle {
+    static func of(_ source: EventSource) -> EventStyle {
         switch source {
-        case .timeEdit: EventStyle(fill: .white.opacity(0.82), text: .ink, name: "TimeEdit")
-        case .appleCalendar: EventStyle(fill: .ink, text: .white, name: "Apple Kalender")
-        case .canvas: EventStyle(fill: accent, text: .ink, name: "Canvas-deadline")
+        case .timeEdit: EventStyle(fill: .inset, text: .ink, name: "TimeEdit")
+        case .appleCalendar: EventStyle(fill: .strong, text: .onStrong, name: "Apple Kalender")
+        case .canvas: EventStyle(fill: .accent, text: .onAccent, name: "Canvas-deadline")
         }
     }
 }
@@ -36,10 +36,9 @@ struct EventStyle {
 struct EventBlock: View {
     let event: EventItem
     var compact = false
-    @Environment(\.accent) private var accent
 
     var body: some View {
-        let style = EventStyle.of(event.source, accent: accent)
+        let style = EventStyle.of(event.source)
         VStack(alignment: .leading, spacing: 1) {
             Text(event.title).font(.app(compact ? 11 : 12, .semibold)).lineLimit(compact ? 1 : 2)
             Text(verbatim: compact ? Swedish.time(event.start) : "\(Swedish.time(event.start))–\(Swedish.time(event.end)) · \(event.location)")
@@ -61,7 +60,6 @@ struct CalendarPageView: View {
     private static let hourHeight: CGFloat = 58
 
     @Environment(AppState.self) private var state
-    @Environment(\.accent) private var accent
     @State private var offset = 0
 
     var body: some View {
@@ -87,12 +85,13 @@ struct CalendarPageView: View {
                 Text(verbatim: Swedish.string(week[0], .dateTime.month(.wide).year()).capitalized)
                     .font(.app(12, .medium))
                     .padding(.horizontal, 14).padding(.vertical, 6)
-                    .background(accent, in: Capsule())
+                    .foregroundStyle(Paint.onAccent)
+                    .background(Paint.accent, in: Capsule())
                 Spacer()
                 Text("Vecka \(Swedish.calendar.component(.weekOfYear, from: week[0]))").font(.app(15, .semibold))
                 Spacer()
                 ForEach(EventSource.allCases, id: \.self) { source in
-                    let style = EventStyle.of(source, accent: accent)
+                    let style = EventStyle.of(source)
                     HStack(spacing: 5) {
                         Circle().fill(style.fill).frame(width: 9, height: 9)
                         Text(style.name).font(.app(11))
@@ -107,7 +106,7 @@ struct CalendarPageView: View {
                 VStack(spacing: 0) {
                     ForEach(Self.firstHour..<Self.lastHour, id: \.self) { hour in
                         Text(verbatim: String(format: "%02d:00", hour))
-                            .font(.app(11)).foregroundStyle(Color.muted)
+                            .font(.app(11)).foregroundStyle(Paint.muted)
                             .frame(width: 44, height: Self.hourHeight, alignment: .topLeading)
                     }
                 }
@@ -148,7 +147,7 @@ struct CalendarPageView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .background(today ? accent.opacity(0.16) : .clear)
+        .background(today ? Paint.accent.opacity(0.14) : .clear)
     }
 
     private var upNext: some View {
@@ -158,27 +157,27 @@ struct CalendarPageView: View {
                 HStack {
                     Text("Härnäst").font(.app(20, .medium))
                     Spacer()
-                    Text(next.count, format: .number).font(.app(12, .bold)).foregroundStyle(.white)
-                        .padding(.horizontal, 11).padding(.vertical, 4).background(Color.ink, in: Capsule())
+                    Text(next.count, format: .number).font(.app(12, .bold)).foregroundStyle(Paint.onStrong)
+                        .padding(.horizontal, 11).padding(.vertical, 4).background(Paint.strong, in: Capsule())
                 }
                 ForEach(next) { event in
                     HStack(spacing: 14) {
                         VStack(alignment: .leading) {
                             Text(verbatim: Swedish.string(event.start, .dateTime.weekday(.abbreviated)).capitalized).font(.app(13, .semibold))
-                            Text(verbatim: Swedish.time(event.start)).font(.app(11)).foregroundStyle(Color.muted)
+                            Text(verbatim: Swedish.time(event.start)).font(.app(11)).foregroundStyle(Paint.muted)
                         }
                         .frame(width: 46, alignment: .leading)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(event.title).font(.app(13, .semibold)).lineLimit(1)
-                            Text(event.location).font(.app(11)).foregroundStyle(Color.muted).lineLimit(1)
+                            Text(event.location).font(.app(11)).foregroundStyle(Paint.muted).lineLimit(1)
                         }
                         Spacer(minLength: 0)
-                        Circle().fill(EventStyle.of(event.source, accent: accent).fill).frame(width: 12, height: 12)
+                        Circle().fill(EventStyle.of(event.source).fill).frame(width: 12, height: 12)
                     }
                     .padding(12)
-                    .background(.white.opacity(0.32), in: RoundedRectangle(cornerRadius: 17))
+                    .background(Paint.inset, in: RoundedRectangle(cornerRadius: 17))
                 }
-                if next.isEmpty { Text("Inget mer den här veckan").font(.app(13)).foregroundStyle(Color.muted) }
+                if next.isEmpty { MascotEmpty(pose: .sleeping, text: "Inget mer den här veckan", size: 80) }
             }
         }
         .fixedSize(horizontal: false, vertical: true)

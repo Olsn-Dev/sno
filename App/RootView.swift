@@ -3,11 +3,13 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppState.self) private var state
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @State private var keyMonitor: Any?
 
     var body: some View {
+        let theme = state.theme.theme(systemIsDark: colorScheme == .dark)
         ZStack {
-            RoomBackground(aura: state.aura)
+            SnowBackground(theme: theme, glow: state.aura)
             GeometryReader { geo in
                 // Lay out on a larger canvas and scale it down: the "viewport zoom" setting.
                 let zoom = state.zoom
@@ -17,9 +19,10 @@ struct RootView: View {
                     .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
             }
         }
-        .environment(\.accent, state.accent.color)
         .environment(\.motionDisabled, state.reducedMotion || systemReduceMotion)
-        .foregroundStyle(Color.ink)
+        .foregroundStyle(Paint.ink)
+        .environment(\.theme, theme)
+        .onChange(of: state.theme, initial: true) { NSApp.appearance = state.theme.appearance }
         .onAppear(perform: installKeyMonitor)
         .onDisappear {
             if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }

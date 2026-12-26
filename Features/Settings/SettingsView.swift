@@ -8,26 +8,14 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var state = state
         VStack(alignment: .leading, spacing: 18) {
-            PageHeader(title: Text("Inställningar"), subtitle: Text("Färg, zoom, rörelse och data.")) { EmptyView() }
+            PageHeader(title: Text("Inställningar"), subtitle: Text("Tema, zoom, rörelse och data.")) { EmptyView() }
             HStack(alignment: .top, spacing: 18) {
                 Card {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("Accentfärg och zoom").font(.app(20, .medium))
+                        Text("Tema och zoom").font(.app(20, .medium))
                         HStack {
-                            ForEach(Accent.allCases) { accent in
-                                Button { state.accent = accent } label: {
-                                    HStack(spacing: 7) {
-                                        Circle().fill(accent.color).frame(width: 13, height: 13)
-                                        Text(accent.name)
-                                    }
-                                    .font(.app(12, .medium))
-                                    .padding(.horizontal, 15).frame(height: 38)
-                                    .background(.white.opacity(state.accent == accent ? 0.9 : 0.4), in: Capsule())
-                                    .overlay(Capsule().strokeBorder(state.accent == accent ? accent.color : .white, lineWidth: 1.5))
-                                    .contentShape(Capsule())
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityAddTraits(state.accent == accent ? .isSelected : [])
+                            ForEach(ThemeChoice.allCases) { choice in
+                                themeButton(choice)
                             }
                         }
                         row("Zoom", "Mindre värde visar mer av tavlan") {
@@ -35,7 +23,7 @@ struct SettingsView: View {
                                 Text($0, format: .percent.precision(.fractionLength(0)))
                             }
                         }
-                        row("Varmt glasskimmer", "Gyllene ljus över bakgrunden") { toggle("Varmt glasskimmer", $state.aura) }
+                        row("Bakgrundsljus", "Sken och norrsken på himlen") { toggle("Bakgrundsljus", $state.aura) }
                         row("Minska rörelse", "Hoppa över animationerna. Systeminställningen gäller alltid.") {
                             toggle("Minska rörelse", $state.reducedMotion)
                         }
@@ -59,10 +47,10 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Data").font(.app(20, .medium))
                     Text("\(state.courses.count) kurser · \(state.tasks.count) uppgifter · \(state.events.count) händelser · \(state.mails.count) mejl")
-                        .font(.app(12)).foregroundStyle(Color.muted)
+                        .font(.app(12)).foregroundStyle(Paint.muted)
                     HStack {
                         PillButton(title: "Återställ demodata", icon: "arrow.counterclockwise") { confirmReset = true }
-                        Text("Export kommer i milstolpe 6.").font(.app(12)).foregroundStyle(Color.muted)
+                        Text("Export kommer i milstolpe 6.").font(.app(12)).foregroundStyle(Paint.muted)
                     }
                 }
             }
@@ -74,32 +62,57 @@ struct SettingsView: View {
         }
     }
 
+    private func themeButton(_ choice: ThemeChoice) -> some View {
+        let selected = state.theme == choice
+        let swatches = choice == .automatic
+            ? [Theme.nysno.accent, Theme.polarnatt.strong]
+            : [choice.theme(systemIsDark: false).strong, choice.theme(systemIsDark: false).accent]
+        return Button { state.theme = choice } label: {
+            HStack(spacing: 8) {
+                HStack(spacing: -4) {
+                    ForEach(swatches.indices, id: \.self) { index in
+                        Circle().fill(swatches[index]).frame(width: 14, height: 14)
+                            .overlay(Circle().strokeBorder(.gray.opacity(0.4)))
+                    }
+                }
+                Text(choice.name)
+            }
+            .font(.app(12, .medium))
+            .padding(.horizontal, 15).frame(height: 38)
+            .background(selected ? Paint.inset : .clear, in: Capsule())
+            .overlay(Capsule().strokeBorder(selected ? Paint.accentInk : .line, lineWidth: selected ? 2 : 1))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
     private func row(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, @ViewBuilder control: () -> some View) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.app(13, .semibold))
-                Text(detail).font(.app(11)).foregroundStyle(Color.muted)
+                Text(detail).font(.app(11)).foregroundStyle(Paint.muted)
             }
             Spacer()
             control()
         }
         .padding(14)
-        .background(.white.opacity(0.38), in: RoundedRectangle(cornerRadius: 18))
+        .background(Paint.inset, in: RoundedRectangle(cornerRadius: 18))
     }
 
     private func toggle(_ label: LocalizedStringKey, _ isOn: Binding<Bool>) -> some View {
-        Toggle(label, isOn: isOn).labelsHidden().toggleStyle(.switch).tint(.ink)
+        Toggle(label, isOn: isOn).labelsHidden().toggleStyle(.switch).tint(Paint.accentInk)
     }
 
     private func shortcut(_ keys: String, _ title: LocalizedStringKey) -> some View {
         HStack(spacing: 14) {
             Text(verbatim: keys).font(.app(11, .bold))
                 .frame(width: 60, height: 22)
-                .background(Color.ink.opacity(0.09), in: RoundedRectangle(cornerRadius: 7))
+                .background(Paint.ink.opacity(0.09), in: RoundedRectangle(cornerRadius: 7))
             Text(title).font(.app(13))
             Spacer()
         }
         .padding(10)
-        .background(.white.opacity(0.38), in: RoundedRectangle(cornerRadius: 14))
+        .background(Paint.inset, in: RoundedRectangle(cornerRadius: 14))
     }
 }

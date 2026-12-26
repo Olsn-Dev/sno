@@ -2,18 +2,17 @@ import SwiftUI
 
 struct CourseProgressCard: View {
     @Environment(AppState.self) private var state
-    @Environment(\.accent) private var accent
 
     var body: some View {
         let average = state.courses.map(\.progress).reduce(0, +) / Double(max(1, state.courses.count))
         Card {
             VStack(alignment: .leading, spacing: 14) {
-                Text("KURSFRAMSTEG").font(.app(11, .semibold)).foregroundStyle(Color.muted)
+                Text("KURSFRAMSTEG").font(.app(11, .semibold)).foregroundStyle(Paint.muted)
                 Text(average, format: .percent.precision(.fractionLength(0))).font(.app(32, .medium))
                 HStack(alignment: .bottom) {
                     ForEach(Array(state.courses.prefix(6).enumerated()), id: \.element.id) { index, course in
                         VStack(spacing: 8) {
-                            PillBar(fraction: course.progress, fill: index == 0 ? accent : .ink, width: 28)
+                            PillBar(fraction: course.progress, fill: index == 0 ? .accent : .strong, width: 28)
                             Text(verbatim: String(course.name.prefix(4))).font(.app(11, index == 0 ? .bold : .regular))
                         }
                         .frame(maxWidth: .infinity)
@@ -27,7 +26,6 @@ struct CourseProgressCard: View {
 
 struct StudyLoadCard: View {
     @Environment(AppState.self) private var state
-    @Environment(\.accent) private var accent
 
     var body: some View {
         let week = Swedish.week(of: .now)
@@ -42,7 +40,7 @@ struct StudyLoadCard: View {
                 }
                 HStack(spacing: 10) {
                     Text("\(hours.reduce(0, +).formatted(.number.precision(.fractionLength(0...1)))) h").font(.app(36, .light))
-                    Text("schemalagt\nden här veckan").font(.app(12)).foregroundStyle(Color.muted)
+                    Text("schemalagt\nden här veckan").font(.app(12)).foregroundStyle(Paint.muted)
                 }
                 HStack(alignment: .bottom) {
                     ForEach(week.indices, id: \.self) { index in
@@ -50,11 +48,11 @@ struct StudyLoadCard: View {
                         VStack(spacing: 7) {
                             GeometryReader { geo in
                                 Capsule()
-                                    .fill(today ? accent : .ink.opacity(hours[index] == peak ? 0.85 : 0.45))
+                                    .fill(today ? Paint.accent : .ink.opacity(hours[index] == peak ? 0.85 : 0.45))
                                     .frame(width: 10, height: max(10, geo.size.height * hours[index] / peak))
                                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                             }
-                            Circle().fill(Color.ink.opacity(hours[index] > 0 ? 1 : 0.2)).frame(width: 6, height: 6)
+                            Circle().fill(Paint.ink.opacity(hours[index] > 0 ? 1 : 0.2)).frame(width: 6, height: 6)
                             Text(verbatim: Swedish.string(week[index], .dateTime.weekday(.narrow))).font(.app(11))
                         }
                     }
@@ -81,9 +79,10 @@ struct FocusTimerCard: View {
                     ZStack {
                         TickRing(progress: 1 - left / Self.length)
                         VStack(spacing: 0) {
+                            Mascot(pose: endsAt == nil ? .calm : .determined, size: 54)
                             Text(verbatim: String(format: "%02d:%02d", Int(left.rounded()) / 60, Int(left.rounded()) % 60))
                                 .font(.app(34, .medium)).monospacedDigit()
-                            Text("Fokuspass 25 min").font(.app(11)).foregroundStyle(Color.muted)
+                            Text("Snø vaktar").font(.app(11)).foregroundStyle(Paint.muted)
                         }
                     }
                 }
@@ -113,7 +112,6 @@ struct FocusTimerCard: View {
 
 struct StatusSplitCard: View {
     @Environment(AppState.self) private var state
-    @Environment(\.accent) private var accent
 
     private func share(_ status: Assignment.Status) -> Double {
         let all = state.courses.flatMap(\.assignments)
@@ -134,21 +132,21 @@ struct StatusSplitCard: View {
             GeometryReader { geo in
                 let width: CGFloat = geo.size.width - 12
                 HStack(spacing: 6) {
-                    segment("Att göra", open, width * open) { accent }
-                    segment("Skickat", sent, width * sent) { Color.ink }
-                    segment("Klart", graded, width * graded) { Hatch() }
+                    segment("Att göra", open, width * open, .onAccent) { Rectangle().fill(Paint.accent) }
+                    segment("Skickat", sent, width * sent, .onStrong) { Rectangle().fill(Paint.strong) }
+                    segment("Klart", graded, width * graded, .ink) { Hatch() }
                 }
             }
         }
         .padding(.horizontal, 6)
     }
 
-    private func segment(_ title: LocalizedStringKey, _ share: Double, _ width: CGFloat,
+    private func segment(_ title: LocalizedStringKey, _ share: Double, _ width: CGFloat, _ text: Paint,
                          @ViewBuilder fill: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(share, format: .percent.precision(.fractionLength(0))).font(.app(11)).foregroundStyle(Color.ink)
+            Text(share, format: .percent.precision(.fractionLength(0))).font(.app(11)).foregroundStyle(Paint.ink)
             Text(title).font(.app(12, .medium)).lineLimit(1)
-                .foregroundStyle(title == "Skickat" ? Color.white : .ink)
+                .foregroundStyle(text)
                 .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
                 .background(fill())
@@ -160,7 +158,6 @@ struct StatusSplitCard: View {
 
 struct TodayTasksCard: View {
     @Environment(AppState.self) private var state
-    @Environment(\.accent) private var accent
 
     var body: some View {
         let today = state.tasks.filter { Swedish.calendar.isDateInToday($0.due) }.sorted { $0.due < $1.due }
@@ -169,16 +166,19 @@ struct TodayTasksCard: View {
                 HStack {
                     Text("Dagens uppgifter").font(.app(19, .medium))
                     Spacer()
-                    Text(verbatim: "\(today.filter(\.done).count)/\(today.count)").font(.app(30, .light)).foregroundStyle(accent)
+                    Text(verbatim: "\(today.filter(\.done).count)/\(today.count)").font(.app(30, .light)).foregroundStyle(Paint.accentOnStrong)
                 }
                 .padding(.bottom, 8)
                 ScrollView {
                     VStack(spacing: 4) {
+                        if today.allSatisfy(\.done) {
+                            MascotEmpty(pose: .cheering, text: "Allt klart för i dag!", size: 72, paint: .onStrong)
+                        }
                         ForEach(today) { task in
                             HStack(spacing: 12) {
                                 Image(systemName: task.done ? "checkmark.circle" : "circle.dashed")
                                     .frame(width: 40, height: 40)
-                                    .background(.white.opacity(0.08), in: Circle())
+                                    .background(Paint.onStrong.opacity(0.09), in: Circle())
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(task.title).font(.app(13, .medium)).strikethrough(task.done).lineLimit(1)
                                     Text(verbatim: [Swedish.time(task.due), task.tag].compactMap(\.self).joined(separator: " · "))
@@ -196,7 +196,7 @@ struct TodayTasksCard: View {
                     Label("Lägg till uppgift", systemImage: "plus")
                         .font(.app(13, .medium))
                         .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 14))
+                        .background(Paint.onStrong.opacity(0.1), in: RoundedRectangle(cornerRadius: 14))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -208,7 +208,6 @@ struct TodayTasksCard: View {
 struct AccordionCard: View {
     private enum Section { case courses, deadlines }
     @Environment(AppState.self) private var state
-    @Environment(\.accent) private var accent
     @Environment(\.motionDisabled) private var motionDisabled
     @State private var open: Section? = .deadlines
 
@@ -253,7 +252,7 @@ struct AccordionCard: View {
             withAnimation(motionDisabled ? nil : .snappy) { open = open == section ? nil : section }
         } label: {
             HStack(spacing: 10) {
-                Circle().fill(open == section ? accent : .ink.opacity(0.4)).frame(width: 9, height: 9)
+                Circle().fill(open == section ? Paint.accent : .ink.opacity(0.4)).frame(width: 9, height: 9)
                 Text(title).font(.app(14, .medium))
                 Spacer()
                 Image(systemName: open == section ? "chevron.up" : "chevron.down").font(.system(size: 11))
@@ -270,12 +269,12 @@ struct AccordionCard: View {
                 ForEach(items.indices, id: \.self) { index in
                     HStack(spacing: 12) {
                         Image(systemName: icon)
-                            .foregroundStyle(accent)
+                            .foregroundStyle(Paint.accentOnStrong)
                             .frame(width: 40, height: 40)
-                            .background(Color.ink, in: RoundedRectangle(cornerRadius: 13))
+                            .background(Paint.strong, in: RoundedRectangle(cornerRadius: 13))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(items[index].title).font(.app(13, .medium)).lineLimit(1)
-                            Text(items[index].detail).font(.app(11)).foregroundStyle(Color.muted).lineLimit(1)
+                            Text(items[index].detail).font(.app(11)).foregroundStyle(Paint.muted).lineLimit(1)
                         }
                         Spacer(minLength: 0)
                     }

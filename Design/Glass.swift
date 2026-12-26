@@ -4,6 +4,7 @@ import SwiftUI
 /// because glass cannot sample other glass and nested glass turns muddy.
 struct ShellGlass: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.theme) private var theme
     var radius: CGFloat = 40
 
     func body(content: Content) -> some View {
@@ -13,25 +14,24 @@ struct ShellGlass: ViewModifier {
                 if reduceTransparency {
                     shape.fill(.ultraThinMaterial)
                 } else {
-                    Color.clear.glassEffect(.clear.tint(Color(hex: 0xE9D3AC).opacity(0.12)), in: shape)
+                    Color.clear.glassEffect(.clear.tint(theme.glassTint), in: shape)
                 }
             }
-            .overlay { shape.strokeBorder(.white.opacity(0.75), lineWidth: 1.2).allowsHitTesting(false) }
+            .overlay { shape.strokeBorder(Paint.surface.opacity(0.8), lineWidth: 1.2).allowsHitTesting(false) }
     }
 }
 
 /// Frosted card on top of the shell.
 struct Frost: ViewModifier {
     var radius: CGFloat = 28
-    var opacity: Double = 0.24
+    var opacity: Double = 0.78
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         content
-            .background(.white.opacity(opacity), in: shape)
+            .background(Paint.surface.opacity(opacity), in: shape)
             .overlay {
-                shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.9), .white.opacity(0.25)],
-                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                shape.strokeBorder(Paint.line, lineWidth: 1)
                     .allowsHitTesting(false)
             }
     }
@@ -55,7 +55,7 @@ struct Entrance: ViewModifier {
 
 extension View {
     func shellGlass(radius: CGFloat = 40) -> some View { modifier(ShellGlass(radius: radius)) }
-    func frost(radius: CGFloat = 28, opacity: Double = 0.24) -> some View {
+    func frost(radius: CGFloat = 28, opacity: Double = 0.78) -> some View {
         modifier(Frost(radius: radius, opacity: opacity))
     }
     func entrance(_ index: Int) -> some View { modifier(Entrance(index: index)) }

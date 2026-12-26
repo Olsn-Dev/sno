@@ -5,8 +5,12 @@ struct DashboardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            PageHeader(title: Text("Hej, \(state.userName)")) {
-                PillButton(title: "Ny uppgift", icon: "plus", style: .dark) { state.overlay = .newTask }
+            HStack(alignment: .bottom, spacing: 14) {
+                Mascot(pose: .greeting(hour: Swedish.calendar.component(.hour, from: .now)), size: 92)
+                PageHeader(title: Text("Hej, \(state.userName)"),
+                           subtitle: Text("Deadlines i veckan: \(state.deadlinesThisWeek). Vi tar en i taget.")) {
+                    PillButton(title: "Ny uppgift", icon: "plus", style: .dark) { state.overlay = .newTask }
+                }
             }
             KPIRow().entrance(0)
             HStack(alignment: .top, spacing: 18) {
@@ -38,7 +42,6 @@ struct DashboardView: View {
 
 private struct KPIRow: View {
     @Environment(AppState.self) private var state
-    @Environment(\.accent) private var accent
 
     var body: some View {
         let assignments = state.courses.flatMap(\.assignments)
@@ -46,8 +49,8 @@ private struct KPIRow: View {
         let share = { (status: Assignment.Status) in Double(assignments.filter { $0.status == status }.count) / total }
         let done = Double(state.tasks.filter(\.done).count) / Double(max(1, state.tasks.count))
         HStack(alignment: .bottom, spacing: 12) {
-            pill("Att göra", share(.notStarted), width: 150) { Color.ink }.foregroundStyle(.white)
-            pill("Inlämnat", share(.submitted), width: 140) { accent }
+            pill("Att göra", share(.notStarted), width: 150) { Rectangle().fill(Paint.strong) }.foregroundStyle(Paint.onStrong)
+            pill("Inlämnat", share(.submitted), width: 140) { Rectangle().fill(Paint.accent) }.foregroundStyle(Paint.onAccent)
             pill("Klara uppgifter", done, width: nil) { Hatch() }
             pill("Betygsatt", share(.graded), width: 130) { Color.clear }
             Spacer(minLength: 16)
@@ -60,14 +63,14 @@ private struct KPIRow: View {
     private func pill(_ title: LocalizedStringKey, _ value: Double, width: CGFloat?,
                       @ViewBuilder fill: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.app(12, .medium)).foregroundStyle(Color.ink)
+            Text(title).font(.app(12, .medium)).foregroundStyle(Paint.ink)
             Text(value, format: .percent.precision(.fractionLength(0)))
                 .font(.app(13, .medium))
                 .padding(.horizontal, 16)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .background(fill())
                 .clipShape(Capsule())
-                .overlay(Capsule().strokeBorder(Color.ink.opacity(0.18)))
+                .overlay(Capsule().strokeBorder(Paint.ink.opacity(0.18)))
         }
         .frame(width: width)
         .frame(maxWidth: width == nil ? .infinity : nil)
@@ -78,10 +81,11 @@ private struct KPIRow: View {
             HStack(spacing: 8) {
                 Image(systemName: icon).font(.system(size: 12))
                     .frame(width: 28, height: 28)
-                    .background(.white.opacity(0.45), in: Circle())
+                    .background(Paint.surface.opacity(0.8), in: Circle())
+                    .overlay(Circle().strokeBorder(Paint.line))
                 value.font(.app(48, .light)).fixedSize()
             }
-            Text(label).font(.app(12)).foregroundStyle(Color.muted).padding(.leading, 6)
+            Text(label).font(.app(12)).foregroundStyle(Paint.muted).padding(.leading, 6)
         }
     }
 }

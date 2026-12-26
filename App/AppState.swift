@@ -54,8 +54,8 @@ final class AppState {
     }
 
     // Appearance settings are not secrets, so UserDefaults is fine.
-    var accent: Accent = Accent(rawValue: UserDefaults.standard.string(forKey: "accent") ?? "") ?? .sunlitGold {
-        didSet { UserDefaults.standard.set(accent.rawValue, forKey: "accent") }
+    var theme: ThemeChoice = ThemeChoice(rawValue: UserDefaults.standard.string(forKey: "theme") ?? "") ?? .automatic {
+        didSet { UserDefaults.standard.set(theme.rawValue, forKey: "theme") }
     }
     var zoom: Double = UserDefaults.standard.object(forKey: "zoom") as? Double ?? 0.80 {
         didSet { UserDefaults.standard.set(zoom, forKey: "zoom") }

@@ -11,7 +11,6 @@ struct SnoApp: App {
                 .environment(\.locale, Swedish.locale)
                 .environment(\.calendar, Swedish.calendar)
                 .environment(\.timeZone, Swedish.timeZone)
-                .preferredColorScheme(.light)
                 .frame(minWidth: 1100, minHeight: 720)
         }
         .windowStyle(.hiddenTitleBar)

@@ -13,7 +13,6 @@ extension TaskSection {
 
 struct TasksView: View {
     @Environment(AppState.self) private var state
-    @Environment(\.accent) private var accent
     @State private var draft = ""
 
     var body: some View {
@@ -31,10 +30,10 @@ struct TasksView: View {
             HStack(spacing: 18) {
                 summary("Idag", today.filter { !$0.done }.count) {
                     ProgressView(value: Double(today.filter(\.done).count), total: Double(max(1, today.count)))
-                        .tint(accent)
+                        .tint(Paint.accentInk)
                 }
                 summary("Försenade", overdue.count) {
-                    Text(overdue.first?.title ?? "").font(.app(12)).foregroundStyle(Color.muted).lineLimit(1)
+                    Text(overdue.first?.title ?? "").font(.app(12)).foregroundStyle(Paint.muted).lineLimit(1)
                 }
                 Card(dark: true) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -66,13 +65,13 @@ struct TasksView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Text(section.title).font(.app(20, .medium))
-                                    .foregroundStyle(section == .overdue ? Color(hex: 0x8A5200) : .ink)
+                                    .foregroundStyle(section == .overdue ? Paint.warning : .ink)
                                 Text(items.count, format: .number).font(.app(11, .bold))
                                     .padding(.horizontal, 8).padding(.vertical, 2)
-                                    .background(Color.ink.opacity(0.08), in: Capsule())
+                                    .background(Paint.ink.opacity(0.08), in: Capsule())
                             }
                             ForEach(items) { row($0) }
-                            if items.isEmpty { Text("Inget här").font(.app(12)).foregroundStyle(Color.muted) }
+                            if items.isEmpty { Text("Inget här").font(.app(12)).foregroundStyle(Paint.muted) }
                         }
                     }
                 }
@@ -84,7 +83,7 @@ struct TasksView: View {
     private func summary(_ title: LocalizedStringKey, _ count: Int, @ViewBuilder footer: () -> some View) -> some View {
         Card {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.app(13)).foregroundStyle(Color.muted)
+                Text(title).font(.app(13)).foregroundStyle(Paint.muted)
                 Text(count, format: .number).font(.app(46, .light))
                 footer()
             }
@@ -97,20 +96,20 @@ struct TasksView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(task.title).font(.app(13, .semibold)).lineLimit(1)
                 Text(verbatim: Swedish.string(task.due, .dateTime.weekday(.abbreviated).hour().minute()))
-                    .font(.app(11)).foregroundStyle(Color.muted)
+                    .font(.app(11)).foregroundStyle(Paint.muted)
             }
             Spacer(minLength: 4)
             if let tag = task.tag {
                 Text(tag).font(.app(11, .medium)).padding(.horizontal, 11).padding(.vertical, 5)
-                    .background(.white.opacity(0.7), in: Capsule())
+                    .background(Paint.surface.opacity(0.7), in: Capsule())
             }
-            if task.important { Image(systemName: "flag.fill").foregroundStyle(Color(hex: 0xB77908)).accessibilityLabel("Viktig") }
+            if task.important { Image(systemName: "flag.fill").foregroundStyle(Paint.warning).accessibilityLabel("Viktig") }
             Button { state.tasks.removeAll { $0.id == task.id } } label: { Image(systemName: "trash") }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Ta bort")
         }
         .padding(.horizontal, 14).frame(height: 58)
-        .background(.white.opacity(0.36), in: RoundedRectangle(cornerRadius: 18))
+        .background(Paint.inset, in: RoundedRectangle(cornerRadius: 18))
     }
 
     private func add() {

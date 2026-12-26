@@ -19,7 +19,7 @@ struct OverlayHost: View {
                 }
                 .padding(20)
                 .frame(width: 560)
-                .background(Color(hex: 0xF4EADA).opacity(0.96), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .background(Paint.panel.opacity(0.97), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                 .shadow(color: .black.opacity(0.25), radius: 30, y: 12)
                 .padding(.top, 110)
             }
@@ -66,16 +66,16 @@ struct SearchPalette: View {
                     HStack {
                         Text(hit.title).font(.app(13, .medium)).lineLimit(1)
                         Spacer()
-                        Text(hit.detail).font(.app(11)).foregroundStyle(Color.muted)
+                        Text(hit.detail).font(.app(11)).foregroundStyle(Paint.muted)
                         Text(hit.page.title).font(.app(10)).padding(.horizontal, 8).padding(.vertical, 2)
-                            .background(Color.ink.opacity(0.08), in: Capsule())
+                            .background(Paint.ink.opacity(0.08), in: Capsule())
                     }
                     .frame(height: 30)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
-            if hits.isEmpty { Text("Inga träffar").font(.app(13)).foregroundStyle(Color.muted).padding() }
+            if hits.isEmpty { MascotEmpty(pose: .worried, text: "Inga träffar", size: 80) }
         }
         .onAppear { focused = true }
     }

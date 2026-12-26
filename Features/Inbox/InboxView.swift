@@ -26,7 +26,6 @@ enum MailFilter: CaseIterable {
 
 struct InboxView: View {
     @Environment(AppState.self) private var state
-    @Environment(\.accent) private var accent
     @State private var filter: MailFilter = .inbox
     @State private var query = ""
     @State private var selection: UUID?
@@ -42,12 +41,12 @@ struct InboxView: View {
                 TextField("Sök i mejlen…", text: $query)
                     .textFieldStyle(.plain)
                     .padding(.horizontal, 16).frame(width: 280, height: 40)
-                    .background(.white.opacity(0.5), in: Capsule())
+                    .background(Paint.surface.opacity(0.5), in: Capsule())
             }
             HStack {
                 CapsulePicker(options: MailFilter.allCases, selection: $filter) { Text($0.title) }
                 Spacer()
-                Text("\(visible.count) konversationer").font(.app(13, .medium)).foregroundStyle(Color.muted)
+                Text("\(visible.count) konversationer").font(.app(13, .medium)).foregroundStyle(Paint.muted)
             }
             HStack(alignment: .top, spacing: 18) {
                 Card(padding: 10) {
@@ -61,7 +60,7 @@ struct InboxView: View {
                 if let selected {
                     reader(selected).entrance(1)
                 } else {
-                    Card { Text("Inga mejl här").foregroundStyle(Color.muted) }
+                    Card { MascotEmpty(pose: .calm, text: "Inga mejl här", size: 100) }
                 }
             }
         }
@@ -74,25 +73,25 @@ struct InboxView: View {
             update(mail.id) { $0.unread = false }
         } label: {
             HStack(spacing: 10) {
-                Circle().fill(mail.unread ? accent : .clear).frame(width: 7, height: 7)
-                Avatar(name: mail.sender, fill: mail.school ? .ink : .gray)
+                Circle().fill(mail.unread ? Paint.accentInk : .clear).frame(width: 7, height: 7)
+                Avatar(name: mail.sender, fill: mail.school ? .strong : .strong.opacity(0.55))
                 VStack(alignment: .leading, spacing: 2) {
                     HStack {
                         Text(mail.sender).font(.app(13, .semibold))
                         Spacer()
                         Text(verbatim: Swedish.calendar.isDateInToday(mail.date) ? Swedish.time(mail.date)
                              : Swedish.string(mail.date, .dateTime.day().month(.abbreviated)))
-                            .font(.app(11)).foregroundStyle(Color.muted)
+                            .font(.app(11)).foregroundStyle(Paint.muted)
                         Image(systemName: mail.starred ? "star.fill" : "star")
                             .font(.system(size: 10))
-                            .foregroundStyle(mail.starred ? accent : .clear)
+                            .foregroundStyle(mail.starred ? Paint.accentInk : .clear)
                     }
                     Text(mail.subject).font(.app(12, mail.unread ? .semibold : .regular)).lineLimit(1)
-                    Text(mail.messages.last ?? "").font(.app(11)).foregroundStyle(Color.muted).lineLimit(1)
+                    Text(mail.messages.last ?? "").font(.app(11)).foregroundStyle(Paint.muted).lineLimit(1)
                 }
             }
             .padding(12)
-            .background(.white.opacity(selected ? 0.8 : 0), in: RoundedRectangle(cornerRadius: 20))
+            .background(selected ? Paint.inset : .clear, in: RoundedRectangle(cornerRadius: 20))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -117,14 +116,14 @@ struct InboxView: View {
                 }
                 HStack(spacing: 8) {
                     Avatar(name: mail.sender, size: 28)
-                    Text(mail.sender).font(.app(13)).foregroundStyle(Color.muted)
+                    Text(mail.sender).font(.app(13)).foregroundStyle(Paint.muted)
                 }
                 ForEach(mail.messages.indices, id: \.self) { index in
                     Text(mail.messages[index])
                         .font(.app(14))
                         .textSelection(.enabled)
                         .padding(18)
-                        .background(.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 18))
+                        .background(Paint.surface.opacity(0.75), in: RoundedRectangle(cornerRadius: 18))
                         .frame(maxWidth: 640, alignment: .leading)
                 }
                 Spacer(minLength: 30)
@@ -142,7 +141,7 @@ struct InboxView: View {
                     Button { reply = chip } label: {
                         Text(verbatim: chip).font(.app(12, .medium))
                             .padding(.horizontal, 16).frame(height: 32)
-                            .background(.white.opacity(0.65), in: Capsule())
+                            .background(Paint.surface.opacity(0.65), in: Capsule())
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
@@ -153,10 +152,10 @@ struct InboxView: View {
                 .scrollContentBackground(.hidden)
                 .padding(10)
                 .frame(height: 92)
-                .background(.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
+                .background(Paint.surface.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
                 .accessibilityLabel("Svara")
             HStack {
-                Text("⌘↩ för att skicka (demo, inget skickas)").font(.app(11)).foregroundStyle(Color.muted)
+                Text("⌘↩ för att skicka (demo, inget skickas)").font(.app(11)).foregroundStyle(Paint.muted)
                 Spacer()
                 PillButton(title: "Skicka", icon: "paperplane", style: .dark) { send(mail) }
                     .keyboardShortcut(.return, modifiers: .command)
@@ -165,7 +164,7 @@ struct InboxView: View {
             }
         }
         .padding(16)
-        .background(.white.opacity(0.28), in: RoundedRectangle(cornerRadius: 24))
+        .background(Paint.inset, in: RoundedRectangle(cornerRadius: 24))
     }
 
     private func send(_ mail: MailThread) {

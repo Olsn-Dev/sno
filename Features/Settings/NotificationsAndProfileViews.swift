@@ -13,11 +13,11 @@ struct NotificationsView: View {
                             HStack {
                                 Label(text, systemImage: "megaphone")
                                 Spacer()
-                                Text(course.name).foregroundStyle(Color.muted)
+                                Text(course.name).foregroundStyle(Paint.muted)
                             }
                             .font(.app(13))
                             .padding(14)
-                            .background(.white.opacity(0.36), in: RoundedRectangle(cornerRadius: 17))
+                            .background(Paint.inset, in: RoundedRectangle(cornerRadius: 17))
                         }
                     }
                 }
@@ -38,12 +38,15 @@ struct ProfileView: View {
                     Avatar(name: NSFullUserName(), size: 64)
                     VStack(alignment: .leading) {
                         Text(verbatim: NSFullUserName()).font(.app(24, .light))
-                        Text("Uppsala universitet").font(.app(13)).foregroundStyle(Color.muted)
+                        Text("Uppsala universitet").font(.app(13)).foregroundStyle(Paint.muted)
                     }
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
             .entrance(0)
+            Card { MascotEmpty(pose: .welcoming, text: "Snø – din læringspartner", size: 150) }
+                .fixedSize(horizontal: false, vertical: true)
+                .entrance(1)
         }
     }
 }
