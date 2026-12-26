@@ -67,7 +67,8 @@ struct TutorialSheet: View {
 /// How to install and log in to each AI, with the commands to paste into Terminal.
 private struct AIGuide: View {
     @State private var provider = AIProvider.claude
-    @State private var installed = false
+    /// Where the program was found, nil when it is not installed.
+    @State private var found: URL?
     @State private var copied: String?
 
     private var install: String {
@@ -79,10 +80,9 @@ private struct AIGuide: View {
 
     /// The whole path, since a new installation is not always found by name.
     private var logIn: String {
-        switch provider {
-        case .claude: "~/.local/bin/claude auth login"
-        case .antigravity: "~/.local/bin/agy login"
-        }
+        let name = provider == .claude ? "claude" : "agy"
+        let path = found.map { ($0.path as NSString).abbreviatingWithTildeInPath } ?? "~/.local/bin/\(name)"
+        return provider == .claude ? "\(path) auth login" : "\(path) login"
     }
 
     var body: some View {
@@ -93,14 +93,14 @@ private struct AIGuide: View {
                  ? "Kräver ett betalt Claude-abonnemang, till exempel Pro. Gratiskontot räcker inte."
                  : "Kräver ett Google-konto. Hur mycket du kan fråga beror på din plan.")
                 .font(.app(12))
-            if installed {
+            if found != nil {
                 Label("Programmet finns redan på din Mac. Logga in om du inte har gjort det.", systemImage: "checkmark.circle")
                     .font(.app(12))
             } else {
                 Text("1. Öppna Terminal, klistra in och tryck retur för att installera:").font(.app(12, .semibold))
                 command(install)
             }
-            Text(installed ? "Logga in i Terminal:" : "2. Logga in. En webbsida öppnas:").font(.app(12, .semibold))
+            Text(found != nil ? "Logga in i Terminal:" : "2. Logga in. En webbsida öppnas:").font(.app(12, .semibold))
             command(logIn)
             Text("Välj sedan \(provider.title) under Inställningar och tryck Testa anslutningen.")
                 .font(.app(12)).foregroundStyle(Paint.muted)
@@ -113,9 +113,9 @@ private struct AIGuide: View {
     }
 
     private func check() {
-        installed = switch provider {
-        case .claude: (try? ClaudeCLI.locate()) != nil
-        case .antigravity: (try? AntigravityCLI.locate()) != nil
+        found = switch provider {
+        case .claude: try? ClaudeCLI.locate().executable
+        case .antigravity: try? AntigravityCLI.locate().executable
         }
     }
 

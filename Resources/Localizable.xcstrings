@@ -625,18 +625,18 @@
         }
       }
     },
-    "Antigravity är inte inloggad. Kör ~/.local/bin/agy login i Terminal." : {
+    "Antigravity är inte inloggad. Guiden under Inställningar visar hur du loggar in." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antigravity is not logged in. Run ~/.local/bin/agy login in Terminal."
+            "value" : "Antigravity is not logged in. The guide under Settings shows how to log in."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antigravity är inte inloggad. Kör ~/.local/bin/agy login i Terminal."
+            "value" : "Antigravity är inte inloggad. Guiden under Inställningar visar hur du loggar in."
           }
         }
       }
@@ -1505,18 +1505,18 @@
         }
       }
     },
-    "Claude Code är inte inloggad. Kör claude auth login i Terminal." : {
+    "Claude Code är inte inloggad. Guiden under Inställningar visar hur du loggar in." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude Code is not logged in. Run claude auth login in Terminal."
+            "value" : "Claude Code is not logged in. The guide under Settings shows how to log in."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude Code är inte inloggad. Kör claude auth login i Terminal."
+            "value" : "Claude Code är inte inloggad. Guiden under Inställningar visar hur du loggar in."
           }
         }
       }

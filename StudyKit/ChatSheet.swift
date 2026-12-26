@@ -98,7 +98,7 @@ extension StudyStore {
         if let error = error as? AntigravityCLI.Failure { return describe(error) }
         return switch error as? ClaudeCLI.Failure {
         case .notInstalled: String(localized: "Claude Code hittades inte. Guiden under Inställningar visar hur du installerar.")
-        case .notLoggedIn: String(localized: "Claude Code är inte inloggad. Kör claude auth login i Terminal.")
+        case .notLoggedIn: String(localized: "Claude Code är inte inloggad. Guiden under Inställningar visar hur du loggar in.")
         case .notSubscription(let method): String(localized: "Avbröt: inloggningen är inte ett Claude-abonnemang (\(method)).")
         case .unsafeSession: String(localized: "Avbröt: Claude fick verktyg som den inte ska ha.")
         case .noAnswer, nil: String(localized: "Inget svar från Claude. Gränsen kan vara nådd, se Inställningar.")
@@ -108,7 +108,7 @@ extension StudyStore {
     private static func describe(_ error: AntigravityCLI.Failure) -> String {
         switch error {
         case .notInstalled: String(localized: "Antigravity CLI hittades inte. Guiden under Inställningar visar hur du installerar.")
-        case .notLoggedIn: String(localized: "Antigravity är inte inloggad. Kör ~/.local/bin/agy login i Terminal.")
+        case .notLoggedIn: String(localized: "Antigravity är inte inloggad. Guiden under Inställningar visar hur du loggar in.")
         case .unsafeSession: String(localized: "Avbröt: Gemini försökte använda ett verktyg.")
         case .noAnswer: String(localized: "Inget svar från Gemini. Gränsen kan vara nådd, se Inställningar.")
         }
