@@ -9,7 +9,6 @@ struct MaterialCard: View {
     @Environment(StudyStore.self) private var store: StudyStore?
     @State private var picking = false
     @State private var pickedKind = MaterialKind.other
-    @State private var analysing = false
     @State private var importing = false
     @State private var problems: [String] = []
     @State private var reading: StudyDocument?
@@ -21,15 +20,8 @@ struct MaterialCard: View {
                 HStack {
                     Text("Kursmaterial").font(.app(20, .medium))
                     Spacer()
-                    if let store {
-                        if !store.documents(for: courseKey).isEmpty {
-                            PillButton(title: "Fråga Clåde", icon: "bubble.left.and.text.bubble.right", style: .dark) {
-                                chatting = true
-                            }
-                        }
-                        if store.documents(for: courseKey).contains(where: { $0.kind == .exam }) {
-                            PillButton(title: "Tentaanalys", icon: "chart.bar") { analysing = true }
-                        }
+                    if store != nil {
+                        PillButton(title: "Öppna Clåde", icon: "sparkles", style: .dark) { chatting = true }
                     }
                 }
                 content
@@ -48,10 +40,7 @@ struct MaterialCard: View {
             if case .success(let urls) = result { add(urls, as: pickedKind) }
         }
         .sheet(isPresented: $chatting) {
-            if let store { ChatSheet(courseKey: courseKey, courseName: courseName, store: store) }
-        }
-        .sheet(isPresented: $analysing) {
-            if let store { ExamAnalysisSheet(courseKey: courseKey, courseName: courseName, store: store) }
+            if let store { CladeSheet(courseKey: courseKey, courseName: courseName, store: store) }
         }
         .sheet(item: $reading) { document in
             PageTextSheet(document: document, pages: store?.pages(of: document.id) ?? [])

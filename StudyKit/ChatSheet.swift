@@ -69,11 +69,9 @@ extension StudyStore {
     }
 }
 
-struct ChatSheet: View {
+struct ChatView: View {
     let courseKey: String
-    let courseName: String
     let store: StudyStore
-    @Environment(\.dismiss) private var dismiss
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
     @State private var question = ""
     @State private var source: Citation?
@@ -85,13 +83,6 @@ struct ChatSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Fråga Clåde · \(courseName)").font(.app(18, .medium)).lineLimit(1)
-                Spacer()
-                Text(model.name).font(.app(11)).foregroundStyle(Paint.muted)
-                PillButton(title: "Stäng") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if turns.isEmpty {
@@ -114,10 +105,6 @@ struct ChatSheet: View {
             Text("Relevanta sidor ur ditt material skickas till Claude. Kontrollera alltid viktiga svar mot källan.")
                 .font(.app(11)).foregroundStyle(Paint.muted)
         }
-        .padding(20)
-        .frame(width: 720, height: 620)
-        .foregroundStyle(Paint.ink)
-        .background(Paint.panel)
         .onAppear { focused = true }
         .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)) }
     }

@@ -17,6 +17,8 @@ Tidig utveckling. Appen är på svenska.
 - Chatt med studieläraren **Clåde** om kursmaterialet, med källor du kan klicka på
 - Formler som skrivs ut läsbart
 - Tentaanalys: vad gamla tentor har innehållit och hur många poäng det gav
+- Rättning steg för steg, även från ett foto av dina uträkningar
+- Övningstentor, muntlig träning i text, flashcards med repetition, studieplan och begreppskarta
 
 **Det här är fortfarande demodata:** kalender, uppgifter, inkorg och notiser. Inget hämtas från någon tjänst ännu.
 
@@ -29,7 +31,6 @@ automatiskt, som följer utseendet i macOS.
 
 | Steg | Vad det ger |
 | --- | --- |
-| Clåde | Övningstentor, rättning av egna lösningar, muntlig träning och flashcards |
 | Kalender | Ditt schema från Apple Kalender |
 | Canvas | Kurser, uppgifter, anslag och betyg |
 | Uppgifter | TickTick, synkat åt båda hållen |
@@ -61,7 +62,7 @@ Bygget signeras lokalt (ad hoc). `Sno.xcodeproj` skapas från `project.yml` och 
 ## Clåde
 
 Clåde körs genom din egen inloggning i [Claude Code](https://code.claude.com) (`claude auth login`) och räknas
-mot ditt abonnemangs gräns. De enklaste sakerna körs med Haiku, annars används Sonnet, eller Opus om du väljer
+mot ditt abonnemangs gräns. Anslutningstestet körs med Haiku, annars används Sonnet, eller Opus om du väljer
 den. Snø hanterar ingen API-nyckel. Det här är för eget bruk: att sprida en app som körs på användarnas
 abonnemang är inte tillåtet utan godkännande från Anthropic.
 
@@ -73,6 +74,11 @@ förstår visas som det är skrivet.
 Tentaanalysen skickar varje gammal tenta till Claude en gång. Bara uppgifter vars citerade text finns på sidan
 behålls, poängen tas enbart från den texten och räkningen görs i koden. Den visar vad gamla tentor har
 innehållit, inte vad nästa kommer att innehålla.
+
+Rättningen skickar uppgiften, din lösning och eventuella foton. Foton ritas om i mindre storlek före, så plats
+och annan metadata följer inte med. Övningsuppgifter skrivs av AI och kan innehålla fel; slutsvaret räknas om i
+koden när det går. Flashcards och kopplingar i begreppskartan sparas bara om citatet finns på sidan.
+Repetitionsschemat och studieplanen räknas ut i koden, utan Claude.
 
 ## Ingen sandlåda
 
@@ -93,7 +99,7 @@ appen och sparas i macOS nyckelring.
 | `Features/` | En mapp per sida |
 | `Integrations/` | En mapp per tjänst (inte påbörjat) |
 | `Persistence/` | Lagring med SwiftData |
-| `StudyKit/` | Studieläraren: kursmaterial, chatt, tentaanalys, modellval och användningsmätare |
+| `StudyKit/` | Studieläraren: kursmaterial, chatt, tentaanalys, rättning, övningar, repetition och studieplan |
 | `Tests/` | Swift Testing |
 
 Kod och kommentarer skrivs på engelska.

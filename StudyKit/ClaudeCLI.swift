@@ -159,7 +159,7 @@ struct ClaudeCLI: Sendable {
             try process.run()
 
             let timeout = DispatchWorkItem { process.terminate() }
-            DispatchQueue.global().asyncAfter(deadline: .now() + 180, execute: timeout)
+            DispatchQueue.global().asyncAfter(deadline: .now() + 300, execute: timeout)
             defer { timeout.cancel() }
 
             if let input {

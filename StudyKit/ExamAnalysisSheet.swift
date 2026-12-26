@@ -45,11 +45,9 @@ extension StudyStore {
     }
 }
 
-struct ExamAnalysisSheet: View {
+struct ExamAnalysisView: View {
     let courseKey: String
-    let courseName: String
     let store: StudyStore
-    @Environment(\.dismiss) private var dismiss
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
     @State private var source: Citation?
 
@@ -62,12 +60,6 @@ struct ExamAnalysisSheet: View {
         let state = store.analysis[courseKey] ?? AnalysisState()
 
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Tentaanalys · \(courseName)").font(.app(18, .medium)).lineLimit(1)
-                Spacer()
-                PillButton(title: "Stäng") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-            }
             if let progress = state.progress {
                 HStack(spacing: 10) {
                     ProgressView().controlSize(.small)
@@ -104,10 +96,6 @@ struct ExamAnalysisSheet: View {
             Text("Det här visar vad gamla tentor har innehållit, inte vad nästa tenta kommer att innehålla.")
                 .font(.app(11)).foregroundStyle(Paint.muted)
         }
-        .padding(20)
-        .frame(width: 720, height: 640)
-        .foregroundStyle(Paint.ink)
-        .background(Paint.panel)
         .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)) }
     }
 

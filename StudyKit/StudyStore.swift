@@ -90,6 +90,15 @@ final class StudyStore {
     /// One conversation per course.
     var chats: [String: [ChatTurn]] = [:]
     var analysis: [String: AnalysisState] = [:]
+    var busy: Set<String> = []
+    var drafts: [String: Draft] = [:]
+    /// Courses whose saved progress could not be read. It is left untouched.
+    @ObservationIgnored private var unreadable: Set<String> = []
+    var problems: [String: String] = [:]
+    @ObservationIgnored var ask: Ask = { blocks, system, model in
+        try await ClaudeCLI.locate().converse(blocks, system: system, model: model)
+    }
+    private var studies: [String: CourseStudy] = [:]
     private let container: ModelContainer
     private let files: URL
     private var context: ModelContext { container.mainContext }
@@ -99,13 +108,47 @@ final class StudyStore {
         try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
         container = try ModelContainer(
             for: StudyDocumentRecord.self, StudyPageRecord.self, ExamTaskRecord.self,
+                CourseStudyRecord.self,
             configurations: ModelConfiguration(url: folder.appending(path: "Study.store")))
         reload()
+        for record in (try? context.fetch(FetchDescriptor<CourseStudyRecord>())) ?? [] {
+            if let study = try? JSONDecoder().decode(CourseStudy.self, from: record.data) {
+                studies[record.courseKey] = study
+            } else {
+                unreadable.insert(record.courseKey)
+            }
+        }
+    }
+
+    func study(_ courseKey: String) -> CourseStudy { studies[courseKey] ?? CourseStudy() }
+
+    func update(_ courseKey: String, _ change: (inout CourseStudy) -> Void) {
+        guard !unreadable.contains(courseKey) else { return }
+        var value = study(courseKey)
+        change(&value)
+        studies[courseKey] = value
+        guard let data = try? JSONEncoder().encode(value) else { return }
+        let descriptor = FetchDescriptor<CourseStudyRecord>(predicate: #Predicate { $0.courseKey == courseKey })
+        if let record = try? context.fetch(descriptor).first {
+            record.data = data
+        } else {
+            context.insert(CourseStudyRecord(courseKey: courseKey, data: data))
+        }
+        try? context.save()
     }
 
     /// Nil when the study database cannot be opened. The rest of the app works without it.
     static func live() -> StudyStore? {
-        try? StudyStore(folder: URL.applicationSupportDirectory.appending(path: "Sno/Study", directoryHint: .isDirectory))
+        var folder = URL.applicationSupportDirectory.appending(path: "Sno/Study", directoryHint: .isDirectory)
+        #if DEBUG
+        // Tests run inside the app and must never touch the student's own material. The argument is for trying things.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+            folder = URL.temporaryDirectory.appending(path: "SnoTestStudy-\(UUID().uuidString)", directoryHint: .isDirectory)
+        } else if let path = UserDefaults.standard.string(forKey: "studyFolder") {
+            folder = URL(fileURLWithPath: path, isDirectory: true)
+        }
+        #endif
+        return try? StudyStore(folder: folder)
     }
 
     func documents(for courseKey: String) -> [StudyDocument] {
@@ -189,6 +232,12 @@ final class StudyStore {
     }
 
     func delete(_ id: UUID) {
+        if let courseKey = documents.first(where: { $0.id == id })?.courseKey, studies[courseKey] != nil {
+            update(courseKey) {
+                $0.cards.removeAll { $0.documentID == id }
+                $0.links.removeAll { $0.documentID == id }
+            }
+        }
         try? context.delete(model: ExamTaskRecord.self, where: #Predicate { $0.documentID == id })
         try? context.delete(model: StudyPageRecord.self, where: #Predicate { $0.documentID == id })
         try? context.delete(model: StudyDocumentRecord.self, where: #Predicate { $0.id == id })
@@ -201,6 +250,9 @@ final class StudyStore {
         documents(for: courseKey).forEach { delete($0.id) }
         chats[courseKey] = nil
         analysis[courseKey] = nil
+        studies[courseKey] = nil
+        try? context.delete(model: CourseStudyRecord.self, where: #Predicate { $0.courseKey == courseKey })
+        try? context.save()
     }
 
     func file(for id: UUID) -> URL {

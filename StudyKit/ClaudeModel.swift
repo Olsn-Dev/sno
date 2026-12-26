@@ -14,8 +14,9 @@ enum ClaudeModel: String, CaseIterable, Identifiable, Sendable {
     /// The cheapest model that is good enough for the task.
     static func forTask(_ task: ClaudeTask, preferred: ClaudeModel) -> ClaudeModel {
         switch task {
-        case .connectionTest, .flashcards: .haiku
-        case .chat, .examAnalysis, .grading: preferred == .opus ? .opus : .sonnet
+        case .connectionTest: .haiku
+        case .chat, .examAnalysis, .grading, .practice, .oral, .flashcards, .conceptMap:
+            preferred == .opus ? .opus : .sonnet
         }
     }
 
@@ -30,6 +31,6 @@ enum ClaudeModel: String, CaseIterable, Identifiable, Sendable {
 
 /// Everything Snø asks Claude to do. A new kind of request has to say here how demanding it is.
 enum ClaudeTask: Sendable {
-    case connectionTest, flashcards
-    case chat, examAnalysis, grading
+    case connectionTest
+    case chat, examAnalysis, grading, practice, oral, flashcards, conceptMap
 }

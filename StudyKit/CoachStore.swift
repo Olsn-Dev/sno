@@ -1,0 +1,282 @@
+import Foundation
+import SwiftData
+
+@Model
+final class CourseStudyRecord {
+    @Attribute(.unique) var courseKey: String
+    var data: Data
+
+    init(courseKey: String, data: Data) {
+        self.courseKey = courseKey
+        self.data = data
+    }
+}
+
+/// How Claude is reached. Replaced in tests.
+typealias Ask = @Sendable ([ClaudeCLI.Block], String, ClaudeModel) async throws -> String
+
+enum CoachError: Error {
+    case unconfirmed, unreadableAttachment, noText, needsTopic
+}
+
+/// Something typed but not yet graded, kept while the student looks at other tabs.
+struct Draft: Equatable {
+    var task = ""
+    var solution = ""
+    var files: [URL] = []
+    var answerKey: UUID?
+    var maxPoints = ""
+}
+
+/// The features that call Claude. Each one runs only when the student presses a button.
+extension StudyStore {
+    func isBusy(_ courseKey: String, _ feature: String) -> Bool { busy.contains("\(courseKey)|\(feature)") }
+    func problem(_ courseKey: String, _ feature: String) -> String? { problems["\(courseKey)|\(feature)"] }
+
+    /// Runs one request at a time per course and feature, and keeps the error to show.
+    @discardableResult
+    private func perform(_ courseKey: String, _ feature: String, _ work: () async throws -> Void) async -> Bool {
+        let key = "\(courseKey)|\(feature)"
+        guard !busy.contains(key) else { return false }
+        busy.insert(key)
+        problems[key] = nil
+        defer { busy.remove(key) }
+        do {
+            try await work()
+            return true
+        } catch CoachError.unconfirmed {
+            problems[key] = String(localized: "Svaret gick inte att bekräfta. Inget sparades.")
+        } catch CoachError.unreadableAttachment {
+            problems[key] = String(localized: "Bilagan kunde inte läsas. Inget skickades.")
+        } catch CoachError.noText {
+            problems[key] = String(localized: "Kursen har inget material med läsbar text.")
+        } catch CoachError.needsTopic {
+            problems[key] = String(localized: "Materialet är stort. Skriv ett område först.")
+        } catch {
+            problems[key] = Self.describe(error)
+        }
+        return false
+    }
+
+    func materialPages(for courseKey: String, excluding: Set<UUID> = []) -> (pages: [MaterialPage], documents: [UUID]) {
+        let documents = documents(for: courseKey)
+        let all = documents.filter { !excluding.contains($0.id) }.flatMap { document in
+            pages(of: document.id).enumerated().map {
+                MaterialPage(documentID: document.id, title: document.title, number: $0.offset + 1,
+                             text: $0.element, isNotes: document.kind == .notes)
+            }
+        }
+        return (all, documents.map(\.id))
+    }
+
+    /// The pages that best match, as the same tagged text the chat sends.
+    private func excerpt(_ courseKey: String, about query: String) -> (text: String, pages: [MaterialPage], documents: [UUID]) {
+        let material = materialPages(for: courseKey)
+        let chosen = Tutor.selection(from: material.pages, for: query).text
+        let text = chosen.map {
+            let number = (material.documents.firstIndex(of: $0.documentID) ?? 0) + 1
+            return "<page doc=\"\(number)\" file=\"\($0.title)\" page=\"\($0.number)\">\n\($0.text)\n</page>"
+        }.joined(separator: "\n")
+        return (text, chosen, material.documents)
+    }
+
+    func topicNames(for courseKey: String) -> [String] {
+        var names = ExamAnalysis.topics(in: analysedExams(for: courseKey)).map(\.name)
+        for event in study(courseKey).events where !names.contains(where: { $0.lowercased() == event.topic.lowercased() }) {
+            names.append(event.topic)
+        }
+        return names
+    }
+
+    /// Returns true when a grading was made and saved.
+    @discardableResult
+    func grade(courseKey: String, task: String, solution: String, files: [URL], answerKey: UUID?,
+               maxPoints: Double?, model: ClaudeModel) async -> Bool {
+        await perform(courseKey, "grade") {
+            let key = answerKey.map { keyContent($0, task: task) }
+            let result = try await verdict(courseKey: courseKey, task: task, solution: solution, files: files,
+                                           key: key, maxPoints: maxPoints, model: model)
+            update(courseKey) {
+                $0.gradings.insert(result, at: 0)
+                $0.record(topic: result.topic, score: result.score)
+            }
+        }
+    }
+
+    struct AnswerKey {
+        var text = ""
+        var pages: [(file: URL, number: Int)] = []
+        var generated = false
+    }
+
+    /// The pages of the answer key that match the task, as text and as images. A scanned key is sent as images.
+    func keyContent(_ id: UUID, task: String) -> AnswerKey {
+        let all = pages(of: id).enumerated().map {
+            MaterialPage(documentID: id, title: "", number: $0.offset + 1, text: $0.element)
+        }
+        let readable = all.filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        let ranked = Tutor.ranked(readable, for: task)
+        var used = 0
+        let chosen = (ranked.isEmpty ? readable : ranked).filter {
+            guard used + $0.text.count <= 12_000 else { return false }
+            used += $0.text.count
+            return true
+        }
+        let pictured = readable.isEmpty ? Array(all.prefix(2)) : Array(chosen.prefix(2))
+        return AnswerKey(text: chosen.sorted { $0.number < $1.number }.map { "Page \($0.number):\n\($0.text)" }.joined(separator: "\n\n"),
+                         pages: pictured.map { (file(for: id), $0.number) })
+    }
+
+    private func verdict(courseKey: String, task: String, solution: String, files: [URL], key: AnswerKey?,
+                         maxPoints: Double?, model: ClaudeModel) async throws -> Grading {
+        let images = await Task.detached { Array(files.flatMap(SolutionImages.jpegs).prefix(SolutionImages.limit)) }.value
+        if !files.isEmpty, images.isEmpty { throw CoachError.unreadableAttachment }
+        let keyPages = key?.pages ?? []
+        let keyImages = await Task.detached { keyPages.compactMap { PageImage.jpeg(of: $0.file, page: $0.number) } }.value
+        let prompt = Grader.prompt(task: task, solution: solution, answerKey: key?.text, maxPoints: maxPoints,
+                                   topics: topicNames(for: courseKey),
+                                   material: String(excerpt(courseKey, about: task).text.prefix(6_000)))
+        var blocks: [ClaudeCLI.Block] = [.text(prompt)]
+        if !keyImages.isEmpty { blocks += [.text("Images of the answer key:")] + keyImages.map { .jpeg($0) } }
+        if !images.isEmpty { blocks += [.text("Images of the student's solution:")] + images.map { .jpeg($0) } }
+        let reply = try await ask(blocks, Grader.system, model)
+        let usedKey = key.map { !$0.text.isEmpty || !keyImages.isEmpty } ?? false
+        guard var result = Grader.grading(from: reply, task: task, maxPoints: maxPoints, usedAnswerKey: usedKey)
+        else { throw CoachError.unconfirmed }
+        result.keyWasGenerated = key?.generated
+        result.attachmentsWereCut = SolutionImages.exceedsLimit(files)
+        return result
+    }
+
+    func makePractice(courseKey: String, count: Int, model: ClaudeModel) async {
+        await perform(courseKey, "practice") {
+            let exams = analysedExams(for: courseKey)
+            let topics = ExamAnalysis.topics(in: exams).prefix(8).map { (name: $0.name, points: $0.averagePoints) }
+            let examples = exams.flatMap(\.tasks).prefix(12).map(\.quote)
+            let material = excerpt(courseKey, about: topics.map(\.name).joined(separator: " ")).text
+            if material.isEmpty, exams.isEmpty { throw CoachError.noText }
+            let prompt = Practice.prompt(topics: topics, count: count, examples: examples, material: material)
+            let tasks = Practice.tasks(from: try await ask([.text(prompt)], Practice.system, model))
+            guard !tasks.isEmpty else { throw CoachError.unconfirmed }
+            update(courseKey) { $0.practice = tasks }
+        }
+    }
+
+    func gradePractice(courseKey: String, task id: UUID, answer: String, files: [URL], model: ClaudeModel) async {
+        await perform(courseKey, "practice") {
+            guard let task = study(courseKey).practice.first(where: { $0.id == id }) else { return }
+            // A reference whose own arithmetic failed is not handed to the grader.
+            let key = task.confirmed == false ? nil : AnswerKey(text: task.solution, generated: true)
+            var result = try await verdict(courseKey: courseKey, task: task.text, solution: answer, files: files,
+                                           key: key, maxPoints: task.points > 0 ? task.points : nil, model: model)
+            if !task.topic.isEmpty { result.topic = task.topic }
+            update(courseKey) {
+                guard let index = $0.practice.firstIndex(where: { $0.id == id }) else { return }
+                $0.practice[index].answer = answer
+                $0.practice[index].grading = result
+                $0.record(topic: task.topic, score: result.score)
+            }
+        }
+    }
+
+    func startOral(courseKey: String, topic: String, model: ClaudeModel) async {
+        await perform(courseKey, "oral") {
+            let session = OralSession(topic: topic, turns: [])
+            let prompt = Oral.prompt(session: session, material: excerpt(courseKey, about: topic).text)
+            guard let question = Oral.reply(try await ask([.text(prompt)], Oral.system, model)).question
+            else { throw CoachError.unconfirmed }
+            update(courseKey) { $0.oral = OralSession(topic: topic, turns: [OralTurn(question: question)]) }
+        }
+    }
+
+    func answerOral(courseKey: String, answer: String, model: ClaudeModel) async {
+        await perform(courseKey, "oral") {
+            guard var session = study(courseKey).oral, !session.turns.isEmpty else { return }
+            session.turns[session.turns.count - 1].answer = answer
+            let prompt = Oral.prompt(session: session, material: excerpt(courseKey, about: session.topic).text)
+            let reply = Oral.reply(try await ask([.text(prompt)], Oral.system, model))
+            guard let score = reply.score else { throw CoachError.unconfirmed }
+            session.turns[session.turns.count - 1].verdict = reply.verdict
+            session.turns[session.turns.count - 1].feedback = reply.feedback
+            if session.turns.count < OralSession.questionLimit, let question = reply.question {
+                session.turns.append(OralTurn(question: question))
+            }
+            update(courseKey) {
+                $0.oral = session
+                $0.record(topic: session.topic, score: score)
+            }
+        }
+    }
+
+    /// Material for cards and the map: without old exams when there is something else, and never empty.
+    private func factMaterial(_ courseKey: String, about query: String)
+        -> (text: String, pages: [MaterialPage], documents: [UUID], total: Int) {
+        let exams = Set(documents(for: courseKey).filter { $0.kind == .exam }.map(\.id))
+        var material = materialPages(for: courseKey, excluding: exams)
+        if material.pages.allSatisfy({ $0.text.isEmpty }) { material = materialPages(for: courseKey) }
+        let readable = material.pages.filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        let chosen = Tutor.selection(from: readable, for: query).text
+        let text = chosen.map {
+            let number = (material.documents.firstIndex(of: $0.documentID) ?? 0) + 1
+            return "<page doc=\"\(number)\" file=\"\($0.title)\" page=\"\($0.number)\">\n\($0.text)\n</page>"
+        }.joined(separator: "\n")
+        return (text, chosen, material.documents, readable.count)
+    }
+
+    func makeCards(courseKey: String, topic: String, model: ClaudeModel) async {
+        await perform(courseKey, "cards") {
+            let material = factMaterial(courseKey, about: topic)
+            guard !material.pages.isEmpty else { throw CoachError.noText }
+            if topic.isEmpty, material.pages.count < material.total { throw CoachError.needsTopic }
+            let known = topicNames(for: courseKey)
+            let prompt = "Write 8 cards\(topic.isEmpty ? "" : " about \(topic)"). Reuse these topic names in område when they fit: "
+                + "\(known.joined(separator: "; "))\n<material>\n\(material.text)\n</material>"
+            let reply = try await ask([.text(prompt)], Generation.cardSystem, model)
+            var cards = Generation.cards(from: reply, pages: material.pages, documents: material.documents)
+            if !topic.isEmpty { cards = cards.map { var card = $0; card.topic = topic; return card } }
+            let fronts = Set(study(courseKey).cards.map(\.front))
+            cards.removeAll { fronts.contains($0.front) }
+            guard !cards.isEmpty else { throw CoachError.unconfirmed }
+            update(courseKey) {
+                $0.cards += cards
+                $0.cardsCoverage = .init(sent: material.pages.count, total: material.total)
+            }
+        }
+    }
+
+    func review(courseKey: String, card id: UUID, _ grade: Flashcard.Grade) {
+        update(courseKey) {
+            guard let index = $0.cards.firstIndex(where: { $0.id == id }) else { return }
+            $0.cards[index] = $0.cards[index].reviewed(grade, on: .now)
+            $0.record(topic: $0.cards[index].topic, score: grade == .good ? 1 : grade == .hard ? 0.5 : 0)
+        }
+    }
+
+    func makeMap(courseKey: String, model: ClaudeModel) async {
+        await perform(courseKey, "map") {
+            let material = factMaterial(courseKey, about: topicNames(for: courseKey).joined(separator: " "))
+            guard !material.pages.isEmpty else { throw CoachError.noText }
+            let reply = try await ask([.text("<material>\n\(material.text)\n</material>")], Generation.mapSystem, model)
+            let links = Generation.links(from: reply, pages: material.pages, documents: material.documents)
+            guard !links.isEmpty else { throw CoachError.unconfirmed }
+            update(courseKey) {
+                $0.links = links
+                $0.mapCoverage = .init(sent: material.pages.count, total: material.total)
+            }
+        }
+    }
+
+    /// Built from the analysis and the study events, without Claude.
+    func plan(for courseKey: String, now: Date = .now) -> [PlanDay] {
+        let study = study(courseKey)
+        guard let exam = study.examDate else { return [] }
+        let exams = analysedExams(for: courseKey)
+        let analysed = ExamAnalysis.topics(in: exams)
+        let topics = topicNames(for: courseKey).map { name in
+            let topic = analysed.first { $0.name.lowercased() == name.lowercased() }
+            let weight = topic.map { Double($0.examCount) / Double(max(1, exams.count)) * ($0.averagePoints ?? 1) } ?? 1
+            return PlanTopic(name: name, weight: weight, mastery: Mastery.of(name, in: study.events))
+        }
+        return StudyPlan.make(topics: topics, from: now, exam: exam, minutesPerDay: study.minutesPerDay)
+    }
+}

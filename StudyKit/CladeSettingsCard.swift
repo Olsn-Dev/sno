@@ -21,7 +21,7 @@ struct CladeSettingsCard: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Clåde").font(.app(20, .medium))
                     CapsulePicker(options: ClaudeModel.choices, selection: selection) { Text($0.name) }
-                    Text("De enklaste sakerna körs automatiskt med Haiku 5.5 för att spara på gränsen.")
+                    Text("Anslutningstestet körs med Haiku 5.5 för att spara på gränsen.")
                         .font(.app(11)).foregroundStyle(Paint.muted)
                     if model == .opus {
                         Label("Opus drar betydligt mer av din användningsgräns.", systemImage: "exclamationmark.triangle")

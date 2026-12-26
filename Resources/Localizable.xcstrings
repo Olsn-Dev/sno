@@ -16,7 +16,27 @@
     "%@ kunde inte läsas som PDF." : {},
     "%@ kunde inte sparas." : {},
     "%@ saknar läsbar text och kan inte analyseras." : {},
+    "%@ · %@ p" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ p"
+          }
+        }
+      }
+    },
     "%@ är lösenordsskyddad." : {},
+    "%@ → %@ → %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ → %2$@ → %3$@"
+          }
+        }
+      }
+    },
     "%@, sida %lld" : {
       "localizations" : {
         "sv" : {
@@ -44,9 +64,12 @@
     "Aktiva kurser" : {},
     "Aktiva kurser: %lld" : {},
     "Allt klart för i dag!" : {},
+    "Allt är repeterat för nu." : {},
     "Analysera" : {},
+    "Analysera gamla tentor först, så vet planen vad som ger poäng." : {},
     "Analyserade tentor: %lld" : {},
     "Anslag" : {},
+    "Anslutningstestet körs med Haiku 5.5 för att spara på gränsen." : {},
     "Anteckningar" : {},
     "Använd Opus" : {},
     "Användning" : {},
@@ -59,38 +82,80 @@
     "Avbröt: Claude fick verktyg som den inte ska ha." : {},
     "Avbröt: inloggningen är inte ett Claude-abonnemang (%@)." : {},
     "Bakgrundsljus" : {},
+    "Bara de första 6 bilderna eller sidorna skickades. Resten är inte rättat." : {},
+    "Bedömning utan poäng" : {},
+    "Bedömning: %@ av %@ p" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bedömning: %1$@ av %2$@ p"
+          }
+        }
+      }
+    },
     "Behåll Sonnet" : {},
     "Betyg" : {},
     "Betyg %@" : {},
     "Betygsatt" : {},
+    "Bifoga foto eller PDF" : {},
+    "Bilagan kunde inte läsas. Inget skickades." : {},
     "Bockar du av här uppdateras även dashboarden." : {},
+    "Bygger på %lld av %lld sidor." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bygger på %1$lld av %2$lld sidor."
+          }
+        }
+      }
+    },
     "Byta till Opus?" : {},
     "Canvas-deadline" : {},
+    "Chatt" : {},
     "Citat som inte hittades på sidan och därför tagits bort: %lld" : {},
     "Claude Code hittades inte." : {},
     "Claude Code är inte inloggad. Kör claude auth login i Terminal." : {},
     "Clåde" : {},
+    "Clåde arbetar …" : {},
+    "Clåde · %@" : {},
     "Dagens uppgifter" : {},
     "Dashboard" : {},
     "Data" : {},
     "Databasen kunde inte öppnas. Ändringar i kurser sparas inte." : {},
-    "De enklaste sakerna körs automatiskt med Haiku 5.5 för att spara på gränsen." : {},
     "Deadlines i veckan" : {},
     "Deadlines i veckan: %lld. Vi tar en i taget." : {},
     "Demodata tills tjänsterna kopplas in i kommande milstolpar." : {},
     "Denna vecka" : {},
     "Det här visar vad gamla tentor har innehållit, inte vad nästa tenta kommer att innehålla." : {},
+    "Din lösning" : {},
+    "Ditt svar …" : {},
+    "Dölj lösningen" : {},
+    "Ersätta övningstentan och dina svar?" : {},
     "Export kommer i milstolpe 6." : {},
+    "Facit" : {},
     "Flytta till en annan rubrik" : {},
     "Fokustimer" : {},
     "Framsteg" : {},
-    "Fråga Clåde" : {},
-    "Fråga Clåde · %@" : {},
+    "Fråga %lld av %lld" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fråga %1$lld av %2$lld"
+          }
+        }
+      }
+    },
     "Fråga något om kursmaterialet." : {},
     "Frågar Claude …" : {},
+    "För lite underlag" : {},
+    "Förhöret är klart." : {},
     "Förra veckan" : {},
     "Försenade" : {},
     "Gamla tentor" : {},
+    "Genrep: gör en övningstenta på tid" : {},
     "Gäller hela ditt abonnemang, även Claude Code." : {},
     "Haiku 5.5" : {},
     "Hej, %@" : {},
@@ -106,6 +171,7 @@
     },
     "Hoppa till sida" : {},
     "Hoppa över animationerna. Systeminställningen gäller alltid." : {},
+    "Hur det går" : {},
     "Hämtar …" : {},
     "Händelser den här veckan: %lld" : {},
     "Härnäst" : {},
@@ -123,13 +189,17 @@
     "Imorgon" : {},
     "Inga anslag än" : {},
     "Inga filer än. Dra hit en PDF eller välj plustecknet vid en rubrik." : {},
+    "Inga kort än." : {},
     "Inga kurser än. Lägg till din första med Ny kurs." : {},
     "Inga mejl här" : {},
     "Inga träffar" : {},
     "Inga uppgifter än" : {},
     "Ingen analys än." : {},
+    "Ingen karta än." : {},
     "Ingen källa kunde bekräftas. Lita inte på svaret utan att kontrollera det." : {},
     "Ingen läsbar text på sidan." : {},
+    "Ingen övningstenta än. Analysera gamla tentor först för bäst resultat." : {},
+    "Inget facit" : {},
     "Inget här" : {},
     "Inget mer den här veckan" : {},
     "Inget svar från Claude." : {},
@@ -140,13 +210,31 @@
     "Inlämningar" : {},
     "Inställningar" : {},
     "Integrationer" : {},
+    "Jämförd med Clådes egen lösning" : {},
+    "Jämförd med facit" : {},
     "KURSFRAMSTEG" : {},
     "Kalender" : {},
+    "Karta" : {},
     "Klara denna vecka" : {},
     "Klara uppgifter" : {},
     "Klart" : {},
+    "Klistra in eller skriv uppgiften …" : {},
     "Kommande inlämningar" : {},
+    "Kort" : {},
+    "Kort totalt: %lld, att repetera nu: %lld" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kort totalt: %1$lld, att repetera nu: %2$lld"
+          }
+        }
+      }
+    },
     "Kortkommandon" : {},
+    "Kunde" : {},
+    "Kunde inte" : {},
+    "Kursen har inget material med läsbar text." : {},
     "Kursens namn" : {},
     "Kurser" : {},
     "Kurskod (valfri)" : {},
@@ -173,8 +261,12 @@
     "Markera som ej klar" : {},
     "Markera som klar" : {},
     "Markera som oläst" : {},
+    "Materialet är stort. Skriv ett område först." : {},
+    "Maxpoäng" : {},
     "Mindre värde visar mer av tavlan" : {},
     "Minska rörelse" : {},
+    "Minuter per dag: %lld" : {},
+    "Muntligt" : {},
     "Nollställ" : {},
     "Nollställs %@" : {},
     "Notiser" : {},
@@ -183,11 +275,13 @@
     "Nysnö" : {},
     "Nästa vecka" : {},
     "Olästa" : {},
+    "Område" : {},
     "Opus 5.6" : {},
     "Opus drar betydligt mer av din användningsgräns än Sonnet. Sonnet räcker för de flesta svar och lösningar." : {},
     "Opus drar betydligt mer av din användningsgräns." : {},
     "Pausa" : {},
     "Pausad. Inget synkas förrän du slår på den." : {},
+    "Plan" : {},
     "Polarnatt" : {},
     "Poäng hittade: %@" : {},
     "Poäng hittade: %@ av %@" : {
@@ -202,6 +296,8 @@
     },
     "Profil" : {},
     "Relevanta sidor ur ditt material skickas till Claude. Kontrollera alltid viktiga svar mot källan." : {},
+    "Rita begreppskarta" : {},
+    "Rätta" : {},
     "Schema & deadlines" : {},
     "Senare" : {},
     "Senast" : {},
@@ -210,6 +306,9 @@
     "Sidan kunde inte visas." : {},
     "Sidor utan läsbar text: %lld" : {},
     "Sidor: %lld" : {},
+    "Skapa kort" : {},
+    "Skapa ny" : {},
+    "Skapa övningstenta" : {},
     "Sken och norrsken på himlen" : {},
     "Skicka" : {},
     "Skicka mejl" : {},
@@ -225,6 +324,7 @@
     },
     "Skickat" : {},
     "Skola" : {},
+    "Skriv din lösning, eller bifoga ett foto …" : {},
     "Skriv en fråga …" : {},
     "Snitt %@ p" : {},
     "Snø" : {},
@@ -233,6 +333,7 @@
     "Sonnet 5.6 (rekommenderat)" : {},
     "Spara" : {},
     "Starta" : {},
+    "Starta förhör" : {},
     "Stjärnmärk" : {},
     "Stjärnmärkta" : {},
     "Studiebelastning" : {},
@@ -243,41 +344,58 @@
     "Summan stämmer inte med tentans maxpoäng. Kontrollera mot tentan." : {},
     "Svara" : {},
     "Svaret finns inte i ditt material." : {},
+    "Svaret gick inte att bekräfta. Inget sparades." : {},
+    "Svårt" : {},
     "Synka nu" : {},
     "Synkad %@" : {},
     "Synkhälsa" : {},
+    "Så här läste Clåde din lösning" : {},
     "Sök" : {},
     "Sök i mejlen…" : {},
     "Sök kurser, uppgifter, mejl och händelser…" : {},
     "Ta bort" : {},
+    "Ta bort bilagan" : {},
     "Ta bort filen" : {},
     "Ta bort filen?" : {},
     "Ta bort kursen" : {},
     "Ta bort kursen och dess kursmaterial?" : {},
     "Tema och zoom" : {},
     "Tema, zoom, rörelse och data." : {},
-    "Tentaanalys" : {},
-    "Tentaanalys · %@" : {},
+    "Tentadatum" : {},
     "Tentan var för lång. Slutet har inte analyserats." : {},
+    "Tentor" : {},
     "Tentor som skickas till Claude: %lld, en fråga per tenta." : {},
     "Tentorna" : {},
     "Testa anslutningen" : {},
     "Testet skickar en kort fråga. Inga kursfiler skickas." : {},
     "TimeEdit" : {},
+    "Ungefär %@ rätt" : {},
     "Uppdatera" : {},
+    "Uppgiften" : {},
     "Uppgifter" : {},
     "Uppgifter som inte kunde bekräftas och därför saknas: %lld" : {},
+    "Uppgifter: %lld" : {},
+    "Uppgifterna är skrivna av AI efter dina gamla tentor och kan innehålla fel." : {},
     "Uppsala universitet" : {},
+    "Utan facit, Clådes egen bedömning" : {},
+    "Uträkningen kunde inte bekräftas. Lita inte på svaret utan att räkna själv." : {},
     "Vad ska göras?" : {},
     "Vecka %lld" : {},
     "Veckan" : {},
     "Viktig" : {},
+    "Visa källan" : {},
+    "Visa lösningen" : {},
+    "Visa svaret" : {},
     "Visa texten" : {},
+    "Välj" : {},
+    "Välj ett område, så ställer Clåde en fråga i taget." : {},
+    "Välj ett tentadatum efter i dag för att få en plan." : {},
     "Zoom" : {},
     "schemalagt\nden här veckan" : {},
     "Återställ" : {},
     "Återställ demodata" : {},
     "Återställ demodata? Dina egna kurser behålls." : {},
+    "Öppna Clåde" : {},
     "Öppna kalendern" : {},
     "Öppna uppgifter" : {},
     "Öppna: %lld · Försenade: %lld" : {
@@ -290,6 +408,7 @@
         }
       }
     },
+    "Öva" : {},
     "Övrigt" : {},
     "⌘↩ för att skicka (demo, inget skickas)" : {}
   },

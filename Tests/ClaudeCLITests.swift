@@ -67,7 +67,6 @@ import Testing
     @Test func theLightestTasksAlwaysUseHaiku() {
         for preferred in ClaudeModel.allCases {
             #expect(ClaudeModel.forTask(.connectionTest, preferred: preferred) == .haiku)
-            #expect(ClaudeModel.forTask(.flashcards, preferred: preferred) == .haiku)
         }
     }
 
@@ -75,5 +74,7 @@ import Testing
         #expect(ClaudeModel.forTask(.grading, preferred: .sonnet) == .sonnet)
         #expect(ClaudeModel.forTask(.grading, preferred: .haiku) == .sonnet)
         #expect(ClaudeModel.forTask(.chat, preferred: .opus) == .opus)
+        // A wrong flashcard gets memorised, so they are not left to the smallest model.
+        #expect(ClaudeModel.forTask(.flashcards, preferred: .sonnet) == .sonnet)
     }
 }
