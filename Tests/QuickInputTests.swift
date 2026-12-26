@@ -60,3 +60,35 @@ import Testing
                           .init(name: "Produktutveckling och design I", code: "1TE633")])
     }
 }
+
+@MainActor @Suite struct CourseTaskTests {
+    @Test func aCourseShowsItsOwnTasksAndThoseFromAListNamedLikeIt() {
+        let state = AppState()
+        let course = Course(id: "c", name: "Energiteknik", code: "1FA333", progress: 0, assignments: [], announcements: [], grade: "–")
+        state.tasks = [TaskItem(title: "a", course: "c"), TaskItem(title: "b", tag: "Energiteknik HT"),
+                       TaskItem(title: "moved", tag: "Energiteknik", course: "other"), TaskItem(title: "none")]
+        #expect(state.tasks(for: course).map(\.title).sorted() == ["a", "b"])
+        state.setCourse("c", of: state.tasks[3].id)
+        #expect(state.tasks(for: course).count == 3)
+    }
+}
+
+@MainActor @Suite struct ScheduledExamTests {
+    private func event(_ title: String, _ start: Date, notes: String = "") -> EventItem {
+        EventItem(title: title, location: "", start: start, end: start.addingTimeInterval(3600), source: .timeEdit, notes: notes)
+    }
+
+    @Test func theNextExamOfTheCourseIsTaken() {
+        let state = AppState()
+        state.courses = [Course(id: "c", name: "Energiteknik", code: "1FA333", progress: 0, assignments: [], announcements: [], grade: "–")]
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        func days(_ count: Double) -> Date { now.addingTimeInterval(count * 86_400) }
+        state.events = [event("Tentamen Energiteknik", days(-3)), event("Övningstenta Energiteknik", days(2)),
+                        event("Tentamen Mekanik", days(3)), event("Skriftlig tentamen", days(20), notes: "Kurs 1FA333"),
+                        event("Omtentamen Energiteknik", days(90))]
+        #expect(state.scheduledExam(for: "c", now: now)?.start == days(20))
+        #expect(state.examDate(for: "c", chosen: nil, now: now) == days(20))
+        #expect(state.examDate(for: "c", chosen: days(-10), now: now) == days(20))
+        #expect(state.examDate(for: "c", chosen: days(5), now: now) == days(5))
+    }
+}

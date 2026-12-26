@@ -295,9 +295,9 @@ extension StudyStore {
     }
 
     /// Built from the analysis and the study events, without Claude.
-    func plan(for courseKey: String, now: Date = .now) -> [PlanDay] {
+    func plan(for courseKey: String, exam: Date? = nil, now: Date = .now) -> [PlanDay] {
         let study = study(courseKey)
-        guard let exam = study.examDate else { return [] }
+        guard let exam = exam ?? study.examDate else { return [] }
         let exams = analysedExams(for: courseKey)
         let analysed = ExamAnalysis.topics(in: exams)
         let topics = topicNames(for: courseKey).map { name in

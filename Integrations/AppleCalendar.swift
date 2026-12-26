@@ -16,6 +16,7 @@ struct CalendarEvent: Equatable, Sendable {
     let start: Date
     let end: Date
     var allDay = false
+    var notes = ""
 }
 
 /// Reading Apple Calendar. There is deliberately no way here to create, change or delete anything: macOS has no
@@ -67,7 +68,7 @@ private actor CalendarReader {
         .sorted { ($0.account, $0.title) < ($1.account, $1.title) }
     }
 
-    /// Notes and attendees are never read.
+    /// Attendees are never read. Notes are only shown when the student opens an event.
     func events(in interval: DateInterval) -> [CalendarEvent] {
         let predicate = store.predicateForEvents(withStart: interval.start, end: interval.end, calendars: nil)
         return store.events(matching: predicate).compactMap { event in
@@ -77,7 +78,8 @@ private actor CalendarReader {
             // Repeats of an event share their identifier, so the start is part of the id.
             return CalendarEvent(id: "\(event.eventIdentifier ?? event.calendarItemIdentifier)|\(start.timeIntervalSince1970)",
                                  calendarID: calendar.calendarIdentifier, title: event.title ?? "",
-                                 location: event.location ?? "", start: start, end: end, allDay: event.isAllDay)
+                                 location: event.location ?? "", start: start, end: end, allDay: event.isAllDay,
+                                 notes: String((event.notes ?? "").prefix(4000)))
         }
     }
 }

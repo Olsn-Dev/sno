@@ -158,14 +158,18 @@ private struct CoverageText: View {
 struct PlanView: View {
     let courseKey: String
     let store: StudyStore
+    @Environment(AppState.self) private var state
+    @State private var searched: String?
 
     var body: some View {
         let study = store.study(courseKey)
         let topics = store.topicNames(for: courseKey)
+        let found = state.scheduledExam(for: courseKey)
+        let exam = state.examDate(for: courseKey, chosen: study.examDate)
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 16) {
                 DateField(label: "Tentadatum", date: Binding(
-                    get: { study.examDate ?? .now },
+                    get: { exam ?? .now },
                     set: { date in store.update(courseKey) { $0.examDate = date } }))
                 Stepper("Minuter per dag: \(study.minutesPerDay)", value: Binding(
                     get: { study.minutesPerDay },
@@ -173,6 +177,18 @@ struct PlanView: View {
                     .fixedSize()
             }
             .font(.app(12))
+            HStack(spacing: 10) {
+                PillButton(title: "Hitta automatiskt", icon: "calendar.badge.checkmark") {
+                    searched = courseKey
+                    if let found { store.update(courseKey) { $0.examDate = found.start } }
+                }
+                if let found {
+                    Text("I schemat: \(found.title), \(Swedish.string(found.start, .dateTime.day().month(.wide))) kl. \(Swedish.time(found.start))")
+                        .font(.app(11)).foregroundStyle(Paint.muted)
+                } else if searched == courseKey {
+                    Text("Jag hittar ingen kommande tenta för kursen i schemat.").font(.app(11)).foregroundStyle(Paint.warning)
+                }
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     if topics.isEmpty {
@@ -193,7 +209,7 @@ struct PlanView: View {
                                 }
                             }
                         }
-                        let days = store.plan(for: courseKey)
+                        let days = store.plan(for: courseKey, exam: exam)
                         if days.isEmpty {
                             Text("Välj ett tentadatum efter i dag för att få en plan.").font(.app(12))
                         }

@@ -1,16 +1,6 @@
 {
   "sourceLanguage" : "sv",
   "strings" : {
-    "%@\n%@ · %@" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@\n%2$@ · %3$@"
-          }
-        }
-      }
-    },
     "%@ finns redan i kursen." : {},
     "%@ h" : {},
     "%@ kunde inte läsas som PDF." : {},
@@ -140,6 +130,7 @@
     "Canvas (Studium)" : {},
     "Canvas-deadline" : {},
     "Chatt" : {},
+    "Chatt, övningar och tentaträning finns under Plugg." : {},
     "Citat som inte hittades på sidan och därför tagits bort: %lld" : {},
     "Claude Code hittades inte." : {},
     "Claude Code är inte inloggad. Kör claude auth login i Terminal." : {},
@@ -164,7 +155,6 @@
     "Dold" : {},
     "Du har den senaste versionen." : {},
     "Dölj lösningen" : {},
-    "En egen symbol och färg för varje kurs." : {},
     "En uppgift" : {},
     "En uppgift fick ingen poäng, så ingen totalpoäng visas. Rätta om den, eller välj ett facit." : {},
     "Ersätta övningstentan och dina svar?" : {},
@@ -217,6 +207,7 @@
     "Hela tentan" : {},
     "Hela veckan i fönstret, eller större rader som du scrollar" : {},
     "Heldag" : {},
+    "Hitta automatiskt" : {},
     "Hittades inte på de %lld av %lld sidor som skickades." : {
       "localizations" : {
         "sv" : {
@@ -260,19 +251,29 @@
     },
     "I dag" : {},
     "I kursen" : {},
+    "I schemat: %@, %@ kl. %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "I schemat: %1$@, %2$@ kl. %3$@"
+          }
+        }
+      }
+    },
     "Idag" : {},
     "Imorgon" : {},
     "Inför tentan" : {},
     "Inga PDF:er att hämta." : {},
     "Inga anslag än" : {},
     "Inga filer än. Dra hit en PDF eller välj plustecknet vid en rubrik." : {},
+    "Inga inlämningar än" : {},
     "Inga kort än." : {},
     "Inga kurser än. Lägg till din första med Ny kurs." : {},
     "Inga kurser än. Lägg till din första under Kurser." : {},
     "Inga mejl behöver dig." : {},
     "Inga mejl här" : {},
     "Inga träffar" : {},
-    "Inga uppgifter än" : {},
     "Ingen" : {},
     "Ingen analys än." : {},
     "Ingen karta än." : {},
@@ -280,6 +281,7 @@
     "Ingen läsbar text på sidan." : {},
     "Ingen version har publicerats på GitHub än." : {},
     "Ingen övningstenta än. Analysera gamla tentor först för bäst resultat." : {},
+    "Inget att göra i kursen." : {},
     "Inget datum" : {},
     "Inget facit" : {},
     "Inget här" : {},
@@ -308,6 +310,7 @@
     "Ja, skicka med dem" : {},
     "Jag hittade inga kurskoder i bilden." : {},
     "Jag hittade inga uppgifter med datum i bilden." : {},
+    "Jag hittar ingen kommande tenta för kursen i schemat." : {},
     "Jag är inte klar än" : {},
     "Jämförd med Snøs egen lösning" : {},
     "Jämförd med facit" : {},
@@ -329,6 +332,7 @@
       }
     },
     "Klart!" : {},
+    "Klicka på en aktivitet i schemat för att se mer." : {},
     "Klicka på mig vid rubriken på vilken sida som helst, eller tryck ⌘J. Knapparna svarar direkt utan AI. Frågor du skriver själv skickas till Claude." : {},
     "Klistra in" : {},
     "Klistra in eller skriv uppgiften …" : {},
@@ -342,7 +346,6 @@
     "Koppla Apple Kalender under Inställningar, Integrationer. Appen bara läser. Välj en färg för varje kalender, eller dölj den." : {},
     "Koppla Mail under Inställningar, Integrationer." : {},
     "Koppla Mail under Inställningar." : {},
-    "Koppla TickTick och bocka av direkt i Snø." : {},
     "Koppla från" : {},
     "Koppla kalendern under Inställningar." : {},
     "Kopplar …" : {},
@@ -404,7 +407,6 @@
     "Markera som klar" : {},
     "Markera som oläst" : {},
     "Markera vilken kalender som är ditt schema under Inställningar, Integrationer." : {},
-    "Material, chatt, övningar och tentaträning finns under Plugg." : {},
     "Materialet är stort. Skriv ett område först." : {},
     "Maxpoäng" : {},
     "Midnatt" : {},
@@ -424,6 +426,7 @@
     "Notiser" : {},
     "Ny kurs" : {},
     "Ny uppgift" : {},
+    "Ny uppgift i kursen, till exempel: Labbrapport på fredag" : {},
     "Ny version finns" : {},
     "Ny version: %@" : {},
     "Nya uppgifter hamnar i" : {},
@@ -444,8 +447,8 @@
     "Pausa" : {},
     "Plan" : {},
     "Plugg" : {},
-    "Plugga i kursen" : {},
     "Plugga inför tentan: %@" : {},
+    "Pluggplanen hittar tentadatumet i schemat." : {},
     "Polarnatt" : {},
     "Poäng hittade: %@" : {},
     "Poäng hittade: %@ av %@" : {
@@ -472,6 +475,7 @@
     "Schema" : {},
     "Schema & deadlines" : {},
     "Schemat och dina händelser. Snø läser bara och ändrar ingenting." : {},
+    "Se och lägg till uppgifter och filer direkt i kursen." : {},
     "Senare" : {},
     "Senast" : {},
     "Senast %@" : {},
@@ -614,7 +618,6 @@
     "Uppgifter" : {},
     "Uppgifter från skärmbild" : {},
     "Uppgifter i dag: %lld. Vi tar en i taget." : {},
-    "Uppgifter i klartext, från schemat eller från en skärmbild." : {},
     "Uppgifter som inte kunde bekräftas och därför saknas: %lld" : {},
     "Uppgifter, händelser och mejl som behöver dig." : {},
     "Uppgifter: %lld" : {},

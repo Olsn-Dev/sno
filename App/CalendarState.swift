@@ -114,12 +114,13 @@ extension AppState {
         fetched = interval
         let roles = Dictionary(found.map { ($0.id, role(of: $0)) }, uniquingKeysWith: { first, _ in first })
         let colors = Dictionary(found.map { ($0.id, color(of: $0)) }, uniquingKeysWith: { first, _ in first })
+        let names = Dictionary(found.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
         events = raw.compactMap { event in
             let role = roles[event.calendarID] ?? .shown
             guard role != .hidden else { return nil }
             return EventItem(id: "\(event.calendarID)|\(event.id)", title: event.title, location: event.location, start: event.start,
                              end: event.end, source: role == .schedule ? .timeEdit : .appleCalendar, allDay: event.allDay,
-                             color: colors[event.calendarID])
+                             color: colors[event.calendarID], notes: event.notes, calendarName: names[event.calendarID] ?? "")
         }
     }
 }

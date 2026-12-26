@@ -100,30 +100,21 @@ struct CoursesView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            Card {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Plugga i kursen").font(.app(20, .medium))
-                        Text("Material, chatt, övningar och tentaträning finns under Plugg.")
-                            .font(.app(12)).foregroundStyle(Paint.muted)
-                    }
-                    Spacer()
-                    PillButton(title: "Uppgifter från skärmbild", icon: "camera.viewfinder") {
-                        state.selectedCourse = course.id
-                        state.overlay = .taskImport
-                    }
-                    PillButton(title: "Öppna Plugg", icon: "sparkles", style: .dark) {
-                        state.selectedCourse = course.id
-                        state.page = .study
-                    }
+            CourseTasksCard(course: course).id(course.id)
+            MaterialCard(courseKey: course.id).id(course.id)
+            HStack {
+                Text("Chatt, övningar och tentaträning finns under Plugg.").font(.app(12)).foregroundStyle(Paint.muted)
+                Spacer()
+                PillButton(title: "Öppna Plugg", icon: "sparkles", style: .dark) {
+                    state.selectedCourse = course.id
+                    state.page = .study
                 }
             }
-            .fixedSize(horizontal: false, vertical: true)
             if state.hasCourseData {
             Card {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Uppgifter").font(.app(20, .medium))
-                    if course.assignments.isEmpty { Text("Inga uppgifter än").font(.app(13)).foregroundStyle(Paint.muted) }
+                    Text("Inlämningar").font(.app(20, .medium))
+                    if course.assignments.isEmpty { Text("Inga inlämningar än").font(.app(13)).foregroundStyle(Paint.muted) }
                     ForEach(course.assignments.sorted { $0.due < $1.due }) { item in
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {

@@ -19,7 +19,7 @@ ingen API-nyckel.
 
 ## Det appen bara läser
 
-- **Kalendern:** appen kan inte skapa, ändra eller ta bort händelser.
+- **Kalendern:** appen kan inte skapa, ändra eller ta bort händelser. Anteckningar visas när du öppnar en händelse och skickas inte vidare.
 - **Mail:** appen raderar, flyttar, markerar och skickar ingenting. Är Mail stängt startas det dolt i bakgrunden.
 - **Skärmbilder:** texten läses med Apples textigenkänning på datorn. Bilden sparas inte.
 

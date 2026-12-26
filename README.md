@@ -24,7 +24,8 @@ svarar utifrån ditt eget kursmaterial. Appen är på svenska och under tidig ut
 | | |
 | --- | --- |
 | **Uppgifter** | Skriv "CAD ska in på torsdag" så tolkas datumet. Läs in kurser och uppgifter från en skärmbild, få förslag från schemat och synka med TickTick. |
-| **Schema** | Ditt schema från Apple Kalender, bara läsning. |
+| **Kurser** | Varje kurs samlar sina uppgifter och filer. |
+| **Schema** | Ditt schema från Apple Kalender, bara läsning. Klicka på en aktivitet för att se mer. |
 | **Mejl** | Inkorgarna från Apples Mail, bara läsning. Reklam läggs för sig och läget Lugn visar bara det som verkar behöva dig. |
 | **Plugg** | Chatt om ditt kursmaterial med källor, tentaanalys, rättning steg för steg, övningstentor, flashcards och studieplan. |
 | **Snø** | Fråga maskoten från vilken sida som helst (⌘J). |

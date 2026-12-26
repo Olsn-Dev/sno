@@ -27,6 +27,21 @@ extension AppState {
         return Task { await completeInTickTick(remote) }
     }
 
+    /// Tasks the student has put in the course, and TickTick tasks from a list named like it.
+    func tasks(for course: Course) -> [TaskItem] {
+        tasks.filter { task in
+            if let chosen = task.course { return chosen == course.id }
+            return task.tag?.localizedCaseInsensitiveContains(course.name) == true
+        }
+        .sorted(by: TaskItem.byDue)
+    }
+
+    /// Kept on this Mac, also for a TickTick task.
+    func setCourse(_ course: String?, of id: UUID) {
+        guard let index = tasks.firstIndex(where: { $0.id == id }) else { return }
+        tasks[index].course = course
+    }
+
     /// Only for tasks that live in Snø. TickTick's are removed in TickTick.
     func deleteTask(_ id: UUID) {
         tasks.removeAll { $0.id == id && $0.remote == nil }

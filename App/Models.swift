@@ -82,6 +82,9 @@ struct EventItem: Identifiable {
     var allDay = false
     /// The colour the student gave its calendar. Nil for demo events.
     var color: CalendarColor?
+    /// Shown in the event's details. Never sent anywhere.
+    var notes = ""
+    var calendarName = ""
 }
 
 struct MailThread: Identifiable {

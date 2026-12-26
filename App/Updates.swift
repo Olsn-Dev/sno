@@ -14,9 +14,9 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
-            String(localized: "Uppgifter i klartext, från schemat eller från en skärmbild."),
-            String(localized: "Koppla TickTick och bocka av direkt i Snø."),
-            String(localized: "En egen symbol och färg för varje kurs."),
+            String(localized: "Se och lägg till uppgifter och filer direkt i kursen."),
+            String(localized: "Klicka på en aktivitet i schemat för att se mer."),
+            String(localized: "Pluggplanen hittar tentadatumet i schemat."),
         ]
     }
 

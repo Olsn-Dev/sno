@@ -61,8 +61,8 @@ struct EventBlock: View {
         .clipShape(RoundedRectangle(cornerRadius: compact || short ? 8 : 15, style: .continuous))
         .foregroundStyle(style.text)
         .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
-        .help("\(event.title)\n\(event.timeText) · \(event.location)")
         .accessibilityElement(children: .combine)
+        .opensDetails(of: event)
     }
 }
 
@@ -118,7 +118,7 @@ struct CalendarPageView: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .background(style.fill, in: RoundedRectangle(cornerRadius: 9))
                                     .foregroundStyle(style.text)
-                                    .help(event.title)
+                                    .opensDetails(of: event)
                             }
                         }
                         .frame(maxWidth: .infinity)
@@ -236,6 +236,7 @@ struct CalendarPageView: View {
                     }
                     .padding(12)
                     .background(Paint.inset, in: RoundedRectangle(cornerRadius: 17))
+                    .opensDetails(of: event)
                 }
                 if next.isEmpty { MascotEmpty(pose: .sleeping, text: "Inget mer den här veckan", size: 80) }
             }
