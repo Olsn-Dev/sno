@@ -70,5 +70,5 @@ app and stored in the macOS Keychain.
 
 ## License
 
-[Apache License 2.0](LICENSE). The license does not grant permission to use the Snø name or mascot as a
+[GNU General Public License v3.0](LICENSE). The license does not grant permission to use the Snø name or mascot as a
 trademark.
