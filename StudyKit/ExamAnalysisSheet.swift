@@ -86,7 +86,9 @@ struct ExamAnalysisView: View {
                         MascotEmpty(pose: .thinking, text: "Ingen analys än.", size: 100)
                     } else {
                         Text("Analyserade tentor: \(exams.count)").font(.app(12)).foregroundStyle(Paint.muted)
-                        ForEach(ExamAnalysis.topics(in: exams)) { topic($0, of: exams.count) }
+                        let topics = ExamAnalysis.topics(in: exams)
+                        overview(topics, of: exams.count)
+                        ForEach(topics) { topic($0, of: exams.count) }
                         Text("Tentorna").font(.app(15, .medium)).padding(.top, 8)
                         ForEach(exams) { exam($0) }
                     }
@@ -126,6 +128,20 @@ struct ExamAnalysisView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Paint.inset, in: RoundedRectangle(cornerRadius: 17))
+    }
+
+    /// What comes up most often, at a glance.
+    private func overview(_ topics: [ExamTopic], of total: Int) -> some View {
+        Inset {
+            Text("Viktiga områden").font(.app(14, .semibold))
+            ForEach(topics.prefix(6)) { topic in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: topic.name).font(.app(12, .medium))
+                    LabelledBar(label: "På tentorna", value: Double(topic.examCount) / Double(max(1, total)),
+                                detail: Text("I \(topic.examCount) av \(total) tentor"))
+                }
+            }
+        }
     }
 
     private func exam(_ exam: AnalysedExam) -> some View {

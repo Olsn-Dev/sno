@@ -2,11 +2,12 @@ import Foundation
 
 /// What an uploaded file is. Old exams feed the exam analysis, and notes may contain the student's own mistakes.
 enum MaterialKind: String, CaseIterable, Sendable {
-    case exam, notes, other
+    case exam, book, notes, other
 
     var title: LocalizedStringResource {
         switch self {
         case .exam: "Gamla tentor"
+        case .book: "Kursbok"
         case .notes: "Anteckningar"
         case .other: "Övrigt"
         }

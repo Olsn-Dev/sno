@@ -47,6 +47,7 @@ final class AppState {
     var showsIntegrations = false
     /// The two halves of the study page.
     var studyMode = StudyMode.course
+    var studySession: StudySession?
     let store: CourseStore
     let mailClient: MailClient
     var mailConnected = false {

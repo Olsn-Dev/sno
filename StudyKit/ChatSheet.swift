@@ -12,7 +12,7 @@ struct ChatTurn: Identifiable, Sendable {
 
 extension StudyStore {
     /// Sends the question with the relevant pages. The chat is kept until Snø quits.
-    func ask(_ question: String, courseKey: String, model: ClaudeModel) async {
+    func ask(_ question: String, courseKey: String, model: ClaudeModel, topics: [String] = []) async {
         let history = (chats[courseKey] ?? []).compactMap { turn in
             turn.answer.map { (question: turn.question, answer: $0.text) }
         }
@@ -29,15 +29,35 @@ extension StudyStore {
             }
         }
         // A follow-up often only makes sense together with the question before it.
-        let asked = (history.suffix(2).map(\.question) + [question]).joined(separator: " ")
+        let asked = (history.suffix(2).map(\.question) + [question] + topics).joined(separator: " ")
         // Extra search words only matter when the pages do not all fit.
         // Only when nothing matches, so that they never make a request bigger than it already would be.
         let tooBig = all.reduce(0) { $0 + $1.text.count } > Tutor.textLimit
         let extra = tooBig && Tutor.ranked(all, for: asked).isEmpty ? await local.searchWords(asked) : ""
-        let selection = Tutor.selection(from: all, for: asked, extra: extra)
+        var selection = Tutor.selection(from: all, for: asked, extra: extra)
+        var note: String?
+        let books = Set(documents.filter { $0.kind == .book }.map(\.id))
+        if BookPages.asksWhere(question) {
+            if books.isEmpty, BookPages.namesBook(question) {
+                turn.error = String(localized: "Lägg till kursboken som PDF under Kursbok, så kan jag säga var i den det står. Innehållsförteckningen räcker.")
+                if let index = chats[courseKey]?.firstIndex(where: { $0.id == id }) { chats[courseKey]?[index] = turn }
+                return
+            }
+            if !books.isEmpty {
+                let pages = all.filter { books.contains($0.documentID) }
+                let contents = BookPages.contents(of: pages)
+                if contents.isEmpty {
+                    selection = Tutor.selection(from: pages, for: asked, extra: extra)
+                    note = BookPages.noContentsNote
+                } else {
+                    selection = (contents, [])
+                    note = BookPages.note
+                }
+            }
+        }
         let images = selection.images.map { (file: file(for: $0.documentID), page: $0) }
         let prompt = Tutor.prompt(question: question, history: history, pages: selection.text, documents: ids,
-                                  totalPages: all.count)
+                                  totalPages: all.count, topics: topics, note: note)
 
         do {
             let blocks = await Task.detached {
@@ -77,6 +97,7 @@ extension StudyStore {
 struct ChatView: View {
     let courseKey: String
     let store: StudyStore
+    @Environment(AppState.self) private var state
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
     @State private var question = ""
     @State private var source: Citation?
@@ -85,6 +106,8 @@ struct ChatView: View {
     private var turns: [ChatTurn] { store.chats[courseKey] ?? [] }
     private var waiting: Bool { turns.last.map { $0.answer == nil && $0.error == nil } ?? false }
     private var model: ClaudeModel { .forTask(.chat, preferred: preferred) }
+    /// The sitting under way in this course, if any.
+    private var session: StudySession? { state.studySession.flatMap { $0.courseKey == courseKey ? $0 : nil } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -98,6 +121,18 @@ struct ChatView: View {
                 .frame(maxWidth: .infinity)
             }
             .defaultScrollAnchor(.bottom)
+            if let session, !session.topic.isEmpty {
+                HStack(spacing: 8) {
+                    PillButton(title: "Var i boken står det?", icon: "book") {
+                        send(String(localized: "I vilka kapitel och på vilka sidor i boken hittar jag \(session.topic)?"))
+                    }
+                    PillButton(title: "Förklara kort") { send(String(localized: "Förklara \(session.topic) kort.")) }
+                    PillButton(title: "Ge mig en övningsfråga") {
+                        send(String(localized: "Ge mig en övningsfråga om \(session.topic). Visa inte svaret än."))
+                    }
+                }
+                .disabled(waiting)
+            }
             HStack(spacing: 10) {
                 TextField("Skriv en fråga …", text: $question, axis: .vertical)
                     .snoField()
@@ -195,7 +230,13 @@ struct ChatView: View {
         let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !waiting else { return }
         question = ""
-        Task { await store.ask(text, courseKey: courseKey, model: model) }
+        send(text)
+    }
+
+    private func send(_ text: String) {
+        guard !waiting else { return }
+        let topics = session?.topics ?? []
+        Task { await store.ask(text, courseKey: courseKey, model: model, topics: topics) }
     }
 }
 

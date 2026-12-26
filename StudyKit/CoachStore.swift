@@ -67,7 +67,11 @@ extension StudyStore {
     }
 
     func materialPages(for courseKey: String, excluding: Set<UUID> = []) -> (pages: [MaterialPage], documents: [UUID]) {
-        let documents = documents(for: courseKey)
+        var documents = documents(for: courseKey)
+        // A whole book would crowd out the lecture material. It counts only when nothing else is left to read.
+        if documents.contains(where: { $0.kind != .book && $0.hasText && !excluding.contains($0.id) }) {
+            documents.removeAll { $0.kind == .book }
+        }
         let all = documents.filter { !excluding.contains($0.id) }.flatMap { document in
             pages(of: document.id).enumerated().map {
                 MaterialPage(documentID: document.id, title: document.title, number: $0.offset + 1,

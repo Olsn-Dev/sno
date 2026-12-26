@@ -111,6 +111,7 @@ struct MaterialCard: View {
     private func addLabel(_ kind: MaterialKind) -> LocalizedStringKey {
         switch kind {
         case .exam: "Lägg till gamla tentor"
+        case .book: "Lägg till kursbok (PDF)"
         case .notes: "Lägg till anteckningar"
         case .other: "Lägg till övrigt material"
         }

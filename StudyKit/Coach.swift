@@ -284,6 +284,10 @@ struct CourseStudy: Codable, Equatable, Sendable {
     var mapCoverage: Coverage?
     /// Gradings of whole exams, keyed by the exam's id.
     var attempts: [String: ExamAttempt] = [:]
+    /// How study sittings felt.
+    var sessions: [SessionNote] = []
+    /// What was planned day by day, and what was ticked off.
+    var days: [StudyDayLog] = []
 
     struct Coverage: Codable, Equatable, Sendable {
         var sent: Int
@@ -309,6 +313,8 @@ struct CourseStudy: Codable, Equatable, Sendable {
         cardsCoverage = try values.decodeIfPresent(Coverage.self, forKey: .cardsCoverage)
         mapCoverage = try values.decodeIfPresent(Coverage.self, forKey: .mapCoverage)
         attempts = try values.decodeIfPresent([String: ExamAttempt].self, forKey: .attempts) ?? [:]
+        sessions = (try? values.decodeIfPresent([SessionNote].self, forKey: .sessions)) ?? []
+        days = (try? values.decodeIfPresent([StudyDayLog].self, forKey: .days)) ?? []
     }
 
     func dueCards(at now: Date = .now) -> [Flashcard] {

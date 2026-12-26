@@ -16,7 +16,10 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
-            String(localized: "Snø finns nu på engelska. Välj språk under Inställningar."),
+            String(localized: "Att plugga idag: se dagens ämnen på översikten och börja ett pass med timer och chatt."),
+            String(localized: "Lägg in kursboken och fråga i vilka kapitel och på vilka sidor något står."),
+            String(localized: "Utvärdera passet, testa dig med kort, bocka av dagar och flytta missade pass."),
+            String(localized: "Staplar visar vilka områden som ofta kommer på tentorna och hur det går för dig."),
         ]
     }
 

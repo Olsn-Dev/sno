@@ -4,6 +4,10 @@ import SwiftUI
 struct StudyPageView: View {
     @Environment(AppState.self) private var state
     @Environment(StudyStore.self) private var store: StudyStore?
+    /// The sitting being ended, and the one whose cards are shown.
+    @State private var ending: StudySession?
+    @State private var testing: StudySession?
+    @State private var wantsCards: StudySession?
 
     var body: some View {
         @Bindable var state = state
@@ -32,6 +36,9 @@ struct StudyPageView: View {
                     }
                 }
                 .scrollIndicators(.never)
+                if let session = state.studySession, session.courseKey == course.id {
+                    SessionBar(session: session, onCards: { testing = session }, onEnd: { ending = session })
+                }
                 HStack(alignment: .top, spacing: 18) {
                     ScrollView {
                         MaterialCard(courseKey: course.id)
@@ -52,6 +59,21 @@ struct StudyPageView: View {
                 Card { MascotEmpty(pose: .welcoming, text: "Inga kurser än. Lägg till din första under Kurser.", size: 110) }
                     .fixedSize(horizontal: false, vertical: true)
             }
+        }
+        // The cards open once the first sheet is gone, since two cannot be up at once.
+        .sheet(item: $ending, onDismiss: { testing = wantsCards; wantsCards = nil }) { session in
+            if let store {
+                ReflectionSheet(session: session, store: store) { toCards in
+                    // Also without an evaluation the sitting happened.
+                    store.setDone(session.courseKey, session.startedAt, true, topics: session.topics)
+                    if toCards { wantsCards = session }
+                    state.endStudy()
+                    ending = nil
+                }
+            }
+        }
+        .sheet(item: $testing) { session in
+            if let store { SessionCards(courseKey: session.courseKey, topics: session.topics, topic: session.topic, store: store) }
         }
     }
 }

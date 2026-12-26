@@ -165,10 +165,19 @@ struct TodayTasksCard: View {
 }
 
 struct AccordionCard: View {
-    private enum Section { case courses, deadlines }
+    private enum Section { case today, courses, deadlines }
     @Environment(AppState.self) private var state
     @Environment(\.motionDisabled) private var motionDisabled
-    @State private var open: Section? = .courses
+    @Environment(StudyStore.self) private var store: StudyStore?
+    /// Nil until the student picks one: today's study when there is some, otherwise the courses.
+    @State private var picked: Section??
+
+    private var todays: [TodayStudy] {
+        guard let store else { return [] }
+        return state.courses.compactMap {
+            store.today($0.id, exam: state.examDate(for: $0.id, chosen: store.study($0.id).examDate))
+        }
+    }
 
     private struct Row {
         let title: String
@@ -202,9 +211,17 @@ struct AccordionCard: View {
     }
 
     var body: some View {
+        // Worked out once, since it builds every course's plan.
+        let todays = todays
+        let open = picked ?? (todays.isEmpty ? .courses : .today)
         Card {
             VStack(spacing: 6) {
-                header("Aktiva kurser", .courses)
+                header("Att plugga idag", .today, open: open)
+                if open == .today {
+                    TodayStudyRows(items: todays)
+                }
+                Divider()
+                header("Aktiva kurser", .courses, open: open)
                 if open == .courses {
                     rows(state.courses.map { course in
                         Row(title: course.name, detail: course.code, badge: state.badge(for: course),
@@ -212,18 +229,25 @@ struct AccordionCard: View {
                     }, icon: "book.closed")
                 }
                 Divider()
-                header(state.hasCourseData ? "Kommande inlämningar" : "Kommande uppgifter", .deadlines)
+                header(state.hasCourseData ? "Kommande inlämningar" : "Kommande uppgifter", .deadlines, open: open)
                 if open == .deadlines {
                     rows(state.hasCourseData ? upcoming : upcomingTasks, icon: "doc.text")
                 }
                 Spacer(minLength: 0)
             }
         }
+        // So that a day nobody ticked off can be noticed later.
+        .task(id: state.courses.map(\.id)) {
+            guard let store else { return }
+            for course in state.courses {
+                store.logPlan(course.id, exam: state.examDate(for: course.id, chosen: store.study(course.id).examDate))
+            }
+        }
     }
 
-    private func header(_ title: LocalizedStringKey, _ section: Section) -> some View {
+    private func header(_ title: LocalizedStringKey, _ section: Section, open: Section?) -> some View {
         Button {
-            withAnimation(motionDisabled ? nil : .snappy) { open = open == section ? nil : section }
+            withAnimation(motionDisabled ? nil : .snappy) { picked = .some(open == section ? nil : section) }
         } label: {
             HStack(spacing: 10) {
                 Circle().fill(open == section ? Paint.accent : .ink.opacity(0.4)).frame(width: 9, height: 9)

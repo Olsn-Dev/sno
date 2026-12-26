@@ -7,6 +7,7 @@ Snø has no server and collects nothing. What you put in is saved on your Mac.
 | To | What | When |
 | --- | --- | --- |
 | Claude (Anthropic) | The question, relevant pages of the course material, and for grading your solution and photos | When you use the study tutor |
+| Claude | The table of contents of the course book, and the topics of today's session | When you ask about pages or chapters, or ask a question during a study session |
 | Claude | Each old exam in full, once | When you analyse old exams |
 | Claude | Selected pages, topics and quotes from old exams, and your answers | Mock exams, oral training, flashcards and concept map. If there is little material, all pages may be sent |
 | Claude | Your wish, the topics, how it is going and the study plan | Only if you press **Ask Claude** when changing the plan |

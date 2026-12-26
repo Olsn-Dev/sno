@@ -85,6 +85,9 @@ private struct TopicField: View {
 struct CardsView: View {
     let courseKey: String
     let store: StudyStore
+    /// Only cards on these topics, during and after a study sitting. All of them when empty.
+    var only: [String] = []
+    var startTopic = ""
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
     @State private var topic = ""
     @State private var shown: UUID?
@@ -92,7 +95,9 @@ struct CardsView: View {
 
     var body: some View {
         let study = store.study(courseKey)
-        let due = study.dueCards()
+        let wanted = Set(only.map { $0.lowercased() })
+        let cards = study.cards.filter { wanted.isEmpty || wanted.contains($0.topic.lowercased()) }
+        let due = study.dueCards().filter { wanted.isEmpty || wanted.contains($0.topic.lowercased()) }
         VStack(alignment: .leading, spacing: 10) {
             TopicField(topic: $topic, topics: store.topicNames(for: courseKey))
             HStack(spacing: 12) {
@@ -103,7 +108,7 @@ struct CardsView: View {
                 .disabled(store.isBusy(courseKey, "cards"))
                 RequestStatus(store: store, courseKey: courseKey, feature: "cards")
             }
-            Text("Kort totalt: \(study.cards.count), att repetera nu: \(due.count)").font(.app(12)).foregroundStyle(Paint.muted)
+            Text("Kort totalt: \(cards.count), att repetera nu: \(due.count)").font(.app(12)).foregroundStyle(Paint.muted)
             CoverageText(coverage: study.cardsCoverage)
             if let card = due.first {
                 Inset {
@@ -129,11 +134,12 @@ struct CardsView: View {
                     }
                 }
             } else {
-                MascotEmpty(pose: study.cards.isEmpty ? .reading : .cheering,
-                            text: study.cards.isEmpty ? "Inga kort än." : "Allt är repeterat för nu.", size: 100)
+                MascotEmpty(pose: cards.isEmpty ? .reading : .cheering,
+                            text: cards.isEmpty ? "Inga kort än." : "Allt är repeterat för nu.", size: 100)
             }
         }
         .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)) }
+        .onAppear { if topic.isEmpty { topic = startTopic } }
     }
 
     private func label(_ grade: Flashcard.Grade) -> LocalizedStringKey {
@@ -197,20 +203,35 @@ struct PlanView: View {
                     } else {
                         Inset {
                             Text("Hur det går").font(.app(14, .semibold))
-                            ForEach(topics, id: \.self) { name in
-                                HStack {
-                                    Text(verbatim: name).font(.app(12))
-                                    Spacer()
-                                    if let mastery = Mastery.of(name, in: study.events) {
-                                        ProgressView(value: mastery).frame(width: 160)
-                                        Text(mastery, format: .percent.precision(.fractionLength(0))).font(.app(12)).frame(width: 44)
-                                    } else {
-                                        Text("För lite underlag").font(.app(11)).foregroundStyle(Paint.muted)
+                            let exams = store.analysedExams(for: courseKey)
+                            let analysed = ExamAnalysis.topics(in: exams)
+                            // What comes up most often is listed first.
+                            let ordered = analysed.map(\.name)
+                                + topics.filter { name in !analysed.contains { $0.id == name.lowercased() } }
+                            ForEach(ordered, id: \.self) { name in
+                                let found = analysed.first { $0.id == name.lowercased() }
+                                TopicBars(name: name, onExams: found.map { ($0.examCount, exams.count) },
+                                          mastery: Mastery.of(name, in: study.events))
+                            }
+                        }
+                        if !study.sessions.isEmpty {
+                            Inset {
+                                Text("Dina utvärderingar").font(.app(14, .semibold))
+                                ForEach(study.sessions.suffix(3).reversed()) { note in
+                                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                        Text(verbatim: Swedish.string(note.date, .dateTime.day().month(.abbreviated)))
+                                            .font(.app(12, .semibold)).frame(width: 60, alignment: .leading)
+                                        Text(note.feeling.title).font(.app(12, .medium)).frame(width: 50, alignment: .leading)
+                                        Text(verbatim: note.text.isEmpty ? note.topics.joined(separator: " · ") : note.text)
+                                            .font(.app(12)).foregroundStyle(Paint.muted)
                                     }
                                 }
                             }
                         }
+                        MissedDays(courseKey: courseKey, store: store, exam: exam)
                         let days = store.plan(for: courseKey, exam: exam)
+                        Color.clear.frame(height: 0)
+                            .onChange(of: days, initial: true) { store.logPlan(courseKey, exam: exam) }
                         if let exam, !days.isEmpty {
                             PlanEditor(courseKey: courseKey, store: store, exam: exam).id(courseKey)
                         }
@@ -219,9 +240,17 @@ struct PlanView: View {
                         }
                         ForEach(days) { day in
                             HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                // Only today can be ticked off ahead of time.
+                                if Swedish.calendar.isDateInToday(day.date), !day.topics.isEmpty {
+                                    let done = store.isDone(courseKey, day.date)
+                                    DoneToggle(done: done) { store.setDone(courseKey, day.date, !done, topics: day.topics) }
+                                } else {
+                                    Color.clear.frame(width: 15, height: 1)
+                                }
                                 Text(verbatim: Swedish.string(day.date, .dateTime.weekday(.abbreviated).day().month()))
                                     .font(.app(12, .semibold)).frame(width: 110, alignment: .leading)
-                                Text(verbatim: day.summary)
+                                let ticked = Swedish.calendar.isDateInToday(day.date) ? store.doneTopics(courseKey, day.date) : nil
+                                Text(verbatim: ticked?.joined(separator: " · ") ?? day.summary)
                                     .font(.app(12, day.isRehearsal ? .medium : .regular))
                                     .foregroundStyle(day.isRest || day.topics.isEmpty && !day.isRehearsal ? Paint.muted : Paint.ink)
                             }
