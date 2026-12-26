@@ -2961,6 +2961,22 @@
         }
       }
     },
+    "Guiden visar hur du installerar och loggar in i Claude eller Gemini." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The guide shows how to install and log in to Claude or Gemini."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guiden visar hur du installerar och loggar in i Claude eller Gemini."
+          }
+        }
+      }
+    },
     "Gäller Gemini-modellerna i ditt Antigravity-konto." : {
       "localizations" : {
         "en" : {
