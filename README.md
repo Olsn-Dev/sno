@@ -23,6 +23,7 @@ svarar utifrån ditt eget kursmaterial. Appen är på svenska och under tidig ut
 
 | | |
 | --- | --- |
+| **Fokus** | Fokustimer med Pomodoro, 52/17, 90/20 eller egna tider. |
 | **Uppgifter** | Skriv "CAD ska in på torsdag" så tolkas datumet. Läs in kurser och uppgifter från en skärmbild, få förslag från schemat och synka med TickTick. |
 | **Kurser** | Varje kurs samlar sina uppgifter och filer. |
 | **Schema** | Ditt schema från Apple Kalender, bara läsning. Klicka på en aktivitet för att se mer. |
@@ -40,6 +41,9 @@ Canvas är byggt men avstängt ("kommer snart"). En egen mejlklient är en tanke
 2. Dra **Snø** till mappen Program och öppna den.
 3. Appen är inte notariserad av Apple, så macOS stoppar den första gången. Öppna **Systeminställningar →
    Integritet och säkerhet** och välj **Öppna ändå**.
+
+När en ny version finns syns en ikon vid namnet. **Uppdatera och starta om** hämtar den, kontrollerar att filen
+stämmer med den publicerade och byter ut appen.
 
 Kräver macOS 26 eller senare på Apple Silicon. Studieläraren kräver dessutom
 [Claude Code](https://code.claude.com), inloggad med ditt eget abonnemang.

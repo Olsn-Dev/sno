@@ -108,9 +108,17 @@ extension AppState {
         }
         mailLoading = true
         defer { mailLoading = false }
-        if !mailClient.isRunning() { await mailClient.start() }
+        let starting = !mailClient.isRunning()
+        if starting { await mailClient.start() }
         do {
-            let inbox = try await mailClient.inbox()
+            let inbox: MailInbox
+            do {
+                inbox = try await mailClient.inbox()
+            } catch let error as MailError where starting && error != .denied {
+                // Mail that was just started may need a little longer.
+                try await Task.sleep(for: .seconds(6))
+                inbox = try await mailClient.inbox()
+            }
             // Disconnected while waiting.
             guard mailConnected else { return }
             let known = Dictionary(mails.compactMap { mail in mail.source.map { ($0.key, mail) } },

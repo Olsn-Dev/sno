@@ -32,11 +32,24 @@ struct MailMessage: Decodable, Sendable, Equatable {
 
 enum MailError: LocalizedError, Equatable {
     case denied, failed
+    /// Mail did not answer in time.
+    case silent
+    /// Another error from Mail, by its number. Never its text, which could quote a mail.
+    case number(Int)
+
+    static func from(_ complaint: String, timedOut: Bool) -> MailError {
+        if complaint.contains("-1743") { return .denied }
+        if timedOut || complaint.contains("-1712") { return .silent }
+        guard let match = complaint.firstMatch(of: /\((-?\d+)\)/), let number = Int(match.1) else { return .failed }
+        return .number(number)
+    }
 
     var errorDescription: String? {
         switch self {
         case .denied: String(localized: "macOS ger inte Snø åtkomst till Mail. Ändra det under Integritet och säkerhet, Automation.")
-        case .failed: String(localized: "Det gick inte att läsa från Mail. Kontrollera att appen är öppen.")
+        case .failed: String(localized: "Det gick inte att läsa från Mail. Avsluta Mail med ⌘Q, öppna det igen och försök på nytt.")
+        case .silent: String(localized: "Mail svarar inte. Avsluta Mail med ⌘Q, öppna det igen och försök på nytt.")
+        case .number(let number): String(localized: "Det gick inte att läsa från Mail (fel \(String(number))). Starta om Mail om det fortsätter.")
         }
     }
 }
@@ -290,7 +303,7 @@ struct MailClient: Sendable {
                 process.waitUntilExit()
                 timeout.cancel()
                 guard process.terminationStatus == 0 else {
-                    throw complaint.contains("-1743") ? MailError.denied : MailError.failed
+                    throw MailError.from(complaint, timedOut: process.terminationReason == .uncaughtSignal)
                 }
                 return String(decoding: data, as: UTF8.self)
             }.value

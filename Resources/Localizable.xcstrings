@@ -61,6 +61,7 @@
     },
     "%lld mejl är inte genomgångna än" : {},
     "%lld olästa" : {},
+    "%lld till under Kurser" : {},
     "5-timmarsfönstret" : {},
     "API-nyckel" : {},
     "Adressen till Studium, från webbläsaren" : {},
@@ -81,9 +82,11 @@
     "Anteckningar" : {},
     "Använd Opus" : {},
     "Användning" : {},
+    "Appen kunde inte bytas ut. Ladda ner den från GitHub i stället." : {},
     "Apple Intelligence är avstängt, så Lugn går bara på fasta ord och kan missa saker." : {},
     "Apple Kalender" : {},
     "Apple Mail" : {},
+    "Arbete: %lld min" : {},
     "Arkiv" : {},
     "Arkivera" : {},
     "Att göra" : {},
@@ -145,7 +148,8 @@
     "Den här veckan" : {},
     "Denna vecka" : {},
     "Det finns ingen bild att läsa." : {},
-    "Det gick inte att läsa från Mail. Kontrollera att appen är öppen." : {},
+    "Det gick inte att läsa från Mail (fel %@). Starta om Mail om det fortsätter." : {},
+    "Det gick inte att läsa från Mail. Avsluta Mail med ⌘Q, öppna det igen och försök på nytt." : {},
     "Det hade gett betyg %@." : {},
     "Det här visar vad gamla tentor har innehållit, inte vad nästa tenta kommer att innehålla." : {},
     "Din lösning" : {},
@@ -155,16 +159,20 @@
     "Dold" : {},
     "Du har den senaste versionen." : {},
     "Dölj lösningen" : {},
+    "Egna tider" : {},
     "En uppgift" : {},
     "En uppgift fick ingen poäng, så ingen totalpoäng visas. Rätta om den, eller välj ett facit." : {},
     "Ersätta övningstentan och dina svar?" : {},
     "Facit" : {},
     "Fel: %@" : {},
+    "Filen innehåller inte den väntade versionen av Snø. Ingenting har ändrats." : {},
     "Filen sparas i Hämtade filer. Avsluta Snø och ersätt appen själv." : {},
+    "Filen stämmer inte med den som publicerades. Ingenting har ändrats." : {},
     "Filen är för stor." : {},
     "Filer i Studium" : {},
     "Flytta till en annan rubrik" : {},
     "Fokustimer" : {},
+    "Fokustimer med Pomodoro, andra metoder och egna tider." : {},
     "Framsteg" : {},
     "Fråga %lld av %lld" : {
       "localizations" : {
@@ -235,6 +243,7 @@
       }
     },
     "Hämtade mejl: %lld" : {},
+    "Hämtar och kontrollerar …" : {},
     "Hämtar …" : {},
     "Händelser den här veckan: %lld" : {},
     "Här samlar du studierna i ett fönster. Koppla dina konton under Inställningar, Integrationer. Tills dess visas exempel." : {},
@@ -332,7 +341,6 @@
       }
     },
     "Klart!" : {},
-    "Klicka på en aktivitet i schemat för att se mer." : {},
     "Klicka på mig vid rubriken på vilken sida som helst, eller tryck ⌘J. Knapparna svarar direkt utan AI. Frågor du skriver själv skickas till Claude." : {},
     "Klistra in" : {},
     "Klistra in eller skriv uppgiften …" : {},
@@ -372,6 +380,7 @@
     "Kurser" : {},
     "Kurser från skärmbild" : {},
     "Kurser, inlämningar, betyg, anslag och kursfiler. Snø läser bara." : {},
+    "Kursernas uppgifter syns på översikten, och du sveper mellan veckorna i kalendern." : {},
     "Kurskod (valfri)" : {},
     "Kursmaterial" : {},
     "Ladda ner" : {},
@@ -403,6 +412,8 @@
         }
       }
     },
+    "Lång paus: %lld min" : {},
+    "Mail svarar inte. Avsluta Mail med ⌘Q, öppna det igen och försök på nytt." : {},
     "Markera som ej klar" : {},
     "Markera som klar" : {},
     "Markera som oläst" : {},
@@ -444,11 +455,23 @@
     "Opus 5.6" : {},
     "Opus drar betydligt mer av din användningsgräns än Sonnet. Sonnet räcker för de flesta svar och lösningar." : {},
     "Opus drar betydligt mer av din användningsgräns." : {},
+    "Pass %lld av %lld" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pass %1$lld av %2$lld"
+          }
+        }
+      }
+    },
+    "Pass före lång paus: %lld" : {},
+    "Paus" : {},
+    "Paus: %lld min" : {},
     "Pausa" : {},
     "Plan" : {},
     "Plugg" : {},
     "Plugga inför tentan: %@" : {},
-    "Pluggplanen hittar tentadatumet i schemat." : {},
     "Polarnatt" : {},
     "Poäng hittade: %@" : {},
     "Poäng hittade: %@ av %@" : {
@@ -475,7 +498,6 @@
     "Schema" : {},
     "Schema & deadlines" : {},
     "Schemat och dina händelser. Snø läser bara och ändrar ingenting." : {},
-    "Se och lägg till uppgifter och filer direkt i kursen." : {},
     "Senare" : {},
     "Senast" : {},
     "Senast %@" : {},
@@ -517,6 +539,7 @@
     "Snø %@" : {},
     "Snø arbetar …" : {},
     "Snø hämtar dina uppgifter, lägger in nya och bockar av. Inget annat ändras eller raderas." : {},
+    "Snø tänker …" : {},
     "Snø vaktar" : {},
     "Snø – din læringspartner" : {},
     "Sol" : {},
@@ -545,6 +568,7 @@
     "Studium gick inte att nå. Det senast hämtade visas." : {},
     "Studium svarade på ett oväntat sätt." : {},
     "Stugan" : {},
+    "Ställ in tiderna" : {},
     "Stäng" : {},
     "Stäng rutan" : {},
     "Summan stämmer inte med tentans maxpoäng. Kontrollera mot tentan." : {},
@@ -597,6 +621,8 @@
     "Tittar i schemat …" : {},
     "Ungefär %@ rätt" : {},
     "Uppdatera" : {},
+    "Uppdatera Snø med ett klick." : {},
+    "Uppdatera och starta om" : {},
     "Uppg. %@" : {},
     "Uppgift" : {},
     "Uppgift %@: %@" : {

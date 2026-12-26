@@ -6,6 +6,8 @@ struct Release: Equatable, Sendable {
     let notes: String
     /// The zip with the app, when the release has one.
     let asset: String?
+    /// GitHub's SHA-256 of the zip, as "sha256:...".
+    var digest: String?
 }
 
 enum Updates {
@@ -14,9 +16,9 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
-            String(localized: "Se och lägg till uppgifter och filer direkt i kursen."),
-            String(localized: "Klicka på en aktivitet i schemat för att se mer."),
-            String(localized: "Pluggplanen hittar tentadatumet i schemat."),
+            String(localized: "Uppdatera Snø med ett klick."),
+            String(localized: "Fokustimer med Pomodoro, andra metoder och egna tider."),
+            String(localized: "Kursernas uppgifter syns på översikten, och du sveper mellan veckorna i kalendern."),
         ]
     }
 
@@ -36,15 +38,19 @@ enum Updates {
     /// download, so anything unexpected is refused.
     static func release(from data: Data) -> Release? {
         struct Reply: Decodable {
-            struct Asset: Decodable { let name: String }
+            struct Asset: Decodable {
+                let name: String
+                let digest: String?
+            }
             let tag_name: String
             let body: String?
             let assets: [Asset]?
         }
         guard let reply = try? JSONDecoder().decode(Reply.self, from: data),
               reply.tag_name.wholeMatch(of: /v?\d{1,4}(\.\d{1,4}){0,2}/) != nil else { return nil }
-        let asset = reply.assets?.map(\.name).first { $0.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9._\-]*\.zip/) != nil }
-        return Release(version: reply.tag_name, notes: String((reply.body ?? "").prefix(3000)), asset: asset)
+        let asset = reply.assets?.first { $0.name.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9._\-]*\.zip/) != nil }
+        return Release(version: reply.tag_name, notes: String((reply.body ?? "").prefix(3000)), asset: asset?.name,
+                       digest: asset?.digest)
     }
 
     enum Check: Equatable {
@@ -132,7 +138,8 @@ extension AppState {
     /// Asks GitHub once at launch.
     func checkForUpdate() async {
         // Tests run inside the app and stay off the network.
-        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
+        // The build being worked on is never offered the published app.
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil, AppIdentity.id != "dev.olsn.sno.test",
               case .latest(let release) = await Updates.check(),
               Updates.isNewer(release.version, than: Updates.currentVersion) else { return }
         update = release
@@ -143,6 +150,8 @@ struct UpdatePanel: View {
     @State var check: Updates.Check?
     @State private var downloading = false
     @State private var downloadFailed = false
+    @State private var installing = false
+    @State private var installProblem: String?
 
     var body: some View {
             VStack(alignment: .leading, spacing: 10) {
@@ -176,6 +185,27 @@ struct UpdatePanel: View {
                 .frame(maxHeight: 160)
             if release.asset == nil {
                 Text("Versionen har ingen fil att ladda ner.")
+            } else if Installer.canInstall {
+                Button("Uppdatera och starta om") {
+                    installing = true
+                    installProblem = nil
+                    Task {
+                        do {
+                            try await Installer.install(release)
+                        } catch {
+                            installProblem = error.localizedDescription
+                            installing = false
+                        }
+                    }
+                }
+                .disabled(installing)
+                if installing {
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text("Hämtar och kontrollerar …")
+                    }
+                }
+                if let installProblem { Text(verbatim: installProblem).foregroundStyle(.red) }
             } else {
                 Button("Ladda ner") {
                     downloading = true

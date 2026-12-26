@@ -34,6 +34,11 @@ enum Assistant {
     static func prompt(question: String, items: [OverviewItem], history: [(String, String)], now: Date,
                        calendarWithheld: Bool = false, mailWithheld: Bool = false) -> String {
         var shown = asksAboutMail(question) ? items : items.filter { $0.kind != .mail }
+        // Asked about exams, something exam-like in another calendar is not the student's own exam.
+        let asked = question.lowercased()
+        if ["tenta", "tentor", "examination"].contains(where: asked.contains) {
+            shown.removeAll { $0.kind == .event && LessonKind.isExam($0.title) }
+        }
         if calendarWithheld { shown.removeAll(where: \.fromCalendar) }
         if mailWithheld { shown.removeAll(where: \.fromMail) }
         var lines = ["Now: \(Overview.when(now, now: now))",

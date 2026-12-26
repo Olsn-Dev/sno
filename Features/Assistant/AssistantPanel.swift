@@ -90,10 +90,7 @@ struct AssistantPanel: View {
             if let text = turn.text {
                 if !text.isEmpty { AnswerText(text: text) }
             } else {
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Snø arbetar …").font(.app(12))
-                }
+                ThinkingSnow()
             }
             ForEach(turn.items) { item in row(item) }
             if turn.outsideData {

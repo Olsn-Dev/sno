@@ -131,7 +131,7 @@ struct ChatView: View {
                 } else if let error = turn.error {
                     Text(verbatim: error).font(.app(13)).foregroundStyle(Paint.warning)
                 } else {
-                    Text("Läser materialet …").font(.app(13)).foregroundStyle(Paint.muted)
+                    ThinkingSnow(text: "Läser materialet …", showsMascot: false).frame(width: 240)
                 }
             }
             .padding(12)

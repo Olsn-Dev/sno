@@ -1,20 +1,33 @@
 import Foundation
 
+extension LessonKind {
+    /// The exam itself, and not a pass about one or a degree project.
+    static func isExam(_ title: String) -> Bool {
+        let title = title.lowercased()
+        let other = ["övning", "genomgång", "anmäl", "repetition", "visning", "förberedelse", "inför", "examensarbete"]
+        return from(title) == .exam && !other.contains(where: title.contains)
+    }
+}
+
 extension AppState {
-    /// The next exam of the course in the student's calendar. Only words settle it, so that a date is never
-    /// guessed, and passes about an exam are not the exam.
-    func scheduledExam(for courseKey: String, now: Date = .now) -> EventItem? {
-        guard let course = courses.first(where: { $0.id == courseKey }) else { return nil }
-        let aboutAnExam = ["övning", "genomgång", "anmäl", "repetition", "visning", "förberedelse", "inför"]
-        return events.filter { event in
-            let title = event.title.lowercased()
-            guard event.start > now, LessonKind.from(title) == .exam,
-                  !aboutAnExam.contains(where: title.contains) else { return false }
-            let text = "\(event.title) \(event.location) \(event.notes)"
-            return text.localizedCaseInsensitiveContains(course.name)
-                || !course.code.isEmpty && text.localizedCaseInsensitiveContains(course.code)
+    /// The exams ahead in the schedule, or in any calendar when none is marked as the schedule.
+    func scheduledExams(now: Date = .now) -> [EventItem] {
+        let schedule = events.filter { $0.source == .timeEdit }
+        return (schedule.isEmpty ? events : schedule)
+            .filter { $0.start > now && LessonKind.isExam($0.title) }
+            .sorted { $0.start < $1.start }
+    }
+
+    func course(of exam: EventItem) -> Course? {
+        let text = "\(exam.title) \(exam.location) \(exam.notes)"
+        return courses.first {
+            text.localizedCaseInsensitiveContains($0.name) || !$0.code.isEmpty && text.localizedCaseInsensitiveContains($0.code)
         }
-        .min { $0.start < $1.start }
+    }
+
+    /// The next exam of the course. Only words settle it, so that a date is never guessed.
+    func scheduledExam(for courseKey: String, now: Date = .now) -> EventItem? {
+        scheduledExams(now: now).first { course(of: $0)?.id == courseKey }
     }
 
     /// The date the student chose, while it is still ahead, and otherwise the one in the calendar.

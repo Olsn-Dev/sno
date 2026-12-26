@@ -62,54 +62,6 @@ struct StudyLoadCard: View {
     }
 }
 
-struct FocusTimerCard: View {
-    private static let length: TimeInterval = 25 * 60
-    @State private var remaining: TimeInterval = FocusTimerCard.length
-    @State private var endsAt: Date?
-
-    var body: some View {
-        Card {
-            VStack(spacing: 8) {
-                HStack {
-                    Text("Fokustimer").font(.app(19, .medium))
-                    Spacer()
-                }
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    let left = endsAt.map { max(0, $0.timeIntervalSince(context.date)) } ?? remaining
-                    ZStack {
-                        TickRing(progress: 1 - left / Self.length)
-                        VStack(spacing: 0) {
-                            Mascot(pose: endsAt == nil ? .calm : .determined, size: 54)
-                            Text(verbatim: String(format: "%02d:%02d", Int(left.rounded()) / 60, Int(left.rounded()) % 60))
-                                .font(.app(34, .medium)).monospacedDigit()
-                            Text("Snø vaktar").font(.app(11)).foregroundStyle(Paint.muted)
-                        }
-                    }
-                }
-                HStack {
-                    CircleButton(icon: endsAt == nil ? "play" : "pause",
-                                 label: endsAt == nil ? "Starta" : "Pausa", size: 40, action: toggle)
-                    CircleButton(icon: "arrow.counterclockwise", label: "Nollställ", size: 40) {
-                        endsAt = nil
-                        remaining = Self.length
-                    }
-                    Spacer()
-                }
-            }
-        }
-    }
-
-    private func toggle() {
-        if let endsAt {
-            remaining = max(0, endsAt.timeIntervalSinceNow)
-            self.endsAt = nil
-        } else {
-            if remaining <= 0 { remaining = Self.length }
-            endsAt = .now.addingTimeInterval(remaining)
-        }
-    }
-}
-
 struct StatusSplitCard: View {
     @Environment(AppState.self) private var state
 
@@ -216,12 +168,14 @@ struct AccordionCard: View {
     private enum Section { case courses, deadlines }
     @Environment(AppState.self) private var state
     @Environment(\.motionDisabled) private var motionDisabled
-    @State private var open: Section? = .deadlines
+    @State private var open: Section? = .courses
 
     private struct Row {
         let title: String
         let detail: String
         var badge: Emblem?
+        /// What is left to do in a course.
+        var tasks: [TaskItem] = []
     }
 
     private var upcoming: [Row] {
@@ -252,7 +206,10 @@ struct AccordionCard: View {
             VStack(spacing: 6) {
                 header("Aktiva kurser", .courses)
                 if open == .courses {
-                    rows(state.courses.map { Row(title: $0.name, detail: $0.code, badge: state.badge(for: $0)) }, icon: "book.closed")
+                    rows(state.courses.map { course in
+                        Row(title: course.name, detail: course.code, badge: state.badge(for: course),
+                            tasks: state.tasks(for: course).filter { !$0.done })
+                    }, icon: "book.closed")
                 }
                 Divider()
                 header(state.hasCourseData ? "Kommande inlämningar" : "Kommande uppgifter", .deadlines)
@@ -284,7 +241,7 @@ struct AccordionCard: View {
         ScrollView {
             VStack(spacing: 8) {
                 ForEach(items.indices, id: \.self) { index in
-                    HStack(spacing: 12) {
+                    HStack(alignment: .top, spacing: 12) {
                         if let badge = items[index].badge {
                             EmblemView(badge: badge, size: 40)
                         } else {
@@ -296,6 +253,21 @@ struct AccordionCard: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(items[index].title).font(.app(13, .medium)).lineLimit(1)
                             Text(items[index].detail).font(.app(11)).foregroundStyle(Paint.muted).lineLimit(1)
+                            ForEach(items[index].tasks.prefix(3)) { task in
+                                HStack(spacing: 6) {
+                                    CheckCircle(done: task.done) { state.toggleTask(task.id) }
+                                    Text(verbatim: task.title).font(.app(12)).lineLimit(1)
+                                    Spacer(minLength: 4)
+                                    if let due = task.due {
+                                        Text(verbatim: Swedish.string(due, .dateTime.day().month(.abbreviated)))
+                                            .font(.app(11))
+                                            .foregroundStyle(task.isOverdue(at: .now) ? Paint.warning : Paint.muted)
+                                    }
+                                }
+                            }
+                            if items[index].tasks.count > 3 {
+                                Text("\(items[index].tasks.count - 3) till under Kurser").font(.app(11)).foregroundStyle(Paint.muted)
+                            }
                         }
                         Spacer(minLength: 0)
                     }
@@ -335,6 +307,7 @@ struct MiniWeekCard: View {
                 }
             }
         }
+        .swipesWeeks { offset += $0 }
     }
 }
 

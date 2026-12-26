@@ -58,7 +58,19 @@ enum Overview {
                                           fromCalendar: course.id.hasPrefix("canvas:")))
             }
         }
-        for event in state.events where event.end >= now && event.start < end {
+        // Exams are listed once each, however far ahead, with the time the schedule gives.
+        let exams = state.scheduledExams(now: now)
+        var examDays: Set<String> = []
+        func examDay(_ course: String, _ date: Date) -> String { "\(course)|\(calendar.startOfDay(for: date).timeIntervalSince1970)" }
+        for exam in exams {
+            let course = state.course(of: exam)
+            guard examDays.insert(examDay(course?.id ?? exam.title, exam.start)).inserted else { continue }
+            items.append(OverviewItem(id: "x\(items.count)", kind: .exam, title: exam.title,
+                                      detail: course?.name ?? exam.location, date: exam.start, allDay: exam.allDay,
+                                      fromCalendar: state.usesRealCalendar))
+        }
+        let listed = Set(exams.map(\.id))
+        for event in state.events where event.end >= now && event.start < end && !listed.contains(event.id) {
             // A deadline also shown in the calendar is listed once, as the assignment. When unsure both are shown,
             // since a double is harmless and a hidden deadline is not.
             if event.source == .canvas, deadlines.contains(where: {
@@ -75,9 +87,10 @@ enum Overview {
         if let study {
             for course in state.courses {
                 let saved = study.study(course.id)
-                if let exam = saved.examDate, exam >= today {
+                // A date from the study plan says which day, not what time.
+                if let exam = saved.examDate, exam >= today, !examDays.contains(examDay(course.id, exam)) {
                     items.append(OverviewItem(id: "x\(items.count)", kind: .exam, title: String(localized: "Tenta"),
-                                              detail: course.name, date: exam))
+                                              detail: course.name, date: exam, allDay: true))
                 }
                 let due = saved.dueCards(at: now).count
                 if due > 0 {

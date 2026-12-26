@@ -82,7 +82,7 @@ struct CalendarPageView: View {
                 CircleButton(icon: "chevron.right", label: "Nästa vecka", size: 38) { offset += 1 }
             }
             HStack(alignment: .top, spacing: 18) {
-                Card(padding: 20) { grid(week, hours) }.entrance(0)
+                Card(padding: 20) { grid(week, hours) }.swipesWeeks { offset += $0 }.entrance(0)
                 upNext.frame(width: 340).entrance(1)
             }
         }

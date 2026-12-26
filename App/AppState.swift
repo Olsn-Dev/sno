@@ -179,6 +179,8 @@ final class AppState {
         theme = self.defaults.string(forKey: "theme").flatMap(ThemeChoice.init) ?? .automatic
         zoom = self.defaults.object(forKey: "zoomLevel") as? Double ?? 1
         tutorialSeen = self.defaults.bool(forKey: "tutorialSeen")
+        focusMethod = self.defaults.string(forKey: "focusMethod").flatMap(FocusMethod.init) ?? .pomodoro
+        focusOwn = (self.defaults.array(forKey: "focusOwn") as? [Int]).flatMap(FocusPlan.init(stored:)) ?? .standardOwn
         aura = self.defaults.bool(forKey: "aura")
         reducedMotion = self.defaults.bool(forKey: "reducedMotion")
         calendarHeight = self.defaults.string(forKey: "calendarHeight").flatMap(CalendarHeight.init) ?? .fit
@@ -245,6 +247,15 @@ final class AppState {
     var zoom = 1.0 {
         didSet { defaults.set(zoom, forKey: "zoomLevel") }
     }
+    var focusMethod = FocusMethod.pomodoro {
+        didSet { defaults.set(focusMethod.rawValue, forKey: "focusMethod") }
+    }
+    /// Work, short break, long break and rounds, for the student's own method. In minutes.
+    var focusOwn = FocusPlan.standardOwn {
+        didSet { defaults.set(focusOwn.stored, forKey: "focusOwn") }
+    }
+    var focus = FocusClock()
+    @ObservationIgnored var focusBell: Task<Void, Never>?
     var tutorialSeen = false {
         didSet { defaults.set(tutorialSeen, forKey: "tutorialSeen") }
     }

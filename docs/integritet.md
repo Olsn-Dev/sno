@@ -12,7 +12,7 @@ Snø har ingen server och samlar inte in något. Det du lägger in sparas på di
 | Claude | Uppgifter, deadlines och händelser | När du skriver en fråga till Snø. Händelser bara om du har sagt ja |
 | Claude | Mejlrubriker | Bara om du frågar om mejl och har sagt ja |
 | TickTick | Nya och avbockade uppgifter | Bara om du har kopplat TickTick |
-| GitHub | En fråga om det finns en ny version | En gång vid start |
+| GitHub | En fråga om det finns en ny version, och nedladdningen av den | En gång vid start, och när du trycker Uppdatera |
 
 Studieläraren körs genom din egen inloggning i Claude Code och räknas mot ditt abonnemangs gräns. Snø hanterar
 ingen API-nyckel.

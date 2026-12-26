@@ -5,5 +5,6 @@ import Foundation
 enum AppIdentity {
     static let id = Bundle.main.bundleIdentifier ?? "dev.olsn.sno"
     static let folder = URL.applicationSupportDirectory
-        .appending(path: id.hasSuffix(".test") ? "Sno-test" : "Sno", directoryHint: .isDirectory)
+        .appending(path: id == "dev.olsn.sno" ? "Sno" : "Sno-\(id.split(separator: ".").last ?? "test")",
+                   directoryHint: .isDirectory)
 }

@@ -92,3 +92,71 @@ import Testing
         #expect(state.examDate(for: "c", chosen: days(5), now: now) == days(5))
     }
 }
+
+@MainActor @Suite struct ExamListTests {
+    @Test func eachExamOfTheScheduleIsListedOnce() {
+        let state = AppState()
+        state.courses = [Course(id: "c", name: "Energiteknik", code: "1FA333", progress: 0, assignments: [], announcements: [], grade: "–")]
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        func event(_ title: String, _ days: Double, _ source: EventSource) -> EventItem {
+            let start = now.addingTimeInterval(days * 86_400)
+            return EventItem(title: title, location: "", start: start, end: start.addingTimeInterval(3600), source: source)
+        }
+        state.events = [event("Tentamen Energiteknik", 30, .timeEdit), event("Energiteknik, Tentamen", 30, .timeEdit),
+                        event("Tenta Modellering", 10, .appleCalendar)]
+        let items = Overview.items(state: state, study: nil, now: now)
+        #expect(items.filter { $0.kind == .exam }.map(\.title) == ["Tentamen Energiteknik"])
+        let prompt = Assistant.prompt(question: "Vilka tentor har jag?", items: items, history: [], now: now)
+        #expect(!prompt.contains("Modellering"))
+        #expect(LessonKind.isExam("Tentamen") && !LessonKind.isExam("Examensarbete, handledning"))
+    }
+
+    @Test func aMailErrorIsToldByItsNumber() {
+        #expect(MailError.from("execution error: x (-600)", timedOut: false) == .number(-600))
+        #expect(MailError.from("(-1743)", timedOut: true) == .denied)
+        #expect(MailError.from("", timedOut: true) == .silent)
+    }
+}
+
+@Suite struct FocusAndSwipeTests {
+    @Test func theTimerGoesThroughWorkAndBreaks() {
+        let plan = FocusMethod.pomodoro.plan(own: .standardOwn)
+        #expect(plan.phase(at: 0) == FocusPhase(number: 0, isWork: true, round: 1, length: 1500, left: 1500))
+        #expect(!plan.phase(at: 1500).isWork && plan.phase(at: 1500).length == 300)
+        // The fourth break is the long one, and then it starts over.
+        #expect(plan.phase(at: 4 * 1500 + 3 * 300).length == 900)
+        #expect(plan.phase(at: 4 * 1500 + 3 * 300 + 900 + 10) == FocusPhase(number: 8, isWork: true, round: 1, length: 1500, left: 1490))
+    }
+
+    @Test func aSwipeTurnsOneWeek() {
+        var counter = SwipeCounter()
+        #expect(counter.add(dx: -30, dy: 2, began: true) == nil)
+        #expect(counter.add(dx: -30, dy: 2, began: false) == 1)
+        #expect(counter.add(dx: -90, dy: 0, began: false) == nil)
+        #expect(counter.add(dx: 80, dy: 0, began: true) == -1)
+        #expect(counter.add(dx: 60, dy: 90, began: true) == nil)
+    }
+}
+
+@Suite struct InstallerTests {
+    @Test func onlyTheAnnouncedFileIsAccepted() {
+        let data = Data("abc".utf8)
+        #expect(Installer.matches(data, digest: "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"))
+        #expect(!Installer.matches(data, digest: "sha256:00"))
+        #expect(!Installer.matches(data, digest: nil))
+    }
+
+    @Test func aDamagedDownloadLeavesTheAppAlone() async throws {
+        let folder = URL.temporaryDirectory.appending(path: "SnoInstall-\(UUID().uuidString)")
+        let app = folder.appending(path: "Sno.app")
+        try FileManager.default.createDirectory(at: app, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let zip = folder.appending(path: "x.zip")
+        try Data("not the file".utf8).write(to: zip)
+        let release = Release(version: "v9.0.0", notes: "", asset: "x.zip", digest: "sha256:00")
+        await #expect(throws: Installer.Problem.damaged) {
+            try await Installer.replace(app, with: zip, release: release, identifier: "dev.olsn.sno", current: "0.1.2")
+        }
+        #expect(FileManager.default.fileExists(atPath: app.path))
+    }
+}
