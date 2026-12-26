@@ -84,6 +84,10 @@ import Testing
         #expect(content.map { $0["type"] as? String } == ["text", "image"])
     }
 
+    @Test func plainExponentsInTextAreRaised() {
+        #expect(AnswerPart.split("W = b·h^2/6 och 10^-3") == [.text("W = b·h²/6 och 10⁻³")])
+    }
+
     @Test func formulasAreParsed() throws {
         let power = try #require(MathMarkup.parse(#"\dot{W} = \frac{1}{2} \rho v^3 \pi r^2 \eta"#))
         #expect(power.linear.contains("1/2"))

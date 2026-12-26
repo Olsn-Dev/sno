@@ -201,10 +201,22 @@ enum AnswerPart: Equatable {
     static func readable(_ text: String) -> String {
         var pieces = text.components(separatedBy: "$")
         // An odd number of pieces means every dollar sign has a partner.
-        guard pieces.count % 2 == 1 else { return text }
+        guard pieces.count % 2 == 1 else { return raised(text) }
         for index in stride(from: 1, to: pieces.count, by: 2) {
             pieces[index] = MathMarkup.parse(pieces[index])?.linear ?? "$\(pieces[index])$"
         }
-        return pieces.joined()
+        return raised(pieces.joined())
+    }
+
+    /// Writes a plain exponent such as "h^2" as "h²".
+    private static func raised(_ text: String) -> String {
+        let digits: [Character: Character] = [
+            "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻",
+        ]
+        var result = text
+        while let match = result.range(of: #"\^-?[0-9]+"#, options: .regularExpression) {
+            result.replaceSubrange(match, with: String(result[match].dropFirst().compactMap { digits[$0] }))
+        }
+        return result
     }
 }
