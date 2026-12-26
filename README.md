@@ -1,146 +1,93 @@
 <p align="center">
-  <img src="docs/logo.png" alt="Snøs logga: ett litet snömoln med stickad mössa och svärd" width="260">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.jpg">
+    <img src="docs/hero-light.jpg" alt="Snø, din læringspartner: studentlivet i ett fönster. Ett snömoln med mössa och svärd bredvid appens översikt.">
+  </picture>
 </p>
 
-<p align="center">En macOS-app som samlar studentlivet i ett fönster.</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-26%2B-1A2340?style=flat-square" alt="macOS 26 eller senare">
+  <img src="https://img.shields.io/badge/Apple_Silicon-arm64-1A2340?style=flat-square" alt="Apple Silicon">
+  <img src="https://img.shields.io/badge/Swift-6-1A2340?style=flat-square" alt="Swift 6">
+  <img src="https://img.shields.io/badge/licens-PolyForm_NC-98C3EC?style=flat-square" alt="Licens: PolyForm Noncommercial">
+</p>
 
-![Snøs översikt med demodata](docs/screenshot.jpg)
+**Snø** är en macOS-app som samlar schema, uppgifter, mejl och tentaplugg på ett ställe, med en studielärare som
+svarar utifrån ditt eget kursmaterial. Appen är på svenska och under tidig utveckling.
 
-## Status
+[Ladda ner](#ladda-ner) · [Bygg själv](#bygg-själv) · [Så hanteras dina uppgifter](docs/integritet.md)
 
-Tidig utveckling. Appen är på svenska.
+![Översikten med kursframsteg, studiebelastning, fokustimer, veckans schema och dagens uppgifter. Demodata.](docs/dashboard.png)
 
-**Det här fungerar:**
+## Det här kan Snø
 
-- En kort guide med Snø första gången, som går att öppna igen i Inställningar
-- Kurser som sparas på din Mac
-- Uppladdning av PDF:er som gamla tentor, anteckningar eller övrigt material
-- Chatt med studieläraren **Snø** om kursmaterialet, med källor du kan klicka på
-- Formler som skrivs ut läsbart
-- Tentaanalys: vad gamla tentor har innehållit och hur många poäng det gav
-- Rättning steg för steg, även från ett foto av dina uträkningar. Välj en uppladdad tenta så hämtas uppgiften
-  och poängen därifrån, eller rätta hela tentan och se vad den hade gett
-- **Fråga Snø** från alla sidor, genom att klicka på maskoten eller trycka ⌘J, om vad du har framför dig. Knapparna svaras direkt av appen utan AI.
-  Skrivna frågor skickas till Claude med uppgifter, deadlines och händelser, och mejlrubriker bara om du frågar om mejl
-- När det finns en nyare version syns en ikon vid namnet, som visar vad som är nytt och kan ladda ner den. Appen
-  frågar GitHub en gång vid start. Så länge repot är privat används din egen inloggning i `gh`
-- Ditt schema från Apple Kalender (bara läsning). Appen kan inte skapa, ändra eller ta bort händelser, och
-  händelser skickas till Claude bara om du har sagt ja
-- Canvas (kommer snart): bara läsning, med din egen åtkomsttoken, kurser, inlämningar, betyg, anslag och kursfiler som du väljer.
-  Bara för eget bruk: Canvas regler förbjuder att be andra skapa nycklar åt en app
-- Uppgifter som sparas på din Mac, med en symbol och färg per kurs som du kan byta
-- Skriv uppgiften som du säger den ("CAD ska in på torsdag"), så tolkas datumet
-- Lägg in kurser från en skärmbild av kurslistan. Bilden läses på datorn och sparas inte
-- Lägg in en kurs uppgifter från en skärmbild, och rätta titel och datum innan de sparas
-- Förslag på uppgifter utifrån ditt schema (labbar, övningar, tentor). Du väljer vilka som läggs till
-- TickTick (valfritt) med en personlig API-nyckel: hämtar uppgifter, lägger in nya och bockar av. Appen ändrar och
-  raderar inget annat. I delade listor visas bara det som är tilldelat dig. Nyckeln sparas i Nyckelhanteraren
-- Notiser i appen om försenade uppgifter, dagens händelser och mejl som behöver dig
-- Inkorgarna från Apples Mail-app (bara läsning). Appen raderar, flyttar, markerar och skickar ingenting. Är Mail
-  stängt startas det dolt i bakgrunden, och
-  ämnesrader skickas till Claude bara om du har sagt ja
-- Reklam läggs under en egen flik, och läget Lugn visar bara mejl som verkar behöva något av dig. Sorteringen
-  görs av Apples modell och fasta regler på datorn. Den kan ha fel, och inget flyttas eller raderas
-- Plugg: kursmaterial, chatt, övningar och tentaträning för varje kurs på en sida
-- Småsysslor görs av Apples modell på datorn, som inte drar av din gräns. Den föreslår och letar, men bedömer aldrig
-- Övningstentor, muntlig träning i text, flashcards med repetition, studieplan och begreppskarta
-
-Appen visar bara dina egna uppgifter, händelser och mejl. Det du inte har kopplat står tomt.
-
-## Teman
-
-Väljs i Inställningar: **Nysnö** (ljust), **Polarnatt** (mörkt), **Stugan** (gräddvitt och rött) eller
-automatiskt, som följer utseendet i macOS.
-
-## Planerat
-
-| Steg | Vad det ger |
+| | |
 | --- | --- |
-| Canvas | Kurser, inlämningar, anslag och betyg |
-| Egen mejlklient | Mejl utan Apples Mail-app |
+| **Uppgifter** | Skriv "CAD ska in på torsdag" så tolkas datumet. Läs in kurser och uppgifter från en skärmbild, få förslag från schemat och synka med TickTick. |
+| **Schema** | Ditt schema från Apple Kalender, bara läsning. |
+| **Mejl** | Inkorgarna från Apples Mail, bara läsning. Reklam läggs för sig och läget Lugn visar bara det som verkar behöva dig. |
+| **Plugg** | Chatt om ditt kursmaterial med källor, tentaanalys, rättning steg för steg, övningstentor, flashcards och studieplan. |
+| **Snø** | Fråga maskoten från vilken sida som helst (⌘J). |
 
-## Bygga appen
+![Uppgiftssidan med försenade, dagens och kommande uppgifter. Demodata.](docs/tasks.png)
 
-Kräver macOS 26 eller senare på Apple Silicon, Xcode 26 eller senare och [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Canvas är byggt men avstängt ("kommer snart"). En egen mejlklient är en tanke för senare.
+
+## Ladda ner
+
+1. Hämta `Sno-<version>.zip` under [Releases](../../releases/latest) och packa upp den.
+2. Dra **Snø** till mappen Program och öppna den.
+3. Appen är inte notariserad av Apple, så macOS stoppar den första gången. Öppna **Systeminställningar →
+   Integritet och säkerhet** och välj **Öppna ändå**.
+
+Kräver macOS 26 eller senare på Apple Silicon. Studieläraren kräver dessutom
+[Claude Code](https://code.claude.com), inloggad med ditt eget abonnemang.
+
+## Bra att veta
+
+- Det du frågar studieläraren om skickas till Claude. Händelser och mejlrubriker skickas bara om du har sagt ja.
+- Appen körs **utan sandlåda**, eftersom den startar din egen installation av Claude Code. Den har samma åtkomst
+  till dina filer som andra vanliga appar. Claude startas utan verktyg.
+- Studieläraren kan ha fel. Kontrollera det som är viktigt.
+- Studieläraren är byggd för eget bruk: att sprida en app som körs på användarnas abonnemang är inte tillåtet
+  utan godkännande från Anthropic. Snø hör inte ihop med Anthropic.
+
+Mer om vad som lagras och skickas: [docs/integritet.md](docs/integritet.md).
+
+## Bygg själv
+
+Kräver Xcode 26 eller senare och [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```bash
 brew install xcodegen
-```
-
-```bash
 xcodegen generate
-```
-
-```bash
 xcodebuild -project Sno.xcodeproj -scheme Sno -destination 'platform=macOS,arch=arm64' -derivedDataPath build test
-```
-
-```bash
 open build/Build/Products/Debug/Sno.app
 ```
 
-Bygget signeras lokalt (ad hoc). `Sno.xcodeproj` skapas från `project.yml` och checkas inte in.
-
-## Studieläraren
-
-Snø körs genom din egen inloggning i [Claude Code](https://code.claude.com) (`claude auth login`) och räknas
-mot ditt abonnemangs gräns. Anslutningstestet körs med Haiku, annars används Sonnet, eller Opus om du väljer
-den. Snø hanterar ingen API-nyckel. Det här är för eget bruk: att sprida en app som körs på användarnas
-abonnemang är inte tillåtet utan godkännande från Anthropic.
-
-En fråga skickar bara de relevanta sidorna i kursen, som text och en bild av de två bäst matchande. Claude
-svarar utifrån det materialet, och Snø kontrollerar i koden att varje citerad passage finns på sidan innan den
-visas som källa. Formler ritas av en liten inbyggd tolk för de vanligaste delarna av LaTeX. Det den inte
-förstår visas som det är skrivet.
-
-Tentaanalysen skickar varje gammal tenta till Claude en gång. Bara uppgifter vars citerade text finns på sidan
-behålls, poängen tas enbart från den texten och räkningen görs i koden. Den visar vad gamla tentor har
-innehållit, inte vad nästa kommer att innehålla.
-
-Rättningen skickar uppgiften, din lösning och eventuella foton. Foton ritas om i mindre storlek före, så plats
-och annan metadata följer inte med. Övningsuppgifter skrivs av AI och kan innehålla fel; slutsvaret räknas om i
-koden när det går. Flashcards och kopplingar i begreppskartan sparas bara om citatet finns på sidan.
-Repetitionsschemat och studieplanen räknas ut i koden, utan Claude.
-
-## Ingen sandlåda
-
-Appen körs **utan sandlåda**, eftersom den startar din egen installation av Claude Code. Den har därför samma
-åtkomst till dina filer som andra vanliga appar. Claude startas utan några verktyg.
-
-## Hemligheter
-
-Checka aldrig in API-nycklar, åtkomsttoken eller klienthemligheter. Allt en användare behöver ange skrivs in i
-appen och sparas i macOS nyckelring.
+Ett vanligt bygge heter **Snø-test** och har egna inställningar och data, så att det aldrig rör den installerade
+appen. Lägg till `-configuration Release` för att bygga den riktiga.
 
 ## Mappar
 
 | Mapp | Innehåll |
 | --- | --- |
-| `App/` | Start, tillstånd, modeller, demodata och fönsterskal |
-| `Design/` | Tema, bakgrund, glas och återanvändbara komponenter |
+| `App/` | Start, tillstånd, modeller och fönsterskal |
+| `Design/` | Tema, bakgrund och återanvändbara komponenter |
 | `Features/` | En mapp per sida |
-| `Integrations/` | En mapp per tjänst (inte påbörjat) |
-| `Persistence/` | Lagring med SwiftData |
-| `StudyKit/` | Studieläraren: kursmaterial, chatt, tentaanalys, rättning, övningar, repetition och studieplan |
+| `Integrations/` | Canvas, TickTick och Mail |
+| `Persistence/` | Lagring av kurser och uppgifter |
+| `StudyKit/` | Studieläraren och tolkningen av text och skärmbilder |
 | `Tests/` | Swift Testing |
 
 Kod och kommentarer skrivs på engelska.
 
-## Design
+## Bidra och licens
 
-- Bara fönsterskalet använder Liquid Glass. Kort och reglage är genomskinliga fyllningar, eftersom glas inte
-  kan spegla annat glas.
-- Minska genomskinlighet och Minska rörelse respekteras.
-- Vinterbakgrunderna ritas i kod. Färgerna är roller som slås upp i det valda temat (`Design/Theme.swift`).
-- `xcodebuild` skriver inte tillbaka nya strängar till strängkatalogen. Det gör däremot ett bygge i Xcode.
+Förslag och pull requests är välkomna. Läs [CONTRIBUTING.md](CONTRIBUTING.md) först. Säkerhetsproblem rapporteras
+enligt [SECURITY.md](SECURITY.md).
 
-## Bidra
-
-Förslag och pull requests är välkomna. Läs [CONTRIBUTING.md](CONTRIBUTING.md) först.
-
-## Licens
-
-[PolyForm Noncommercial 1.0.0](LICENSE). Du får använda, ändra och dela Snø för icke-kommersiella ändamål,
-så som licensen definierar dem. Försäljning och annan kommersiell användning kräver en separat licens från
-Olsn-Dev. Licensen ger inte rätt att använda namnet Snø eller maskoten, som också heter Snø, som varumärke. Licenstexten på engelska
-är den som gäller.
+[PolyForm Noncommercial 1.0.0](LICENSE). Du får använda, ändra och dela Snø för icke-kommersiella ändamål, så som
+licensen definierar dem. Försäljning och annan kommersiell användning kräver en separat licens från Olsn-Dev.
+Licensen ger inte rätt att använda namnet Snø eller maskoten som varumärke. Licenstexten på engelska är den som
+gäller.

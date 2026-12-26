@@ -9,7 +9,7 @@ struct CanvasServices: Sendable {
 
     static func live() -> CanvasServices {
         CanvasServices(client: .live(), vault: .keychain(),
-                       cache: URL.applicationSupportDirectory.appending(path: "Sno/canvas.json"))
+                       cache: AppIdentity.folder.appending(path: "canvas.json"))
     }
 
     static func none() -> CanvasServices {

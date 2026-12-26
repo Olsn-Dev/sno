@@ -142,7 +142,7 @@ final class StudyStore {
 
     /// Nil when the study database cannot be opened. The rest of the app works without it.
     static func live() -> StudyStore? {
-        var folder = URL.applicationSupportDirectory.appending(path: "Sno/Study", directoryHint: .isDirectory)
+        var folder = AppIdentity.folder.appending(path: "Study", directoryHint: .isDirectory)
         #if DEBUG
         // Tests run inside the app and must never touch the student's own material. The argument is for trying things.
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {

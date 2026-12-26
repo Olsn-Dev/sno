@@ -6,7 +6,7 @@ struct TickTickServices: Sendable {
     var vault: TokenVault
 
     static func live() -> TickTickServices {
-        TickTickServices(client: .live(), vault: .keychain(service: "dev.olsn.sno.ticktick", account: "ticktick-token"))
+        TickTickServices(client: .live(), vault: .keychain(service: "\(AppIdentity.id).ticktick", account: "ticktick-token"))
     }
 
     static func none() -> TickTickServices { TickTickServices(client: .none, vault: .memory()) }

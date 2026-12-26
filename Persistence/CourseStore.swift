@@ -43,7 +43,7 @@ final class CourseStore {
     }
 
     static func live() -> CourseStore {
-        let folder = URL.applicationSupportDirectory.appending(path: "Sno", directoryHint: .isDirectory)
+        let folder = AppIdentity.folder
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             return try at(folder.appending(path: "Courses.store"))

@@ -4,7 +4,7 @@ import Foundation
 struct TaskFile: Sendable {
     let url: URL
 
-    static var standard: TaskFile { TaskFile(url: URL.applicationSupportDirectory.appending(path: "Sno/tasks.json")) }
+    static var standard: TaskFile { TaskFile(url: AppIdentity.folder.appending(path: "tasks.json")) }
 
     /// A file that cannot be read is moved aside, never written over.
     func load() -> [TaskItem] {
