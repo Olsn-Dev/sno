@@ -39,9 +39,8 @@ Canvas är byggt men avstängt ("kommer snart"). En egen mejlklient är en tanke
 
 ## Ladda ner
 
-1. Hämta `Sno-<version>.zip` under [Releases](../../releases/latest) och packa upp den.
-2. Dra **Snø** till mappen Program och öppna den.
-3. Appen är inte notariserad av Apple, så macOS stoppar den första gången. Öppna **Systeminställningar →
+1. Hämta `Sno-<version>.dmg` under [Releases](../../releases/latest), öppna den och dra **Sno** till Program.
+2. Appen är inte notariserad av Apple, så macOS stoppar den första gången. Öppna **Systeminställningar →
    Integritet och säkerhet** och välj **Öppna ändå**.
 
 När en ny version finns syns en ikon vid namnet. **Uppdatera och starta om** hämtar den, kontrollerar att filen

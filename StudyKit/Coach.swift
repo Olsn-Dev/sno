@@ -253,6 +253,8 @@ struct CourseStudy: Codable, Equatable, Sendable {
     var links: [ConceptLink] = []
     var examDate: Date?
     var minutesPerDay = 90
+    var plan = PlanAdjustments()
+    var planUndo: [PlanAdjustments] = []
     var cardsCoverage: Coverage?
     var mapCoverage: Coverage?
     /// Gradings of whole exams, keyed by the exam's id.
@@ -276,6 +278,9 @@ struct CourseStudy: Codable, Equatable, Sendable {
         links = try values.decodeIfPresent([ConceptLink].self, forKey: .links) ?? []
         examDate = try values.decodeIfPresent(Date.self, forKey: .examDate)
         minutesPerDay = try values.decodeIfPresent(Int.self, forKey: .minutesPerDay) ?? 90
+        // Never a reason to call the whole course unreadable.
+        plan = (try? values.decodeIfPresent(PlanAdjustments.self, forKey: .plan)) ?? PlanAdjustments()
+        planUndo = (try? values.decodeIfPresent([PlanAdjustments].self, forKey: .planUndo)) ?? []
         cardsCoverage = try values.decodeIfPresent(Coverage.self, forKey: .cardsCoverage)
         mapCoverage = try values.decodeIfPresent(Coverage.self, forKey: .mapCoverage)
         attempts = try values.decodeIfPresent([String: ExamAttempt].self, forKey: .attempts) ?? [:]

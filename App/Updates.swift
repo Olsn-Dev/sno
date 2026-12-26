@@ -16,8 +16,7 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
-            String(localized: "Efter en uppdatering får du veta i förväg att macOS kommer att fråga om lov."),
-            String(localized: "Kalender och Mail ska inte längre fråga på nytt efter varje uppdatering."),
+            String(localized: "Ändra tentaplanen med Snø: lediga dagar, flytta pass och mer tid på ett ämne."),
         ]
     }
 

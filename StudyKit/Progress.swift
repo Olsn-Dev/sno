@@ -71,35 +71,48 @@ struct PlanDay: Equatable, Identifiable, Sendable {
     let date: Date
     let topics: [String]
     let isRehearsal: Bool
+    var isRest = false
 }
 
 enum StudyPlan {
     static let minutesPerSession = 45
     static let longest = 60
 
-    /// Gives more time to what is worth more and what the student knows less. The last day is a rehearsal.
+    /// Gives more time to what is worth more and what the student knows less. The last day of study is a rehearsal.
     static func make(topics: [PlanTopic], from now: Date, exam: Date, minutesPerDay: Int,
-                     calendar: Calendar = .current) -> [PlanDay] {
-        let start = calendar.startOfDay(for: now)
+                     adjustments: PlanAdjustments = PlanAdjustments(), calendar: Calendar = .current) -> [PlanDay] {
+        let today = calendar.startOfDay(for: now)
+        let start = min(today, adjustments.start.map { calendar.startOfDay(for: $0) } ?? today)
         let available = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: exam)).day ?? 0
         guard available > 0, !topics.isEmpty else { return [] }
         let count = min(available, longest)
+        let dates = (0..<count).map { calendar.date(byAdding: .day, value: available - count + $0, to: start) ?? start }
+        func rests(_ date: Date) -> Bool {
+            adjustments.restDates.contains(date) || adjustments.restWeekdays.contains(calendar.component(.weekday, from: date))
+        }
+        let studyDates = dates.filter { !rests($0) }
+        let rehearsal = studyDates.count > 1 ? studyDates.last : nil
         let sessions = max(1, minutesPerDay / minutesPerSession)
         // An unknown topic is treated as half known.
-        let need = topics.map { max(0.1, $0.weight) * (1.2 - ($0.mastery ?? 0.5)) }
+        let need = topics.map { max(0.1, $0.weight) * (adjustments.focus[$0.name] ?? 1) * (1.2 - ($0.mastery ?? 0.5)) }
         var given = Array(repeating: 0, count: topics.count)
-        return (0..<count).map { offset in
-            let date = calendar.date(byAdding: .day, value: available - count + offset, to: start) ?? start
-            if offset == count - 1, count > 1 { return PlanDay(date: date, topics: [], isRehearsal: true) }
-            var today: [String] = []
+        let days = dates.map { date in
+            if rests(date) { return PlanDay(date: date, topics: [], isRehearsal: false, isRest: true) }
+            if date == rehearsal { return PlanDay(date: date, topics: [], isRehearsal: true) }
+            var chosen: [String] = []
             for _ in 0..<min(sessions, topics.count) {
-                let next = topics.indices.filter { !today.contains(topics[$0].name) }
+                let next = topics.indices.filter { !chosen.contains(topics[$0].name) }
                     .max { need[$0] / Double(given[$0] + 1) < need[$1] / Double(given[$1] + 1) }
                 guard let next else { break }
                 given[next] += 1
-                today.append(topics[next].name)
+                chosen.append(topics[next].name)
             }
-            return PlanDay(date: date, topics: today, isRehearsal: false)
+            return PlanDay(date: date, topics: chosen, isRehearsal: false)
+        }
+        // Days set by hand come last, so that moving one does not reshuffle the others.
+        return days.filter { $0.date >= today }.map { day in
+            guard let set = adjustments.fixed[day.date], !day.isRehearsal, !(day.isRest && set.isEmpty) else { return day }
+            return PlanDay(date: day.date, topics: set, isRehearsal: false)
         }
     }
 }

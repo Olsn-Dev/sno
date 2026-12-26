@@ -295,7 +295,8 @@ extension StudyStore {
     }
 
     /// Built from the analysis and the study events, without Claude.
-    func plan(for courseKey: String, exam: Date? = nil, now: Date = .now) -> [PlanDay] {
+    func plan(for courseKey: String, exam: Date? = nil, now: Date = .now,
+              adjustments: PlanAdjustments? = nil) -> [PlanDay] {
         let study = study(courseKey)
         guard let exam = exam ?? study.examDate else { return [] }
         let exams = analysedExams(for: courseKey)
@@ -305,6 +306,40 @@ extension StudyStore {
             let weight = topic.map { Double($0.examCount) / Double(max(1, exams.count)) * ($0.averagePoints ?? 1) } ?? 1
             return PlanTopic(name: name, weight: weight, mastery: Mastery.of(name, in: study.events))
         }
-        return StudyPlan.make(topics: topics, from: now, exam: exam, minutesPerDay: study.minutesPerDay)
+        return StudyPlan.make(topics: topics, from: now, exam: exam, minutesPerDay: study.minutesPerDay,
+                              adjustments: adjustments ?? study.plan, calendar: Swedish.calendar)
+    }
+
+    func changePlan(_ courseKey: String, to adjustments: PlanAdjustments) {
+        update(courseKey) {
+            $0.planUndo = Array(($0.planUndo + [$0.plan]).suffix(20))
+            $0.plan = adjustments
+        }
+    }
+
+    func undoPlan(_ courseKey: String) {
+        update(courseKey) {
+            if let last = $0.planUndo.popLast() { $0.plan = last }
+        }
+    }
+
+    /// Back to the worked out plan. It can be undone like any other change.
+    func resetPlan(_ courseKey: String) {
+        changePlan(courseKey, to: PlanAdjustments())
+    }
+
+    /// Sends the wish, the topics and the plan, nothing else. Nil when the request failed.
+    func planCommands(courseKey: String, wish: String, exam: Date, model: ClaudeModel) async -> [PlanCommand]? {
+        let study = study(courseKey)
+        let names = topicNames(for: courseKey)
+        let days = plan(for: courseKey, exam: exam)
+        var commands: [PlanCommand]?
+        await perform(courseKey, "planchange") {
+            let prompt = PlanAdvice.prompt(wish: wish, topics: names.map { ($0, Mastery.of($0, in: study.events)) },
+                                           days: days, now: .now)
+            let reply = try await ask([.text(prompt)], PlanAdvice.system, model)
+            commands = PlanAdvice.commands(from: reply, topics: names, days: days)
+        }
+        return commands
     }
 }

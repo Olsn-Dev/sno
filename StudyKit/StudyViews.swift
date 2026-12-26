@@ -211,6 +211,9 @@ struct PlanView: View {
                             }
                         }
                         let days = store.plan(for: courseKey, exam: exam)
+                        if let exam, !days.isEmpty {
+                            PlanEditor(courseKey: courseKey, store: store, exam: exam).id(courseKey)
+                        }
                         if days.isEmpty {
                             Text("Välj ett tentadatum efter i dag för att få en plan.").font(.app(12))
                         }
@@ -218,11 +221,9 @@ struct PlanView: View {
                             HStack(alignment: .firstTextBaseline, spacing: 12) {
                                 Text(verbatim: Swedish.string(day.date, .dateTime.weekday(.abbreviated).day().month()))
                                     .font(.app(12, .semibold)).frame(width: 110, alignment: .leading)
-                                if day.isRehearsal {
-                                    Text("Genrep: gör en övningstenta på tid").font(.app(12, .medium))
-                                } else {
-                                    Text(verbatim: day.topics.joined(separator: " · ")).font(.app(12))
-                                }
+                                Text(verbatim: day.summary)
+                                    .font(.app(12, day.isRehearsal ? .medium : .regular))
+                                    .foregroundStyle(day.isRest || day.topics.isEmpty && !day.isRehearsal ? Paint.muted : Paint.ink)
                             }
                         }
                     }
