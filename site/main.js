@@ -1,5 +1,5 @@
 // The one place to set when there is a public download. If it is emptied the page says "coming soon".
-const DOWNLOAD_URL = "https://github.com/Olsn-Dev/sno/releases/latest";
+const DOWNLOAD_URL = "https://github.com/Olsn-Dev/sno/releases/latest/download/Sno.dmg";
 
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
