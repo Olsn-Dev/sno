@@ -1,5 +1,5 @@
-## What does this change?
+## Vad ändrar det här?
 
-## Contribution terms
+## Villkor för bidrag
 
-- [ ] I agree to the [contribution terms](../blob/main/CONTRIBUTING.md#contribution-terms).
+- [ ] Jag godkänner [villkoren för bidrag](../blob/main/CONTRIBUTING.md#villkor-för-bidrag).

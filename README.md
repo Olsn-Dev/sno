@@ -1,34 +1,44 @@
 <p align="center">
-  <img src="docs/logo.png" alt="Snø logo: a small snow cloud with a knitted hat and a sword" width="260">
+  <img src="docs/logo.png" alt="Snøs logga: ett litet snömoln med stickad mössa och svärd" width="260">
 </p>
 
-<p align="center">A native macOS dashboard that gathers student life in one window.</p>
+<p align="center">En macOS-app som samlar studentlivet i ett fönster.</p>
 
-![The Snø dashboard with demo data](docs/screenshot.jpg)
+![Snøs översikt med demodata](docs/screenshot.jpg)
 
 ## Status
 
-Early development. The app has its design and all its pages, and courses are saved on your Mac.
-Everything else is **demo data**: nothing is read from or sent to any service yet. The UI is in Swedish.
+Tidig utveckling. Appen är på svenska.
 
-## Themes
+**Det här fungerar:**
 
-Pick one in Settings: **Nysnö** (light), **Polarnatt** (dark), **Stugan** (cream and red) or automatic, which
-follows the macOS appearance.
+- Kurser som sparas på din Mac
+- Uppladdning av PDF:er som gamla tentor, anteckningar eller övrigt material
+- Chatt med studieläraren **Clåde** om kursmaterialet, med källor du kan klicka på
+- Formler som skrivs ut läsbart
+- Tentaanalys: vad gamla tentor har innehållit och hur många poäng det gav
 
-## Planned
+**Det här är fortfarande demodata:** kalender, uppgifter, inkorg och notiser. Inget hämtas från någon tjänst ännu.
 
-| Step | What it adds |
+## Teman
+
+Väljs i Inställningar: **Nysnö** (ljust), **Polarnatt** (mörkt), **Stugan** (gräddvitt och rött) eller
+automatiskt, som följer utseendet i macOS.
+
+## Planerat
+
+| Steg | Vad det ger |
 | --- | --- |
-| Calendar | Your schedule from Apple Calendar |
-| Canvas | Courses, assignments, announcements and grades |
-| Study tutor "Clåde" | Chat with your course material, exam analysis, practice exams (AI backend to be decided) |
-| Tasks | TickTick, synced both ways |
-| Mail | Gmail and Microsoft 365 |
+| Clåde | Övningstentor, rättning av egna lösningar, muntlig träning och flashcards |
+| Kalender | Ditt schema från Apple Kalender |
+| Canvas | Kurser, uppgifter, anslag och betyg |
+| Uppgifter | TickTick, synkat åt båda hållen |
+| Mejl | Gmail och Microsoft 365 |
+| Småsysslor | Apples modell på datorn, till exempel för att sortera mejl |
 
-## Build
+## Bygga appen
 
-Requires macOS 26 or later on Apple Silicon, Xcode 26 or later, and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Kräver macOS 26 eller senare på Apple Silicon, Xcode 26 eller senare och [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```bash
 brew install xcodegen
@@ -46,59 +56,63 @@ xcodebuild -project Sno.xcodeproj -scheme Sno -destination 'platform=macOS,arch=
 open build/Build/Products/Debug/Sno.app
 ```
 
-The build is ad-hoc signed. `Sno.xcodeproj` is generated from `project.yml` and is not checked in.
-
-## Project layout
-
-| Folder | Contents |
-| --- | --- |
-| `App/` | Entry point, state, models, demo data, shell |
-| `Design/` | Theme, background, glass and reusable components |
-| `Features/` | One folder per page |
-| `Integrations/` | One folder per service (not started) |
-| `Persistence/` | SwiftData storage |
-| `StudyKit/` | The study tutor: PDF course material, chat with verified citations, model choice and usage meter |
-| `Tests/` | Swift Testing |
+Bygget signeras lokalt (ad hoc). `Sno.xcodeproj` skapas från `project.yml` och checkas inte in.
 
 ## Clåde
 
-Clåde runs through your own [Claude Code](https://code.claude.com) login (`claude auth login`) and counts
-against your subscription's limits. The lightest tasks use Haiku; otherwise Sonnet, or Opus if you choose it. Snø handles no API key. This is for personal use: distributing an app
-that runs on users' subscriptions is not allowed without Anthropic's approval.
+Clåde körs genom din egen inloggning i [Claude Code](https://code.claude.com) (`claude auth login`) och räknas
+mot ditt abonnemangs gräns. De enklaste sakerna körs med Haiku, annars används Sonnet, eller Opus om du väljer
+den. Snø hanterar ingen API-nyckel. Det här är för eget bruk: att sprida en app som körs på användarnas
+abonnemang är inte tillåtet utan godkännande från Anthropic.
 
-A question sends only the relevant pages of that course, as text plus an image of the two best matching ones.
-Claude answers from that material, and Snø checks in code that every quoted passage is on the page it names
-before showing it as a source. Formulas are drawn by a small built-in renderer for the
-common parts of LaTeX; anything it does not understand is shown as written.
+En fråga skickar bara de relevanta sidorna i kursen, som text och en bild av de två bäst matchande. Claude
+svarar utifrån det materialet, och Snø kontrollerar i koden att varje citerad passage finns på sidan innan den
+visas som källa. Formler ritas av en liten inbyggd tolk för de vanligaste delarna av LaTeX. Det den inte
+förstår visas som det är skrivet.
 
-Files are sorted into old exams, notes and other material. The exam analysis sends each old exam to Claude once,
-keeps only tasks whose quoted text is on the page, takes points only from that text and does the counting in
-code. It shows what old exams contained, not a prediction.
+Tentaanalysen skickar varje gammal tenta till Claude en gång. Bara uppgifter vars citerade text finns på sidan
+behålls, poängen tas enbart från den texten och räkningen görs i koden. Den visar vad gamla tentor har
+innehållit, inte vad nästa kommer att innehålla.
 
-## Sandbox
+## Ingen sandlåda
 
-The app is **not sandboxed**, because it runs your own Claude Code installation. It therefore has the same
-access to your files as other ordinary apps. Claude itself is started with no tools.
+Appen körs **utan sandlåda**, eftersom den startar din egen installation av Claude Code. Den har därför samma
+åtkomst till dina filer som andra vanliga appar. Claude startas utan några verktyg.
 
-## Secrets
+## Hemligheter
 
-Never commit API keys, access tokens or client secrets. Anything a user has to supply is entered in the
-app and stored in the macOS Keychain.
+Checka aldrig in API-nycklar, åtkomsttoken eller klienthemligheter. Allt en användare behöver ange skrivs in i
+appen och sparas i macOS nyckelring.
 
-## Design notes
+## Mappar
 
-- Only the window shell uses Liquid Glass. Cards and controls are translucent fills, because glass cannot
-  sample other glass.
-- Reduce Transparency and Reduce Motion are respected.
-- The winter backgrounds are drawn in code. Colours are roles looked up in the current theme (`Design/Theme.swift`).
-- `xcodebuild` does not write new strings back to the string catalog. Building in Xcode does.
+| Mapp | Innehåll |
+| --- | --- |
+| `App/` | Start, tillstånd, modeller, demodata och fönsterskal |
+| `Design/` | Tema, bakgrund, glas och återanvändbara komponenter |
+| `Features/` | En mapp per sida |
+| `Integrations/` | En mapp per tjänst (inte påbörjat) |
+| `Persistence/` | Lagring med SwiftData |
+| `StudyKit/` | Studieläraren: kursmaterial, chatt, tentaanalys, modellval och användningsmätare |
+| `Tests/` | Swift Testing |
 
-## Contributing
+Kod och kommentarer skrivs på engelska.
 
-Suggestions and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+## Design
 
-## License
+- Bara fönsterskalet använder Liquid Glass. Kort och reglage är genomskinliga fyllningar, eftersom glas inte
+  kan spegla annat glas.
+- Minska genomskinlighet och Minska rörelse respekteras.
+- Vinterbakgrunderna ritas i kod. Färgerna är roller som slås upp i det valda temat (`Design/Theme.swift`).
+- `xcodebuild` skriver inte tillbaka nya strängar till strängkatalogen. Det gör däremot ett bygge i Xcode.
 
-[PolyForm Noncommercial 1.0.0](LICENSE). You may use, change and share Snø for noncommercial purposes, as
-defined in the license. Selling it or other commercial use requires a separate license from Olsn-Dev. The
-license does not grant permission to use the Snø name or mascot as a trademark.
+## Bidra
+
+Förslag och pull requests är välkomna. Läs [CONTRIBUTING.md](CONTRIBUTING.md) först.
+
+## Licens
+
+[PolyForm Noncommercial 1.0.0](LICENSE). Du får använda, ändra och dela Snø för icke-kommersiella ändamål,
+så som licensen definierar dem. Försäljning och annan kommersiell användning kräver en separat licens från
+Olsn-Dev. Licensen ger inte rätt att använda namnet Snø eller maskoten som varumärke. Licenstexten på engelska
+är den som gäller.
