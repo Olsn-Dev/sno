@@ -49,8 +49,9 @@ Kräver macOS 26 eller senare på Apple Silicon. Studieläraren kräver dessutom
 - Appen körs **utan sandlåda**, eftersom den startar din egen installation av Claude Code. Den har samma åtkomst
   till dina filer som andra vanliga appar. Claude startas utan verktyg.
 - Studieläraren kan ha fel. Kontrollera det som är viktigt.
-- Studieläraren är byggd för eget bruk: att sprida en app som körs på användarnas abonnemang är inte tillåtet
-  utan godkännande från Anthropic. Snø hör inte ihop med Anthropic.
+- Studieläraren startar den oförändrade Claude Code som du själv har loggat in i. Snø hanterar varken din
+  inloggning eller någon nyckel. Anthropics villkor begränsar hur andras appar får använda abonnemang, och det är
+  inte bekräftat att de tillåter att en app som denna sprids. Snø hör inte ihop med Anthropic.
 
 Mer om vad som lagras och skickas: [docs/integritet.md](docs/integritet.md).
 

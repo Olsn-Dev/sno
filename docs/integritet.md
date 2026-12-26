@@ -7,6 +7,8 @@ Snø har ingen server och samlar inte in något. Det du lägger in sparas på di
 | Till | Vad | När |
 | --- | --- | --- |
 | Claude (Anthropic) | Frågan, relevanta sidor ur kursmaterialet, och för rättning din lösning och foton | När du använder studieläraren |
+| Claude | Varje gammal tenta i sin helhet, en gång | När du analyserar gamla tentor |
+| Claude | Utvalda sidor, ämnen och citat ur gamla tentor, och dina svar | Övningstentor, muntlig träning, flashcards och begreppskarta. Är materialet litet kan alla sidor skickas |
 | Claude | Uppgifter, deadlines och händelser | När du skriver en fråga till Snø. Händelser bara om du har sagt ja |
 | Claude | Mejlrubriker | Bara om du frågar om mejl och har sagt ja |
 | TickTick | Nya och avbockade uppgifter | Bara om du har kopplat TickTick |
