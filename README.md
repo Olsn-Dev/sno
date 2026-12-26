@@ -68,7 +68,12 @@ app and stored in the macOS Keychain.
 - The background is drawn in code.
 - `xcodebuild` does not write new strings back to the string catalog. Building in Xcode does.
 
+## Contributing
+
+Suggestions and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
 ## License
 
-[GNU General Public License v3.0](LICENSE). The license does not grant permission to use the Snø name or mascot as a
-trademark.
+[PolyForm Noncommercial 1.0.0](LICENSE). You may use, change and share Snø for noncommercial purposes, as
+defined in the license. Selling it or other commercial use requires a separate license from Olsn-Dev. The
+license does not grant permission to use the Snø name or mascot as a trademark.
