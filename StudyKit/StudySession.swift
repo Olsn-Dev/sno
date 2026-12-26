@@ -79,6 +79,7 @@ extension AppState {
     func beginStudy(_ today: TodayStudy, now: Date = .now) {
         selectedCourse = today.courseKey
         studyMode = .course
+        setStudyTool(.chat, for: today.courseKey, mode: .course)
         page = .study
         // A timer that already runs counts for this course from now on.
         if focus.isRunning { focusCourse = today.courseKey }

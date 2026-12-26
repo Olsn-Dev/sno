@@ -739,16 +739,16 @@
     },
     "Att plugga idag: se dagens ämnen på översikten och börja ett pass med timer och chatt." : {
       "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Att plugga idag: se dagens ämnen på översikten och börja ett pass med timer och chatt."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "To study today: see today's topics on the overview and start a session with a timer and chat."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Att plugga idag: se dagens ämnen på översikten och börja ett pass med timer och chatt."
           }
         }
       }
@@ -771,32 +771,32 @@
     },
     "Avbockat" : {
       "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avbockat"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ticked off"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbockat"
           }
         }
       }
     },
     "Avbockat. Plugga igen" : {
       "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avbockat. Plugga igen"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ticked off. Study again"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbockat. Plugga igen"
           }
         }
       }
@@ -1075,16 +1075,16 @@
     },
     "Bocka av" : {
       "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bocka av"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tick off"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bocka av"
           }
         }
       }
@@ -2099,16 +2099,16 @@
     },
     "Flytta till nästa pass" : {
       "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flytta till nästa pass"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move to next session"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flytta till nästa pass"
           }
         }
       }
@@ -4035,16 +4035,16 @@
     },
     "Jag gjorde det" : {
       "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jag gjorde det"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "I did it"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jag gjorde det"
           }
         }
       }
@@ -4979,16 +4979,16 @@
     },
     "Lägg in kursboken och fråga i vilka kapitel och på vilka sidor något står." : {
       "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lägg in kursboken och fråga i vilka kapitel och på vilka sidor något står."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add the course book and ask in which chapters and on which pages something is."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg in kursboken och fråga i vilka kapitel och på vilka sidor något står."
           }
         }
       }
@@ -5475,16 +5475,16 @@
     },
     "Missade pass" : {
       "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Missade pass"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Missed sessions"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missade pass"
           }
         }
       }
@@ -7025,6 +7025,22 @@
         }
       }
     },
+    "Snø kommer nu ihåg vilka flikar du hade öppna." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø kommer nu ihåg vilka flikar du hade öppna."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø now remembers which tabs you had open."
+          }
+        }
+      }
+    },
     "Snø tänker …" : {
       "localizations" : {
         "en" : {
@@ -7203,16 +7219,16 @@
     },
     "Staplar visar vilka områden som ofta kommer på tentorna och hur det går för dig." : {
       "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Staplar visar vilka områden som ofta kommer på tentorna och hur det går för dig."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bars show which areas often come up on exams and how you are doing."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staplar visar vilka områden som ofta kommer på tentorna och hur det går för dig."
           }
         }
       }
@@ -8787,16 +8803,16 @@
     },
     "Utvärdera passet, testa dig med kort, bocka av dagar och flytta missade pass." : {
       "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utvärdera passet, testa dig med kort, bocka av dagar och flytta missade pass."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reflect on a session, test yourself with cards, tick off days and move missed sessions."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utvärdera passet, testa dig med kort, bocka av dagar och flytta missade pass."
           }
         }
       }

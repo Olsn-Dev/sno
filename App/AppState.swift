@@ -24,7 +24,9 @@ enum Overlay { case search, newTask, newCourse, clade, tutorial, suggestions, co
 
 @MainActor @Observable
 final class AppState {
-    var page: Page = .dashboard
+    var page: Page = .dashboard {
+        didSet { if Page.remembered.contains(page) { defaults.set(String(describing: page), forKey: "lastPage") } }
+    }
     var overlay: Overlay?
     /// After an update, until the student has read that macOS will ask again. Nothing that asks runs before that.
     var awaitingPermissions = false
@@ -43,10 +45,25 @@ final class AppState {
         set { baseEvents = newValue }
     }
     var mails = MockData.mails()
-    var selectedCourse: String?
+    var selectedCourse: String? {
+        didSet { defaults.set(selectedCourse, forKey: "selectedCourse") }
+    }
     var showsIntegrations = false
     /// The two halves of the study page.
-    var studyMode = StudyMode.course
+    /// The tabs the student had open, so that they are open again next time. See `OpenTabs.swift`.
+    var studyModes: [String: String] = [:] {
+        didSet { defaults.set(studyModes, forKey: "studyModes") }
+    }
+    var studyTools: [String: String] = [:] {
+        didSet { defaults.set(studyTools, forKey: "studyTools") }
+    }
+    /// The open section of the dashboard card. Nil until the student has picked one.
+    var dashboardSection: String? {
+        didSet { defaults.set(dashboardSection, forKey: "dashboardSection") }
+    }
+    var mailFilter = MailFilter.inbox {
+        didSet { defaults.set(String(describing: mailFilter), forKey: "mailFilter") }
+    }
     var studySession: StudySession?
     let store: CourseStore
     let mailClient: MailClient
@@ -228,6 +245,7 @@ final class AppState {
         loadCanvasCache()
         reloadCourses()
         if !testing { noteVersion(Updates.currentVersion) }
+        restoreTabs()
     }
 
     #if DEBUG

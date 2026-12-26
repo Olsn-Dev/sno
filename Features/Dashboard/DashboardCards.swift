@@ -165,12 +165,10 @@ struct TodayTasksCard: View {
 }
 
 struct AccordionCard: View {
-    private enum Section { case today, courses, deadlines }
+    private enum Section: String { case today, courses, deadlines, none }
     @Environment(AppState.self) private var state
     @Environment(\.motionDisabled) private var motionDisabled
     @Environment(StudyStore.self) private var store: StudyStore?
-    /// Nil until the student picks one: today's study when there is some, otherwise the courses.
-    @State private var picked: Section??
 
     private var todays: [TodayStudy] {
         guard let store else { return [] }
@@ -213,7 +211,8 @@ struct AccordionCard: View {
     var body: some View {
         // Worked out once, since it builds every course's plan.
         let todays = todays
-        let open = picked ?? (todays.isEmpty ? .courses : .today)
+        // Until the student picks one: today's study when there is some, otherwise the courses.
+        let open = state.dashboardSection.flatMap(Section.init) ?? (todays.isEmpty ? .courses : .today)
         Card {
             VStack(spacing: 6) {
                 header("Att plugga idag", .today, open: open)
@@ -247,7 +246,7 @@ struct AccordionCard: View {
 
     private func header(_ title: LocalizedStringKey, _ section: Section, open: Section?) -> some View {
         Button {
-            withAnimation(motionDisabled ? nil : .snappy) { picked = .some(open == section ? nil : section) }
+            withAnimation(motionDisabled ? nil : .snappy) { state.dashboardSection = (open == section ? Section.none : section).rawValue }
         } label: {
             HStack(spacing: 10) {
                 Circle().fill(open == section ? Paint.accent : .ink.opacity(0.4)).frame(width: 9, height: 9)

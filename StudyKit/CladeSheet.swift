@@ -42,13 +42,13 @@ struct StudyTools: View {
     let store: StudyStore
     let mode: StudyMode
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
-    @State private var chosen: [StudyMode: CladeTab] = [:]
+    @Environment(AppState.self) private var state
 
     var body: some View {
-        let tab = chosen[mode] ?? mode.tools[0]
+        let tab = state.studyTool(for: courseKey, mode: mode)
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                CapsulePicker(options: mode.tools, selection: Binding(get: { tab }, set: { chosen[mode] = $0 })) {
+                CapsulePicker(options: mode.tools, selection: Binding(get: { tab }, set: { state.setStudyTool($0, for: courseKey, mode: mode) })) {
                     Text($0.title)
                 }
                 Spacer()

@@ -36,14 +36,13 @@ enum MailFilter: CaseIterable {
 struct InboxView: View {
     @Environment(AppState.self) private var state
     @Environment(\.openURL) private var openURL
-    @State private var filter: MailFilter = .inbox
     @State private var query = ""
     @State private var selection: UUID?
     @State private var reply = ""
 
     var body: some View {
         let visible = state.mails.filter {
-            filter.matches($0) && (!state.mailCalm || MailFilter.isCalm($0)) && (query.isEmpty || "\($0.sender) \($0.subject)".localizedCaseInsensitiveContains(query))
+            state.mailFilter.matches($0) && (!state.mailCalm || MailFilter.isCalm($0)) && (query.isEmpty || "\($0.sender) \($0.subject)".localizedCaseInsensitiveContains(query))
         }
         let selected = visible.first { $0.id == selection } ?? visible.first
         VStack(alignment: .leading, spacing: 16) {
@@ -51,7 +50,7 @@ struct InboxView: View {
                 if state.mailConnected {
                     PillButton(title: "Lugn", icon: "moon.zzz", style: state.mailCalm ? .dark : .light) {
                         state.mailCalm.toggle()
-                        filter = .inbox
+                        state.mailFilter = .inbox
                     }
                     PillButton(title: state.mailLoading ? "Hämtar …" : "Uppdatera", icon: "arrow.clockwise") {
                         Task { await state.refreshMail(asked: true) }
@@ -66,7 +65,7 @@ struct InboxView: View {
                 // Archiving is not offered for real mail, which Snø only reads.
                 CapsulePicker(options: MailFilter.allCases.filter {
                     state.mailConnected ? $0 != .archived && !(state.mailCalm && $0 == .ads) : $0 != .ads
-                }, selection: $filter) { Text($0.title) }
+                }, selection: Binding(get: { state.mailFilter }, set: { state.mailFilter = $0 })) { Text($0.title) }
                 Spacer()
                 Text("\(visible.count) konversationer").font(.app(13, .medium)).foregroundStyle(Paint.muted)
             }
