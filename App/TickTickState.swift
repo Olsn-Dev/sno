@@ -38,7 +38,7 @@ extension AppState {
     }
 
     func refreshTickTick(asked: Bool = false) async {
-        guard tickTickConnected, !tickTickSyncing else { return }
+        guard tickTickConnected, !tickTickSyncing, !awaitingPermissions else { return }
         if !asked, let read = tickTickRead, Date.now.timeIntervalSince(read) < 60 { return }
         guard let token = tickTickServices.vault.load() else {
             tickTickProblem = TickTickError.badToken.errorDescription

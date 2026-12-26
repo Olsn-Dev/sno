@@ -5,7 +5,19 @@ struct OverlayHost: View {
     @Environment(AppState.self) private var state
 
     var body: some View {
-        if let overlay = state.overlay {
+        if state.awaitingPermissions {
+            // Stays until OK: a click beside it or Esc does nothing.
+            ZStack(alignment: .top) {
+                RoundedRectangle(cornerRadius: 40, style: .continuous)
+                    .fill(.black.opacity(0.28))
+                PermissionNotice()
+                    .padding(20)
+                    .frame(width: 480)
+                    .background(Paint.panel.opacity(0.97), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                    .shadow(color: .black.opacity(0.25), radius: 30, y: 12)
+                    .padding(.top, 140)
+            }
+        } else if let overlay = state.overlay {
             ZStack(alignment: .top) {
                 RoundedRectangle(cornerRadius: 40, style: .continuous)
                     .fill(.black.opacity(0.28))

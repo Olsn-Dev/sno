@@ -26,6 +26,8 @@ enum Overlay { case search, newTask, newCourse, clade, tutorial, suggestions, co
 final class AppState {
     var page: Page = .dashboard
     var overlay: Overlay?
+    /// After an update, until the student has read that macOS will ask again. Nothing that asks runs before that.
+    var awaitingPermissions = false
     /// The general Snø's conversation, kept until Snø quits.
     var assistant: [AssistantTurn] = []
     var courses: [Course]
@@ -137,7 +139,7 @@ final class AppState {
 
     // The real calendar.
     let calendarClient: CalendarClient
-    private let defaults: UserDefaults
+    let defaults: UserDefaults
     var calendars: [CalendarInfo] = []
     /// The range of events read so far.
     var fetched: DateInterval?
@@ -224,6 +226,7 @@ final class AppState {
         }
         loadCanvasCache()
         reloadCourses()
+        if !testing { noteVersion(Updates.currentVersion) }
     }
 
     #if DEBUG

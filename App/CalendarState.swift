@@ -87,7 +87,7 @@ extension AppState {
 
     /// Reads the calendar again. `date` widens the range when another week is looked at.
     func refreshCalendar(around date: Date? = nil) async {
-        guard calendarConnected else { return }
+        guard calendarConnected, !awaitingPermissions else { return }
         guard calendarClient.access() == .allowed else {
             // Access was taken away in System Settings. Old events must not stay as if they were current.
             calendars = []

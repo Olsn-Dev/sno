@@ -128,3 +128,25 @@ import Testing
         #expect(throws: Backup.Problem.invalid) { try Backup(folder: base.appending(path: "data")).prepareRestore(from: zip) }
     }
 }
+
+@MainActor @Suite struct PermissionNoticeTests {
+    @Test func shownOnceAfterAnUpdateWhenSomethingIsConnected() async {
+        let name = "sno.test.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        let state = AppState(defaults: defaults)
+        state.noteVersion("1")
+        #expect(!state.awaitingPermissions)
+        state.mailConnected = true
+        state.noteVersion("1")
+        #expect(!state.awaitingPermissions)
+        state.noteVersion("2")
+        #expect(state.awaitingPermissions)
+        // Still waiting at the next start, if the app was quit without OK.
+        state.noteVersion("2")
+        #expect(state.awaitingPermissions)
+        await state.continueAfterUpdate(current: "2")
+        state.noteVersion("2")
+        #expect(!state.awaitingPermissions)
+    }
+}

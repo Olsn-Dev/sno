@@ -47,7 +47,7 @@ extension AppState {
     }
 
     func syncCanvas() async {
-        guard let host = canvas?.host, !canvasSyncing else { return }
+        guard let host = canvas?.host, !canvasSyncing, !awaitingPermissions else { return }
         guard let token = canvasServices.vault.load() else {
             canvasProblem = CanvasError.expired.errorDescription
             return

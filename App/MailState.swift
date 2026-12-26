@@ -102,7 +102,7 @@ extension AppState {
 
     /// Without a click, Mail is read at most once a minute. If it is not running it is started hidden.
     func refreshMail(asked: Bool = false, now: Date = .now) async {
-        guard mailConnected, !mailLoading else { return }
+        guard mailConnected, !mailLoading, !awaitingPermissions else { return }
         if !asked {
             guard mailRead.map({ now.timeIntervalSince($0) > 60 }) ?? true else { return }
         }
