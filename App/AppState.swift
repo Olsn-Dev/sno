@@ -72,7 +72,7 @@ final class AppState {
     var mailConnected = false {
         didSet { defaults.set(mailConnected, forKey: "mailConnected") }
     }
-    /// Whether subjects and senders may be sent to Claude. Nil until the student has been asked.
+    /// Whether subjects and senders may be sent to the AI. Nil until the student has been asked.
     var mailToClaude: Bool? {
         didSet { defaults.set(mailToClaude, forKey: "mailToClaude") }
     }
@@ -177,7 +177,18 @@ final class AppState {
     }
     /// Set when GitHub has a newer version than the running one.
     var update: Release?
-    /// Whether real events may be sent to Claude. Nil until the student has been asked.
+    /// Which AI answers. A yes to one company is not a yes to another, so a change asks again, and earlier
+    /// answers are not sent along.
+    var aiProvider = AIProvider.claude {
+        didSet {
+            guard aiProvider != oldValue else { return }
+            defaults.set(aiProvider.rawValue, forKey: AIProvider.key)
+            calendarToClaude = nil
+            mailToClaude = nil
+            assistant = []
+        }
+    }
+    /// Whether real events may be sent to the AI. Nil until the student has been asked.
     var calendarToClaude: Bool? {
         didSet { defaults.set(calendarToClaude, forKey: "calendarToClaude") }
     }
@@ -210,6 +221,7 @@ final class AppState {
         aura = self.defaults.bool(forKey: "aura")
         reducedMotion = self.defaults.bool(forKey: "reducedMotion")
         calendarHeight = self.defaults.string(forKey: "calendarHeight").flatMap(CalendarHeight.init) ?? .fit
+        aiProvider = self.defaults.string(forKey: AIProvider.key).flatMap(AIProvider.init) ?? .claude
         calendarToClaude = self.defaults.object(forKey: "calendarToClaude") as? Bool
         let store = store ?? .live()
         self.store = store

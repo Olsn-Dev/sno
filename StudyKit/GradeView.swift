@@ -238,7 +238,7 @@ struct WholeExamView: View {
                 }
                 .disabled(busy || reading || !draft.unread.isEmpty)
                 if busy { PillButton(title: "Stoppa efter uppgiften") { store.stopRequested.insert(courseKey) } }
-                Text("Frågor till Claude: \(waiting.count), en per uppgift.").font(.app(12)).foregroundStyle(Paint.muted)
+                Text("Frågor till \(AIProvider.current.name): \(waiting.count), en per uppgift.").font(.app(12)).foregroundStyle(Paint.muted)
             }
         }
         RequestStatus(store: store, courseKey: courseKey, feature: "exam")

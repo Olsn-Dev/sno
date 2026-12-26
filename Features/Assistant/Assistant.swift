@@ -4,10 +4,12 @@ import Foundation
 struct AssistantTurn: Identifiable, Sendable {
     let id = UUID()
     let question: String
-    /// Nil while waiting for Claude.
+    /// Nil while waiting for the AI.
     var text: String?
     var items: [OverviewItem] = []
-    var fromClaude = false
+    var fromAI = false
+    /// Which AI answered, so that an older answer keeps its own name.
+    var provider = AIProvider.claude
     var outsideData = false
     var failed = false
 }
@@ -75,7 +77,7 @@ enum Assistant {
             let ids: [String]?
             let fromData: Bool?
         }
-        var turn = AssistantTurn(question: question, text: reply, fromClaude: true)
+        var turn = AssistantTurn(question: question, text: reply, fromAI: true)
         guard let divider = reply.range(of: "\n===", options: .backwards) else { return turn }
         turn.text = reply[..<divider.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
         guard let start = reply[divider.upperBound...].firstIndex(of: "{"), let end = reply.lastIndex(of: "}"),
@@ -101,13 +103,14 @@ extension AppState {
     }
 
     func ask(_ question: String, study: StudyStore?, model: ClaudeModel, now: Date = .now, ask: Ask) async {
-        let history = assistant.filter { $0.fromClaude && !$0.failed }.compactMap { turn in
+        let history = assistant.filter { $0.fromAI && !$0.failed }.compactMap { turn in
             turn.text.map { (turn.question, $0) }
         }
         let items = Overview.items(state: self, study: study, now: now)
         let withheld = hasOwnData && calendarToClaude != true
         let noMail = mailConnected && mailToClaude != true
-        let pending = AssistantTurn(question: question, fromClaude: true)
+        let provider = aiProvider
+        let pending = AssistantTurn(question: question, fromAI: true, provider: provider)
         assistant.append(pending)
         var result: AssistantTurn
         do {
@@ -117,8 +120,9 @@ extension AppState {
             let reply = try await ask([.text(prompt)], Assistant.system, model)
             result = Assistant.turn(question: question, reply: reply, items: items)
         } catch {
-            result = AssistantTurn(question: question, text: StudyStore.describe(error), fromClaude: true, failed: true)
+            result = AssistantTurn(question: question, text: StudyStore.describe(error), fromAI: true, failed: true)
         }
+        result.provider = provider
         if let index = assistant.firstIndex(where: { $0.id == pending.id }) { assistant[index] = result }
     }
 }

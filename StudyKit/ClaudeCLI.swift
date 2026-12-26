@@ -34,13 +34,8 @@ struct ClaudeCLI: Sendable {
         return ClaudeCLI(executable: found)
     }
 
-    /// Built from nothing rather than filtered, so no API key, token or endpoint override can leak in.
     static func environment(from parent: [String: String]) -> [String: String] {
-        var environment = ["PATH": "/usr/bin:/bin"]
-        for key in ["HOME", "USER", "TMPDIR", "LANG"] {
-            environment[key] = parent[key]
-        }
-        return environment
+        CLIProcess.environment(from: parent)
     }
 
     /// No tools, no MCP servers, no user or project settings and no saved session.
@@ -139,59 +134,6 @@ struct ClaudeCLI: Sendable {
     /// Runs in an empty folder so Claude Code picks up no project files. Stops at once if the session it
     /// reports is not the expected one.
     private func run(_ arguments: [String], input: Data? = nil) async throws -> Data {
-        let executable = executable
-        return try await Task.detached {
-            let folder = URL.temporaryDirectory.appending(path: "Clade-\(UUID().uuidString)",
-                                                          directoryHint: .isDirectory)
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            defer { try? FileManager.default.removeItem(at: folder) }
-
-            let process = Process()
-            let output = Pipe()
-            let stdin = Pipe()
-            process.executableURL = executable
-            process.arguments = arguments
-            process.environment = Self.environment(from: ProcessInfo.processInfo.environment)
-            process.currentDirectoryURL = folder
-            process.standardInput = input == nil ? FileHandle.nullDevice : stdin
-            process.standardOutput = output
-            process.standardError = FileHandle.nullDevice
-            try process.run()
-
-            let timeout = DispatchWorkItem { process.terminate() }
-            DispatchQueue.global().asyncAfter(deadline: .now() + 300, execute: timeout)
-            defer { timeout.cancel() }
-
-            if let input {
-                let writer = stdin.fileHandleForWriting
-                // A process that exits early must give an error here, not a signal that ends the app.
-                _ = fcntl(writer.fileDescriptor, F_SETNOSIGPIPE, 1)
-                DispatchQueue.global().async {
-                    try? writer.write(contentsOf: input)
-                    try? writer.close()
-                }
-            }
-
-            var data = Data()
-            var checked = 0
-            while true {
-                let chunk = output.fileHandleForReading.availableData
-                if chunk.isEmpty { break }
-                data.append(chunk)
-                while let newline = data[checked...].firstIndex(of: 0x0A) {
-                    if let event = try? JSONSerialization.jsonObject(with: data[checked..<newline]) as? [String: Any] {
-                        do {
-                            _ = try Self.checkSession(event)
-                        } catch {
-                            process.terminate()
-                            throw error
-                        }
-                    }
-                    checked = newline + 1
-                }
-            }
-            process.waitUntilExit()
-            return data
-        }.value
+        try await CLIProcess.run(executable, arguments, input: input) { _ = try Self.checkSession($0) }
     }
 }

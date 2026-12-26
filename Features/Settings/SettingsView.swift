@@ -74,12 +74,12 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Data").font(.app(20, .medium))
                     if state.hasOwnData {
-                        Toggle("Skicka uppgifter, händelser och inlämningar till Claude när jag frågar Snø", isOn: Binding(
+                        Toggle("Skicka uppgifter, händelser och inlämningar till \(state.aiProvider.name) när jag frågar Snø", isOn: Binding(
                             get: { state.calendarToClaude == true }, set: { state.calendarToClaude = $0 }))
                             .font(.app(13))
                     }
                     if state.mailConnected {
-                        Toggle("Skicka mejlens ämnesrader och avsändare till Claude när jag frågar om mejl", isOn: Binding(
+                        Toggle("Skicka mejlens ämnesrader och avsändare till \(state.aiProvider.name) när jag frågar om mejl", isOn: Binding(
                             get: { state.mailToClaude == true }, set: { state.mailToClaude = $0 }))
                             .font(.app(13))
                     }

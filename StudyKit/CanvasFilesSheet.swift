@@ -15,7 +15,7 @@ struct CanvasFilesSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Filer i Studium").font(.app(20, .medium))
-            Text("Välj vad du vill spara. Utdrag ur en fil skickas till Claude när du frågar Snø om den.")
+            Text("Välj vad du vill spara. Utdrag ur en fil skickas till \(AIProvider.current.name) när du frågar Snø om den.")
                 .font(.app(12)).foregroundStyle(.secondary)
             if let files {
                 if files.isEmpty { Text("Inga PDF:er att hämta.").font(.app(13)) }

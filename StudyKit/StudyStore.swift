@@ -99,7 +99,7 @@ final class StudyStore {
     @ObservationIgnored private var unreadable: Set<String> = []
     var problems: [String: String] = [:]
     @ObservationIgnored var ask: Ask = { blocks, system, model in
-        try await ClaudeCLI.locate().converse(blocks, system: system, model: model)
+        try await AI.converse(blocks, system: system, model: model)
     }
     private var studies: [String: CourseStudy] = [:]
     private let container: ModelContainer

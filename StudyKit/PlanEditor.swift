@@ -29,7 +29,7 @@ struct PlanEditor: View {
             }
             if !unread.isEmpty {
                 Text("Jag förstod inte: \(unread.joined(separator: ", "))").font(.app(12)).foregroundStyle(Paint.warning)
-                PillButton(title: "Fråga Claude (drar av din gräns)", icon: "paperplane", action: askClaude)
+                PillButton(title: "Fråga \(AIProvider.current.name) (drar av din gräns)", icon: "paperplane", action: askClaude)
                     .disabled(store.isBusy(courseKey, "planchange"))
             }
             if let note { Text(verbatim: note).font(.app(12)).foregroundStyle(Paint.muted) }

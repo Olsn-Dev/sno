@@ -47,7 +47,8 @@ When there is a new version, an icon appears next to the name. **Update and rest
 file matches the published one and replaces the app.
 
 Requires macOS 26 or later on Apple Silicon. The study tutor also requires
-[Claude Code](https://code.claude.com), logged in with your own subscription.
+[Claude Code](https://code.claude.com) or the [Antigravity CLI](https://antigravity.google), logged in with your own
+account. You pick which one under **Settings**.
 
 ## Language
 
@@ -55,13 +56,17 @@ The app follows the language of your Mac. You can choose English or Swedish unde
 
 ## Good to know
 
-- What you ask the study tutor is sent to Claude. Events and email subjects are only sent if you have said yes.
-- The app runs **without a sandbox**, because it starts your own installation of Claude Code. It has the same access
-  to your files as other ordinary apps. Claude is started without tools.
+- What you ask the study tutor is sent to the AI you picked, Claude or Gemini. Events and email subjects are only
+  sent if you have said yes.
+- The app runs **without a sandbox**, because it starts your own installation of Claude Code or Antigravity. It has
+  the same access to your files as other ordinary apps. Claude is started without tools. Antigravity cannot be
+  started without them, so Snø denies every tool call and stops the program if one is attempted.
 - The study tutor can be wrong. Check what matters.
 - The study tutor starts the unmodified Claude Code that you have logged in to yourself. Snø handles neither your
   login nor any key. Anthropic's terms limit how other people's apps may use a subscription, and it is not confirmed
   that they allow an app like this to be distributed. Snø is not affiliated with Anthropic.
+  The same holds for Antigravity: Snø starts your own installation, it is not confirmed that Google's terms allow
+  that from a distributed app, and Snø is not affiliated with Google.
 
 More about what is stored and sent: [docs/privacy.md](docs/privacy.md).
 

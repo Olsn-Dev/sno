@@ -577,6 +577,54 @@
         }
       }
     },
+    "Antigravity CLI hittades inte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity CLI was not found."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity CLI hittades inte."
+          }
+        }
+      }
+    },
+    "Antigravity är inte inloggad. Kör agy i Terminal och logga in." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity is not logged in. Run agy in Terminal and log in."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity är inte inloggad. Kör agy i Terminal och logga in."
+          }
+        }
+      }
+    },
+    "Antigravitys standard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity default"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravitys standard"
+          }
+        }
+      }
+    },
     "Använd Opus" : {
       "localizations" : {
         "en" : {
@@ -861,6 +909,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avbröt: Claude fick verktyg som den inte ska ha."
+          }
+        }
+      }
+    },
+    "Avbröt: Gemini försökte använda ett verktyg." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped: Gemini tried to use a tool."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbröt: Gemini försökte använda ett verktyg."
           }
         }
       }
@@ -1617,6 +1681,22 @@
         }
       }
     },
+    "Det du frågar Snø skickas till Google, även bilder på sidor och lösningar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you ask Snø is sent to Google, including pictures of pages and solutions."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det du frågar Snø skickas till Google, även bilder på sidor och lösningar."
+          }
+        }
+      }
+    },
     "Det finns ingen bild att läsa." : {
       "localizations" : {
         "en" : {
@@ -2321,6 +2401,22 @@
         }
       }
     },
+    "Fråga %@ (drar av din gräns)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask %@ (uses your limit)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fråga %@ (drar av din gräns)"
+          }
+        }
+      }
+    },
     "Fråga %lld av %lld" : {
       "localizations" : {
         "en" : {
@@ -2333,22 +2429,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fråga %1$lld av %2$lld"
-          }
-        }
-      }
-    },
-    "Fråga Claude (drar av din gräns)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask Claude (uses your limit)"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fråga Claude (drar av din gräns)"
           }
         }
       }
@@ -2417,34 +2497,34 @@
         }
       }
     },
-    "Frågar Claude …" : {
+    "Frågar %@ …" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asking Claude …"
+            "value" : "Asking %@ …"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frågar Claude …"
+            "value" : "Frågar %@ …"
           }
         }
       }
     },
-    "Frågor till Claude: %lld, en per uppgift." : {
+    "Frågor till %@: %lld, en per uppgift." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questions to Claude: %lld, one per task."
+            "value" : "Questions to %1$@: %2$lld, one per task."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frågor till Claude: %lld, en per uppgift."
+            "value" : "Frågor till %@: %lld, en per uppgift."
           }
         }
       }
@@ -2465,34 +2545,34 @@
         }
       }
     },
-    "Får dina uppgifter, händelser och inlämningar skickas till Claude när du ställer frågor?" : {
+    "Får dina uppgifter, händelser och inlämningar skickas till %@ när du ställer frågor?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "May your tasks, events and assignments be sent to Claude when you ask questions?"
+            "value" : "May your tasks, events and assignments be sent to %@ when you ask questions?"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Får dina uppgifter, händelser och inlämningar skickas till Claude när du ställer frågor?"
+            "value" : "Får dina uppgifter, händelser och inlämningar skickas till %@ när du ställer frågor?"
           }
         }
       }
     },
-    "Får mejlens ämnesrader och avsändare skickas till Claude när du frågar om mejl?" : {
+    "Får mejlens ämnesrader och avsändare skickas till %@ när du frågar om mejl?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "May email subjects and senders be sent to Claude when you ask about email?"
+            "value" : "May email subjects and senders be sent to %@ when you ask about email?"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Får mejlens ämnesrader och avsändare skickas till Claude när du frågar om mejl?"
+            "value" : "Får mejlens ämnesrader och avsändare skickas till %@ när du frågar om mejl?"
           }
         }
       }
@@ -2845,6 +2925,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gränser för 3, 4 och 5, till exempel 14 18 21,5"
+          }
+        }
+      }
+    },
+    "Gäller Gemini-modellerna i ditt Antigravity-konto." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies to the Gemini models in your Antigravity account."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gäller Gemini-modellerna i ditt Antigravity-konto."
           }
         }
       }
@@ -3889,22 +3985,6 @@
         }
       }
     },
-    "Inget svar från Claude." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No reply from Claude."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inget svar från Claude."
-          }
-        }
-      }
-    },
     "Inget svar från Claude. Gränsen kan vara nådd, se Inställningar." : {
       "localizations" : {
         "en" : {
@@ -3917,6 +3997,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inget svar från Claude. Gränsen kan vara nådd, se Inställningar."
+          }
+        }
+      }
+    },
+    "Inget svar från Gemini. Gränsen kan vara nådd, se Inställningar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No reply from Gemini. The limit may be reached, see Settings."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget svar från Gemini. Gränsen kan vara nådd, se Inställningar."
           }
         }
       }
@@ -4513,18 +4609,18 @@
         }
       }
     },
-    "Klicka på mig vid rubriken på vilken sida som helst, eller tryck ⌘J. Knapparna svarar direkt utan AI. Frågor du skriver själv skickas till Claude." : {
+    "Klicka på mig vid rubriken på vilken sida som helst, eller tryck ⌘J. Knapparna svarar direkt utan AI. Frågor du skriver själv skickas till den AI du valt i Inställningar." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Click me next to the heading on any page, or press ⌘J. The buttons answer directly without AI. Questions you type yourself are sent to Claude."
+            "value" : "Click me next to the heading on any page, or press ⌘J. The buttons answer directly without AI. Questions you type yourself are sent to the AI you picked in Settings."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klicka på mig vid rubriken på vilken sida som helst, eller tryck ⌘J. Knapparna svarar direkt utan AI. Frågor du skriver själv skickas till Claude."
+            "value" : "Klicka på mig vid rubriken på vilken sida som helst, eller tryck ⌘J. Knapparna svarar direkt utan AI. Frågor du skriver själv skickas till den AI du valt i Inställningar."
           }
         }
       }
@@ -5601,18 +5697,18 @@
         }
       }
     },
-    "Mina AI-svar går via din inloggning i Claude Code och räknas mot din gräns. Under Inställningar ser du hur mycket som är använt, ändrar tema och zoom och öppnar guiden igen." : {
+    "Mina AI-svar går via din egen inloggning i Claude Code eller Antigravity och räknas mot din gräns. Under Inställningar väljer du vilken, ser hur mycket som är använt, ändrar tema och zoom och öppnar guiden igen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My AI answers go through your Claude Code login and count against your limit. In Settings you can see how much is used, change theme and zoom and open the guide again."
+            "value" : "My AI answers go through your own login in Claude Code or Antigravity and count against your limit. In Settings you pick which one, see how much is used, change theme and zoom and open the guide again."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mina AI-svar går via din inloggning i Claude Code och räknas mot din gräns. Under Inställningar ser du hur mycket som är använt, ändrar tema och zoom och öppnar guiden igen."
+            "value" : "Mina AI-svar går via din egen inloggning i Claude Code eller Antigravity och räknas mot din gräns. Under Inställningar väljer du vilken, ser hur mycket som är använt, ändrar tema och zoom och öppnar guiden igen."
           }
         }
       }
@@ -5677,6 +5773,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Missade pass"
+          }
+        }
+      }
+    },
+    "Modell" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell"
           }
         }
       }
@@ -6513,18 +6625,18 @@
         }
       }
     },
-    "Relevanta sidor ur ditt material skickas till Claude. Kontrollera alltid viktiga svar mot källan." : {
+    "Relevanta sidor ur ditt material skickas till %@. Kontrollera alltid viktiga svar mot källan." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relevant pages from your material are sent to Claude. Always check important answers against the source."
+            "value" : "Relevant pages from your material are sent to %@. Always check important answers against the source."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relevanta sidor ur ditt material skickas till Claude. Kontrollera alltid viktiga svar mot källan."
+            "value" : "Relevanta sidor ur ditt material skickas till %@. Kontrollera alltid viktiga svar mot källan."
           }
         }
       }
@@ -6993,34 +7105,34 @@
         }
       }
     },
-    "Skicka mejlens ämnesrader och avsändare till Claude när jag frågar om mejl" : {
+    "Skicka mejlens ämnesrader och avsändare till %@ när jag frågar om mejl" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send email subjects and senders to Claude when I ask about email"
+            "value" : "Send email subjects and senders to %@ when I ask about email"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skicka mejlens ämnesrader och avsändare till Claude när jag frågar om mejl"
+            "value" : "Skicka mejlens ämnesrader och avsändare till %@ när jag frågar om mejl"
           }
         }
       }
     },
-    "Skicka uppgifter, händelser och inlämningar till Claude när jag frågar Snø" : {
+    "Skicka uppgifter, händelser och inlämningar till %@ när jag frågar Snø" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send tasks, events and assignments to Claude when I ask Snø"
+            "value" : "Send tasks, events and assignments to %@ when I ask Snø"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skicka uppgifter, händelser och inlämningar till Claude när jag frågar Snø"
+            "value" : "Skicka uppgifter, händelser och inlämningar till %@ när jag frågar Snø"
           }
         }
       }
@@ -7169,18 +7281,18 @@
         }
       }
     },
-    "Skrivna frågor skickas till Claude med dina uppgifter, deadlines och händelser. Mejlrubriker och avsändare bara om du frågar om mejl." : {
+    "Skrivna frågor skickas till %@ med dina uppgifter, deadlines och händelser. Mejlrubriker och avsändare bara om du frågar om mejl." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questions you type are sent to Claude with your tasks, deadlines and events. Email subjects and senders only if you ask about email."
+            "value" : "Questions you type are sent to %@ with your tasks, deadlines and events. Email subjects and senders only if you ask about email."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skrivna frågor skickas till Claude med dina uppgifter, deadlines och händelser. Mejlrubriker och avsändare bara om du frågar om mejl."
+            "value" : "Skrivna frågor skickas till %@ med dina uppgifter, deadlines och händelser. Mejlrubriker och avsändare bara om du frågar om mejl."
           }
         }
       }
@@ -7777,18 +7889,18 @@
         }
       }
     },
-    "Svar från Claude" : {
+    "Svar från %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reply from Claude"
+            "value" : "Reply from %@"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Svar från Claude"
+            "value" : "Svar från %@"
           }
         }
       }
@@ -8369,18 +8481,18 @@
         }
       }
     },
-    "Tentor som skickas till Claude: %lld, en fråga per tenta." : {
+    "Tentor som skickas till %@: %lld, en fråga per tenta." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exams that are sent to Claude: %lld, one request per exam."
+            "value" : "Exams that are sent to %1$@: %2$lld, one request per exam."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tentor som skickas till Claude: %lld, en fråga per tenta."
+            "value" : "Tentor som skickas till %@: %lld, en fråga per tenta."
           }
         }
       }
@@ -9345,6 +9457,22 @@
         }
       }
     },
+    "Välj Claude eller Gemini (Antigravity) under Inställningar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Claude or Gemini (Antigravity) under Settings."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj Claude eller Gemini (Antigravity) under Inställningar."
+          }
+        }
+      }
+    },
     "Välj bild …" : {
       "localizations" : {
         "en" : {
@@ -9505,18 +9633,18 @@
         }
       }
     },
-    "Välj vad du vill spara. Utdrag ur en fil skickas till Claude när du frågar Snø om den." : {
+    "Välj vad du vill spara. Utdrag ur en fil skickas till %@ när du frågar Snø om den." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose what you want to save. An excerpt from a file is sent to Claude when you ask Snø about it."
+            "value" : "Choose what you want to save. An excerpt from a file is sent to %@ when you ask Snø about it."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Välj vad du vill spara. Utdrag ur en fil skickas till Claude när du frågar Snø om den."
+            "value" : "Välj vad du vill spara. Utdrag ur en fil skickas till %@ när du frågar Snø om den."
           }
         }
       }

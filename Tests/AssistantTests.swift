@@ -37,7 +37,7 @@ import Testing
         #expect(Overview.answer(.ahead, from: items, now: now).contains { $0.kind == .event })
         #expect(!items.contains { $0.title == "Klar" || $0.title == "Långt bort" })
         state.answer(.today, study: nil, now: now)
-        #expect(state.assistant.last?.fromClaude == false)
+        #expect(state.assistant.last?.fromAI == false)
     }
 
     @Test func onlyAClearDoubleInTheCalendarIsHidden() {

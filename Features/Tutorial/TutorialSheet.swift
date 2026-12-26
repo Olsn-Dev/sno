@@ -16,11 +16,11 @@ struct TutorialSheet: View {
         Step(pose: .walking, title: "Kalender",
              text: "Koppla Apple Kalender under Inställningar, Integrationer. Appen bara läser. Välj en färg för varje kalender, eller dölj den."),
         Step(pose: .thinking, title: "Fråga mig",
-             text: "Klicka på mig vid rubriken på vilken sida som helst, eller tryck ⌘J. Knapparna svarar direkt utan AI. Frågor du skriver själv skickas till Claude."),
+             text: "Klicka på mig vid rubriken på vilken sida som helst, eller tryck ⌘J. Knapparna svarar direkt utan AI. Frågor du skriver själv skickas till den AI du valt i Inställningar."),
         Step(pose: .running, title: "Genvägar",
              text: "N skapar en ny uppgift, ⌘K söker, 1–9 byter sida och Esc stänger rutor."),
         Step(pose: .cheering, title: "Klart!",
-             text: "Mina AI-svar går via din inloggning i Claude Code och räknas mot din gräns. Under Inställningar ser du hur mycket som är använt, ändrar tema och zoom och öppnar guiden igen."),
+             text: "Mina AI-svar går via din egen inloggning i Claude Code eller Antigravity och räknas mot din gräns. Under Inställningar väljer du vilken, ser hur mycket som är använt, ändrar tema och zoom och öppnar guiden igen."),
     ]
 
     @Environment(AppState.self) private var state

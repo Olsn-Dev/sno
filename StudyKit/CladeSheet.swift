@@ -82,7 +82,7 @@ struct StudyTools: View {
                 if mode == .exam {
                     CircleButton(icon: "calendar", label: "Ändra planen", size: 32) { editing = true }
                 } else {
-                    Text(ClaudeModel.forTask(.chat, preferred: preferred).name).font(.app(11)).foregroundStyle(Paint.muted)
+                    Text(AIProvider.current == .claude ? ClaudeModel.forTask(.chat, preferred: preferred).name : "Gemini").font(.app(11)).foregroundStyle(Paint.muted)
                 }
             }
             Group {

@@ -201,7 +201,7 @@ struct ExamSetupView: View {
                         let model = ClaudeModel.forTask(.examAnalysis, preferred: preferred)
                         Task { await store.analyse(courseKey: courseKey, model: model) }
                     }
-                    Text("Tentor som skickas till Claude: \(waiting), en fråga per tenta.").font(.app(11)).foregroundStyle(Paint.muted)
+                    Text("Tentor som skickas till \(AIProvider.current.name): \(waiting), en fråga per tenta.").font(.app(11)).foregroundStyle(Paint.muted)
                 }
             }
             ForEach(analysis?.problems ?? [], id: \.self) { Text(verbatim: $0).font(.app(11)).foregroundStyle(Paint.warning) }

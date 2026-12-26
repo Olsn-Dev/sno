@@ -22,7 +22,7 @@ extension StudyStore {
                 if let ask {
                     reply = try await ask(prompt.text)
                 } else {
-                    reply = try await ClaudeCLI.locate().converse([.text(prompt.text)], system: ExamAnalysis.system, model: model)
+                    reply = try await AI.converse([.text(prompt.text)], system: ExamAnalysis.system, model: model)
                 }
                 if let extraction = ExamAnalysis.extraction(from: reply, pages: pages) {
                     save(extraction, wasCut: prompt.wasCut, of: exam.id)
@@ -71,7 +71,7 @@ struct ExamAnalysisView: View {
                         Task { await store.analyse(courseKey: courseKey, model: model) }
                     }
                     VStack(alignment: .leading) {
-                        Text("Tentor som skickas till Claude: \(waiting.count), en fråga per tenta.")
+                        Text("Tentor som skickas till \(AIProvider.current.name): \(waiting.count), en fråga per tenta.")
                         Text(model.name)
                     }
                     .font(.app(12)).foregroundStyle(Paint.muted)

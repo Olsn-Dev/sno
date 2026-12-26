@@ -1,14 +1,17 @@
 import SwiftUI
 
-/// Model choice, subscription usage and a connection test for Snø.
+/// Which AI answers, its model, how much of the limit is used and a connection test.
 struct CladeSettingsCard: View {
     private enum Status {
         case idle, running
         case answered(String)
-        case failed(ClaudeCLI.Failure?)
+        case failed(String)
     }
 
+    @Environment(AppState.self) private var state
     @AppStorage("cladeModel") private var model = ClaudeModel.sonnet
+    @AppStorage(AntigravityCLI.modelKey) private var geminiModel = ""
+    @State private var geminiModels: [AntigravityCLI.Model] = []
     @State private var status = Status.idle
     @State private var usage: ClaudeUsage?
     @State private var loadingUsage = false
@@ -20,13 +23,9 @@ struct CladeSettingsCard: View {
                 Mascot(pose: pose, size: 72)
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Snø").font(.app(20, .medium))
-                    CapsulePicker(options: ClaudeModel.choices, selection: selection) { Text($0.name) }
-                    Text("Anslutningstestet körs med Haiku 5.5 för att spara på gränsen.")
-                        .font(.app(11)).foregroundStyle(Paint.muted)
-                    if model == .opus {
-                        Label("Opus drar betydligt mer av din användningsgräns.", systemImage: "exclamationmark.triangle")
-                            .font(.app(12, .medium)).foregroundStyle(Paint.warning)
-                    }
+                    CapsulePicker(options: AIProvider.allCases, selection: Binding(
+                        get: { state.aiProvider }, set: { state.aiProvider = $0 })) { Text(verbatim: $0.title) }
+                    if state.aiProvider == .claude { claudeModels } else { antigravityModels }
                     PillButton(title: "Testa anslutningen", icon: "bolt") { Task { await test() } }
                     message.font(.app(12)).foregroundStyle(Paint.muted).textSelection(.enabled)
                 }
@@ -39,21 +38,57 @@ struct CladeSettingsCard: View {
                             Task { await loadUsage() }
                         }
                     }
-                    meter("5-timmarsfönstret", usage?.session)
+                    if state.aiProvider == .claude { meter("5-timmarsfönstret", usage?.session) }
                     meter("Veckan", usage?.week)
-                    Text(loadingUsage ? "Hämtar …" : "Gäller hela ditt abonnemang, även Claude Code.")
+                    Text(loadingUsage ? "Hämtar …" : state.aiProvider == .claude
+                         ? "Gäller hela ditt abonnemang, även Claude Code."
+                         : "Gäller Gemini-modellerna i ditt Antigravity-konto.")
                         .font(.app(11)).foregroundStyle(Paint.muted)
                 }
                 .frame(width: 360)
             }
         }
-        .task { await loadUsage() }
+        // Also runs again when the other AI is picked.
+        .task(id: state.aiProvider) {
+            status = .idle
+            usage = nil
+            loadingUsage = false
+            if state.aiProvider == .antigravity, geminiModels.isEmpty {
+                geminiModels = (try? await AntigravityCLI.locate().models()) ?? []
+            }
+            await loadUsage()
+        }
         .confirmationDialog("Byta till Opus?", isPresented: $confirmOpus) {
             Button("Använd Opus") { model = .opus }
             Button("Behåll Sonnet", role: .cancel) { model = .sonnet }
         } message: {
             Text("Opus drar betydligt mer av din användningsgräns än Sonnet. Sonnet räcker för de flesta svar och lösningar.")
         }
+    }
+
+    @ViewBuilder private var claudeModels: some View {
+        CapsulePicker(options: ClaudeModel.choices, selection: selection) { Text($0.name) }
+        Text("Anslutningstestet körs med Haiku 5.5 för att spara på gränsen.")
+            .font(.app(11)).foregroundStyle(Paint.muted)
+        if model == .opus {
+            Label("Opus drar betydligt mer av din användningsgräns.", systemImage: "exclamationmark.triangle")
+                .font(.app(12, .medium)).foregroundStyle(Paint.warning)
+        }
+    }
+
+    @ViewBuilder private var antigravityModels: some View {
+        Picker("Modell", selection: $geminiModel) {
+            Text("Antigravitys standard").tag("")
+            ForEach(geminiModels) { Text(verbatim: $0.name).tag($0.id) }
+            // A saved choice that is no longer offered is still shown.
+            if !geminiModel.isEmpty, !geminiModels.contains(where: { $0.id == geminiModel }) {
+                Text(verbatim: geminiModel).tag(geminiModel)
+            }
+        }
+        .fixedSize()
+        Label("Det du frågar Snø skickas till Google, även bilder på sidor och lösningar.",
+              systemImage: "info.circle")
+            .font(.app(11)).foregroundStyle(Paint.warning)
     }
 
     /// Choosing Opus goes through the warning first.
@@ -95,26 +130,29 @@ struct CladeSettingsCard: View {
     private var message: Text {
         switch status {
         case .idle: Text("Testet skickar en kort fråga. Inga kursfiler skickas.")
-        case .running: Text("Frågar Claude …")
+        case .running: Text("Frågar \(state.aiProvider.name) …")
         case .answered(let answer): Text(verbatim: answer)
-        case .failed(.notInstalled): Text("Claude Code hittades inte.")
-        case .failed(.notLoggedIn): Text("Claude Code är inte inloggad. Kör claude auth login i Terminal.")
-        case .failed(.notSubscription(let method)):
-            Text("Avbröt: inloggningen är inte ett Claude-abonnemang (\(method)).")
-        case .failed(.unsafeSession): Text("Avbröt: Claude fick verktyg som den inte ska ha.")
-        case .failed: Text("Inget svar från Claude.")
+        case .failed(let problem): Text(verbatim: problem)
         }
     }
 
     private func test() async {
         if case .running = status { return }
         status = .running
+        let provider = state.aiProvider
+        let question = "Säg hej till en student i en mening."
         do {
-            let answer = try await ClaudeCLI.locate().ask("Säg hej till en student i en mening.",
-                                                      model: .forTask(.connectionTest, preferred: model))
-            status = .answered(answer)
+            let answer = switch provider {
+            case .claude:
+                try await ClaudeCLI.locate().ask(question, model: .forTask(.connectionTest, preferred: model))
+            case .antigravity:
+                try await AntigravityCLI.locate().converse([.text(question)], system: "You are Snø, a study tutor. Answer briefly.",
+                                                           model: geminiModel)
+            }
+            // The other AI may have been picked while waiting.
+            if state.aiProvider == provider { status = .answered(answer) }
         } catch {
-            status = .failed(error as? ClaudeCLI.Failure)
+            if state.aiProvider == provider { status = .failed(StudyStore.describe(error)) }
         }
         await loadUsage()
     }
@@ -122,7 +160,13 @@ struct CladeSettingsCard: View {
     private func loadUsage() async {
         if loadingUsage { return }
         loadingUsage = true
-        usage = try? await ClaudeCLI.locate().usage()
+        let provider = state.aiProvider
+        let read = switch provider {
+        case .claude: try? await ClaudeCLI.locate().usage()
+        case .antigravity: try? await AntigravityCLI.locate().usage()
+        }
+        guard state.aiProvider == provider else { return }
+        usage = read
         loadingUsage = false
     }
 }

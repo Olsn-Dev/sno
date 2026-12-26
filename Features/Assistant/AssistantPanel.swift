@@ -45,7 +45,7 @@ struct AssistantPanel: View {
             .defaultScrollAnchor(.bottom)
             if let held, needsMailAnswer(held) {
                 Inset {
-                    Text("Får mejlens ämnesrader och avsändare skickas till Claude när du frågar om mejl?").font(.app(13, .medium))
+                    Text("Får mejlens ämnesrader och avsändare skickas till \(state.aiProvider.name) när du frågar om mejl?").font(.app(13, .medium))
                     Text("Aldrig själva texten. Du kan ändra dig i Inställningar.")
                         .font(.app(11)).foregroundStyle(Paint.muted)
                     HStack {
@@ -55,7 +55,7 @@ struct AssistantPanel: View {
                 }
             } else if held != nil {
                 Inset {
-                    Text("Får dina uppgifter, händelser och inlämningar skickas till Claude när du ställer frågor?").font(.app(13, .medium))
+                    Text("Får dina uppgifter, händelser och inlämningar skickas till \(state.aiProvider.name) när du ställer frågor?").font(.app(13, .medium))
                     Text("Titel, plats eller kurs och tid, inte betyg eller anslag. Du kan ändra dig i Inställningar.")
                         .font(.app(11)).foregroundStyle(Paint.muted)
                     HStack {
@@ -73,7 +73,7 @@ struct AssistantPanel: View {
                 PillButton(title: "Skicka", icon: "paperplane", style: .dark, action: send)
                     .disabled(waiting)
             }
-            Text("Skrivna frågor skickas till Claude med dina uppgifter, deadlines och händelser. Mejlrubriker och avsändare bara om du frågar om mejl.")
+            Text("Skrivna frågor skickas till \(state.aiProvider.name) med dina uppgifter, deadlines och händelser. Mejlrubriker och avsändare bara om du frågar om mejl.")
                 .font(.app(10)).foregroundStyle(Paint.muted)
         }
         .onAppear { focused = true }
@@ -97,7 +97,7 @@ struct AssistantPanel: View {
                 Text("Inte från dina uppgifter.").font(.app(11)).foregroundStyle(Paint.warning)
             }
             if turn.text != nil {
-                Text(turn.fromClaude ? "Svar från Claude" : "Direkt ur Snø, utan AI")
+                Text(turn.fromAI ? "Svar från \(turn.provider.name)" : "Direkt ur Snø, utan AI")
                     .font(.app(10)).foregroundStyle(Paint.muted)
             }
         }
@@ -177,9 +177,9 @@ struct AssistantPanel: View {
 
     private func submit(_ text: String) {
         let model = ClaudeModel.forTask(.assistant, preferred: preferred)
-        // Without the study store Claude is still asked, just not through its replaceable entry point.
+        // Without the study store the AI is still asked, just not through its replaceable entry point.
         var ask: Ask = { blocks, system, model in
-            try await ClaudeCLI.locate().converse(blocks, system: system, model: model)
+            try await AI.converse(blocks, system: system, model: model)
         }
         if let study { ask = study.ask }
         let send = ask

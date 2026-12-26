@@ -4,6 +4,10 @@ Snø has no server and collects nothing. What you put in is saved on your Mac.
 
 ## What leaves the computer
 
+Where the table says Claude, it goes to the AI you have picked under Settings: Claude (Anthropic) or Gemini through
+Antigravity (Google). Picking another one clears the chat with Snø and asks again before events, tasks or email
+subjects are sent. A conversation already started in the study tutor is sent along with your next question in it.
+
 | To | What | When |
 | --- | --- | --- |
 | Claude (Anthropic) | The question, relevant pages of the course material, and for grading your solution and photos | When you use the study tutor |
@@ -16,8 +20,13 @@ Snø has no server and collects nothing. What you put in is saved on your Mac.
 | TickTick | New and checked off tasks | Only if you have connected TickTick |
 | GitHub | A question whether there is a new version, and the download of it | Once at launch, and when you press Update |
 
-The study tutor runs through your own login in Claude Code and counts against your subscription's limit. Snø handles
-no API key.
+The study tutor runs through your own login in Claude Code or the Antigravity CLI and counts against that account's
+limit. Snø handles no API key. If your Antigravity login is a Google Cloud project billed by use, the use is billed
+there.
+
+Antigravity saves every conversation, so Snø has it save into a temporary folder that is removed after the answer. If
+Snø or your Mac is shut down while an answer is being written, that folder stays among your Mac's temporary files until
+macOS clears them. What Google keeps is governed by your Antigravity account's terms.
 
 ## What the app only reads
 
@@ -32,7 +41,7 @@ you is shown. The key is stored in Keychain.
 
 ## What Apple's model does on the computer
 
-Sorting email and making smaller guesses, without using your Claude limit. It can be wrong, and nothing is moved or
+Sorting email and making smaller guesses, without using your AI limit. It can be wrong, and nothing is moved or
 deleted.
 
 ## How the study tutor is held to the material

@@ -80,7 +80,7 @@ extension StudyStore {
                 }
                 return blocks
             }.value
-            let reply = try await ClaudeCLI.locate().converse(blocks, system: Tutor.system, model: model)
+            let reply = try await AI.converse(blocks, system: Tutor.system, model: model)
             turn.answer = Tutor.answer(from: reply, pages: selection.text, documents: ids)
             turn.answer?.fromTypedBook = fromTypedBook
             turn.sentPages = selection.text.count
@@ -95,12 +95,22 @@ extension StudyStore {
     }
 
     static func describe(_ error: Error) -> String {
-        switch error as? ClaudeCLI.Failure {
+        if let error = error as? AntigravityCLI.Failure { return describe(error) }
+        return switch error as? ClaudeCLI.Failure {
         case .notInstalled: String(localized: "Claude Code hittades inte.")
         case .notLoggedIn: String(localized: "Claude Code är inte inloggad. Kör claude auth login i Terminal.")
         case .notSubscription(let method): String(localized: "Avbröt: inloggningen är inte ett Claude-abonnemang (\(method)).")
         case .unsafeSession: String(localized: "Avbröt: Claude fick verktyg som den inte ska ha.")
         case .noAnswer, nil: String(localized: "Inget svar från Claude. Gränsen kan vara nådd, se Inställningar.")
+        }
+    }
+
+    private static func describe(_ error: AntigravityCLI.Failure) -> String {
+        switch error {
+        case .notInstalled: String(localized: "Antigravity CLI hittades inte.")
+        case .notLoggedIn: String(localized: "Antigravity är inte inloggad. Kör agy i Terminal och logga in.")
+        case .unsafeSession: String(localized: "Avbröt: Gemini försökte använda ett verktyg.")
+        case .noAnswer: String(localized: "Inget svar från Gemini. Gränsen kan vara nådd, se Inställningar.")
         }
     }
 }
@@ -153,7 +163,7 @@ struct ChatView: View {
                 PillButton(title: "Skicka", icon: "paperplane", style: .dark, action: send)
                     .disabled(waiting)
             }
-            Text("Relevanta sidor ur ditt material skickas till Claude. Kontrollera alltid viktiga svar mot källan.")
+            Text("Relevanta sidor ur ditt material skickas till \(state.aiProvider.name). Kontrollera alltid viktiga svar mot källan.")
                 .font(.app(11)).foregroundStyle(Paint.muted)
         }
         .onAppear { focused = true }
