@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "sv",
   "strings" : {
+    "Inskannade PDF-sidor läses nu av på datorn, så att de går att söka i." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanned PDF pages are now read on your Mac, so that they can be searched."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inskannade PDF-sidor läses nu av på datorn, så att de går att söka i."
+          }
+        }
+      }
+    },
     "Läser text i bilder, sidor kvar: %lld" : {
       "localizations" : {
         "en" : {

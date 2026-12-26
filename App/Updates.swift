@@ -16,6 +16,7 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Inskannade PDF-sidor läses nu av på datorn, så att de går att söka i."),
             String(localized: "Guiden visar hur du installerar och loggar in i Claude eller Gemini."),
             String(localized: "Välj Claude eller Gemini (Antigravity) under Inställningar."),
             String(localized: "Inför tentan: planera först, se sedan läget och ta nästa steg."),
