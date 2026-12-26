@@ -28,6 +28,17 @@ struct RootView: View {
         .onAppear { state.showTutorialIfNew() }
         .task { await state.refreshCalendar() }
         .task { await state.checkForUpdate() }
+        .onChange(of: state.reminders(study: study), initial: true) { _, reminders in
+            guard state.remindersOn else { return }
+            state.scheduleReminders(reminders)
+        }
+        // A sleeping Mac is not study time.
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.willSleepNotification)) { _ in
+            state.pauseFocus()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+            state.logFocus()
+        }
         .task(id: state.page) { await state.refreshMail() }
         .onChange(of: state.mailRead) { Task { await state.sortMail() } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

@@ -48,6 +48,13 @@ private struct WeekSwipe: ViewModifier {
     }
 }
 
+extension AnyTransition {
+    /// The new week comes in from the side it lies on and pushes the old one out.
+    static func week(_ direction: Int) -> AnyTransition {
+        .push(from: direction > 0 ? .trailing : .leading)
+    }
+}
+
 extension View {
     func swipesWeeks(_ turn: @escaping (Int) -> Void) -> some View { modifier(WeekSwipe(turn: turn)) }
 }

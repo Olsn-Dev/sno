@@ -179,6 +179,10 @@ final class AppState {
         theme = self.defaults.string(forKey: "theme").flatMap(ThemeChoice.init) ?? .automatic
         zoom = self.defaults.object(forKey: "zoomLevel") as? Double ?? 1
         tutorialSeen = self.defaults.bool(forKey: "tutorialSeen")
+        remindersOn = self.defaults.bool(forKey: "remindersOn")
+        focusFile = testing ? nil : .standard
+        focusEntries = focusFile?.load() ?? []
+        if !testing { reminderClient = .live }
         focusMethod = self.defaults.string(forKey: "focusMethod").flatMap(FocusMethod.init) ?? .pomodoro
         focusOwn = (self.defaults.array(forKey: "focusOwn") as? [Int]).flatMap(FocusPlan.init(stored:)) ?? .standardOwn
         aura = self.defaults.bool(forKey: "aura")
@@ -248,13 +252,31 @@ final class AppState {
         didSet { defaults.set(zoom, forKey: "zoomLevel") }
     }
     var focusMethod = FocusMethod.pomodoro {
+        willSet { resetFocus() }
         didSet { defaults.set(focusMethod.rawValue, forKey: "focusMethod") }
     }
     /// Work, short break, long break and rounds, for the student's own method. In minutes.
     var focusOwn = FocusPlan.standardOwn {
+        willSet { resetFocus() }
         didSet { defaults.set(focusOwn.stored, forKey: "focusOwn") }
     }
     var focus = FocusClock()
+    /// The course the timer counts for, if any.
+    var focusCourse: String? {
+        willSet { logFocus() }
+    }
+    var focusEntries: [FocusEntry] = []
+    @ObservationIgnored var focusFile: FocusFile?
+    /// Work of the running clock that is already saved.
+    @ObservationIgnored var focusLogged: TimeInterval = 0
+    /// Reminders in macOS. Off until the student turns them on.
+    var remindersOn = false {
+        didSet { defaults.set(remindersOn, forKey: "remindersOn") }
+    }
+    var reminderProblem: String?
+    @ObservationIgnored var reminderClient = ReminderClient.none
+    @ObservationIgnored var reminderWork: Task<Void, Never>?
+    @ObservationIgnored var reminderRound = 0
     @ObservationIgnored var focusBell: Task<Void, Never>?
     var tutorialSeen = false {
         didSet { defaults.set(tutorialSeen, forKey: "tutorialSeen") }

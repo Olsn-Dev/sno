@@ -38,3 +38,8 @@ eller raderas.
 Varje citerad passage kontrolleras i koden mot sidan innan den visas som källa. Poäng i tentaanalysen tas bara
 från tentans egen text, och räkningen görs i koden. Foton ritas om i mindre storlek före, så plats och annan
 metadata följer inte med. Övningsuppgifter skrivs av AI och kan innehålla fel.
+
+## Säkerhetskopia
+
+Säkerhetskopian sparas där du väljer. Den innehåller kurser, filer, uppgifter, fokustid och utseende, men inga
+nycklar, mejl eller kopplingar. Filen är **inte krypterad**, så förvara den där bara du kommer åt den.

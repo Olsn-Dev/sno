@@ -54,6 +54,9 @@ struct SettingsView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .entrance(0)
+            SafetyCard()
+                .fixedSize(horizontal: false, vertical: true)
+                .entrance(1)
             CladeSettingsCard()
                 .fixedSize(horizontal: false, vertical: true)
                 .entrance(1)

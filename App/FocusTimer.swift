@@ -22,6 +22,17 @@ struct FocusPlan: Equatable, Sendable {
         self.init(work: stored[0], shortBreak: stored[1], longBreak: stored[2], rounds: stored[3])
     }
 
+    /// How many of the first seconds of running were work and not break.
+    func worked(upTo elapsed: TimeInterval) -> TimeInterval {
+        let phase = phase(at: elapsed)
+        // Whole cycles and passes before this one, then what has gone of this one if it is work.
+        let cycleWork = work * 60 * rounds
+        let perCycle = rounds * 2
+        let cycles = phase.number / perCycle, inCycle = phase.number % perCycle
+        let done = cycles * cycleWork + (inCycle + 1) / 2 * work * 60
+        return TimeInterval(done) + (phase.isWork ? phase.length - phase.left : 0)
+    }
+
     /// Where the timer is after this many seconds of running.
     func phase(at elapsed: TimeInterval) -> FocusPhase {
         let cycle = (0..<rounds).flatMap { index in
@@ -86,8 +97,24 @@ struct FocusClock: Equatable {
 extension AppState {
     var focusPlan: FocusPlan { focusMethod.plan(own: focusOwn) }
 
+    /// Saves the work done since the last time, to the course chosen now.
+    func logFocus(now: Date = .now) {
+        let worked = focusPlan.worked(upTo: focus.elapsed(at: now))
+        let seconds = Int(worked - focusLogged)
+        guard seconds > 0 else { return }
+        focusLogged += TimeInterval(seconds)
+        focusEntries.add(seconds: seconds, course: focusCourse, at: now)
+        focusFile?.save(focusEntries)
+    }
+
+    /// For when the Mac goes to sleep, which is not study time.
+    func pauseFocus(now: Date = .now) {
+        if focus.isRunning { toggleFocus(now: now) }
+    }
+
     func toggleFocus(now: Date = .now) {
         if focus.isRunning {
+            logFocus(now: now)
             focus = FocusClock(before: focus.elapsed(at: now))
         } else {
             focus.startedAt = now
@@ -95,8 +122,10 @@ extension AppState {
         ringAtEachChange()
     }
 
-    func resetFocus() {
+    func resetFocus(now: Date = .now) {
+        logFocus(now: now)
         focus = FocusClock()
+        focusLogged = 0
         ringAtEachChange()
     }
 
@@ -110,6 +139,7 @@ extension AppState {
                 let phase = self.focusPlan.phase(at: self.focus.elapsed(at: .now))
                 try? await Task.sleep(for: .seconds(phase.left + 0.1))
                 guard !Task.isCancelled else { return }
+                self.logFocus()
                 NSSound(named: "Glass")?.play()
             }
         }

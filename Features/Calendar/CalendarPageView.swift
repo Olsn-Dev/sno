@@ -69,6 +69,17 @@ struct EventBlock: View {
 struct CalendarPageView: View {
     @Environment(AppState.self) private var state
     @State private var offset = 0
+    @State private var direction = 1
+    @Environment(\.motionDisabled) private var motionDisabled
+
+    private func turn(_ step: Int) {
+        guard step != 0 else { return }
+        direction = step
+        // On the next turn of the loop, so that the week that leaves also knows which way.
+        Task { @MainActor in
+            withAnimation(motionDisabled ? nil : .smooth(duration: 0.35)) { offset += step }
+        }
+    }
 
     var body: some View {
         let anchor = Swedish.calendar.date(byAdding: .weekOfYear, value: offset, to: .now)!
@@ -77,12 +88,17 @@ struct CalendarPageView: View {
         let hours = DayLayout.hours(for: week.flatMap { DayLayout.slots(state.events(on: $0), on: $0) })
         VStack(alignment: .leading, spacing: 18) {
             PageHeader(title: Text("Schema & deadlines"), subtitle: Text("Händelser den här veckan: \(count)")) {
-                CircleButton(icon: "chevron.left", label: "Förra veckan", size: 38) { offset -= 1 }
-                PillButton(title: "Denna vecka", style: .dark) { offset = 0 }
-                CircleButton(icon: "chevron.right", label: "Nästa vecka", size: 38) { offset += 1 }
+                // To the left of the arrows, so that they stay put when it appears.
+                if offset != 0 { PillButton(title: "Denna vecka", style: .dark) { turn(-offset) } }
+                CircleButton(icon: "chevron.left", label: "Förra veckan", size: 38) { turn(-1) }
+                CircleButton(icon: "chevron.right", label: "Nästa vecka", size: 38) { turn(1) }
             }
             HStack(alignment: .top, spacing: 18) {
-                Card(padding: 20) { grid(week, hours) }.swipesWeeks { offset += $0 }.entrance(0)
+                Card(padding: 20) {
+                    // The old and the new week lie on top of each other and are cut at the card.
+                    ZStack { grid(week, hours).id(offset).transition(.week(direction)) }.clipped()
+                }
+                .swipesWeeks(turn).entrance(0)
                 upNext.frame(width: 340).entrance(1)
             }
         }

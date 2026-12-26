@@ -100,7 +100,8 @@ struct CoursesView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            CourseTasksCard(course: course).id(course.id)
+            FocusTimeLine(course: course.id)
+                    CourseTasksCard(course: course).id(course.id)
             MaterialCard(courseKey: course.id).id(course.id)
             HStack {
                 Text("Chatt, övningar och tentaträning finns under Plugg.").font(.app(12)).foregroundStyle(Paint.muted)

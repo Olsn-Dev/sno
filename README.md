@@ -23,7 +23,9 @@ svarar utifrån ditt eget kursmaterial. Appen är på svenska och under tidig ut
 
 | | |
 | --- | --- |
-| **Fokus** | Fokustimer med Pomodoro, 52/17, 90/20 eller egna tider. |
+| **Fokus** | Fokustimer med Pomodoro, 52/17, 90/20 eller egna tider, med fokustid per kurs. |
+| **Notiser** | Påminnelse kvällen före deadlines och tentor. |
+| **Säkerhetskopia** | Spara kurser, filer och uppgifter i en fil och återställ den senare. |
 | **Uppgifter** | Skriv "CAD ska in på torsdag" så tolkas datumet. Läs in kurser och uppgifter från en skärmbild, få förslag från schemat och synka med TickTick. |
 | **Kurser** | Varje kurs samlar sina uppgifter och filer. |
 | **Schema** | Ditt schema från Apple Kalender, bara läsning. Klicka på en aktivitet för att se mer. |

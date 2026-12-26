@@ -16,9 +16,9 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
-            String(localized: "Uppdatera Snø med ett klick."),
-            String(localized: "Fokustimer med Pomodoro, andra metoder och egna tider."),
-            String(localized: "Kursernas uppgifter syns på översikten, och du sveper mellan veckorna i kalendern."),
+            String(localized: "Notiser kvällen före deadlines och tentor. Slå på dem i Inställningar."),
+            String(localized: "Säkerhetskopia av kurser, filer och uppgifter."),
+            String(localized: "Fokustid per kurs, mjukt svep i kalendern och knappen Denna vecka."),
         ]
     }
 

@@ -61,6 +61,7 @@
     },
     "%lld mejl är inte genomgångna än" : {},
     "%lld olästa" : {},
+    "%lld saker att lämna i morgon" : {},
     "%lld till under Kurser" : {},
     "5-timmarsfönstret" : {},
     "API-nyckel" : {},
@@ -152,6 +153,7 @@
     "Det gick inte att läsa från Mail. Avsluta Mail med ⌘Q, öppna det igen och försök på nytt." : {},
     "Det hade gett betyg %@." : {},
     "Det här visar vad gamla tentor har innehållit, inte vad nästa tenta kommer att innehålla." : {},
+    "Det nuvarande sparas undan i appens datamapp." : {},
     "Din lösning" : {},
     "Din åtkomsttoken" : {},
     "Direkt ur Snø, utan AI" : {},
@@ -162,6 +164,7 @@
     "Egna tider" : {},
     "En uppgift" : {},
     "En uppgift fick ingen poäng, så ingen totalpoäng visas. Rätta om den, eller välj ett facit." : {},
+    "Ersätt det som finns i Snø med säkerhetskopian?" : {},
     "Ersätta övningstentan och dina svar?" : {},
     "Facit" : {},
     "Fel: %@" : {},
@@ -169,10 +172,21 @@
     "Filen sparas i Hämtade filer. Avsluta Snø och ersätt appen själv." : {},
     "Filen stämmer inte med den som publicerades. Ingenting har ändrats." : {},
     "Filen är för stor." : {},
+    "Filen är inte en säkerhetskopia från Snø, eller så är den skadad." : {},
     "Filer i Studium" : {},
     "Flytta till en annan rubrik" : {},
+    "Fokustid per kurs, mjukt svep i kalendern och knappen Denna vecka." : {},
+    "Fokustid: %@, varav %@ den här veckan" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fokustid: %1$@, varav %2$@ den här veckan"
+          }
+        }
+      }
+    },
     "Fokustimer" : {},
-    "Fokustimer med Pomodoro, andra metoder och egna tider." : {},
     "Framsteg" : {},
     "Fråga %lld av %lld" : {
       "localizations" : {
@@ -260,6 +274,7 @@
     },
     "I dag" : {},
     "I kursen" : {},
+    "I morgon: %@" : {},
     "I schemat: %@, %@ kl. %@" : {
       "localizations" : {
         "sv" : {
@@ -286,6 +301,7 @@
     "Ingen" : {},
     "Ingen analys än." : {},
     "Ingen karta än." : {},
+    "Ingen kurs" : {},
     "Ingen källa kunde bekräftas. Lita inte på svaret utan att kontrollera det." : {},
     "Ingen läsbar text på sidan." : {},
     "Ingen version har publicerats på GitHub än." : {},
@@ -379,8 +395,8 @@
     "Kursens namn" : {},
     "Kurser" : {},
     "Kurser från skärmbild" : {},
+    "Kurser, filer, uppgifter, fokustid och utseende. Inga nycklar eller mejl. Filen är inte krypterad." : {},
     "Kurser, inlämningar, betyg, anslag och kursfiler. Snø läser bara." : {},
-    "Kursernas uppgifter syns på översikten, och du sveper mellan veckorna i kalendern." : {},
     "Kurskod (valfri)" : {},
     "Kursmaterial" : {},
     "Ladda ner" : {},
@@ -435,6 +451,8 @@
     "Normal" : {},
     "Norrsken" : {},
     "Notiser" : {},
+    "Notiser kvällen före deadlines och tentor. Slå på dem i Inställningar." : {},
+    "Notiser och säkerhetskopia" : {},
     "Ny kurs" : {},
     "Ny uppgift" : {},
     "Ny uppgift i kursen, till exempel: Labbrapport på fredag" : {},
@@ -486,6 +504,7 @@
     },
     "Privat" : {},
     "Profil" : {},
+    "Påminn mig kvällen före deadlines och tentor" : {},
     "Reklam" : {},
     "Relevanta sidor ur ditt material skickas till Claude. Kontrollera alltid viktiga svar mot källan." : {},
     "Rensa" : {},
@@ -545,6 +564,7 @@
     "Sol" : {},
     "Sonnet 5.6 (rekommenderat)" : {},
     "Spara" : {},
+    "Spara säkerhetskopia" : {},
     "Standard" : {},
     "Starta" : {},
     "Starta förhör" : {},
@@ -579,6 +599,9 @@
     "Svaret gick inte att bekräfta. Inget sparades." : {},
     "Svårt" : {},
     "Synka nu" : {},
+    "Säkerhetskopia av kurser, filer och uppgifter." : {},
+    "Säkerhetskopian kunde inte sparas." : {},
+    "Säkerhetskopian är sparad." : {},
     "Sätt igång" : {},
     "Så här läste Snø din lösning" : {},
     "Sök" : {},
@@ -597,6 +620,7 @@
     "Tema och zoom" : {},
     "Tema, zoom, data och kopplingar." : {},
     "Tenta" : {},
+    "Tenta i morgon" : {},
     "Tentadatum" : {},
     "Tentan har ingen läsbar text, till exempel för att den är skannad. Skriv in uppgiften själv i stället." : {},
     "Tentan måste analyseras först. Tentor att skicka: %lld." : {},
@@ -621,7 +645,6 @@
     "Tittar i schemat …" : {},
     "Ungefär %@ rätt" : {},
     "Uppdatera" : {},
-    "Uppdatera Snø med ett klick." : {},
     "Uppdatera och starta om" : {},
     "Uppg. %@" : {},
     "Uppgift" : {},
@@ -694,11 +717,14 @@
     "heldag" : {},
     "macOS ger inte Snø åtkomst till Mail. Ändra det under Integritet och säkerhet, Automation." : {},
     "macOS ger inte Snø åtkomst. Ändra det under Integritet och säkerhet, Kalendrar." : {},
+    "macOS tillåter inte notiser från Snø. Ändra det under Systeminställningar, Notiser." : {},
     "schemalagt\nden här veckan" : {},
     "Ändrad tid eller plats" : {},
     "Återställ" : {},
     "Återställ demodata" : {},
     "Återställ demodata? Dina egna kurser behålls." : {},
+    "Återställ från kopia" : {},
+    "Återställ och starta om" : {},
     "Öppna Plugg" : {},
     "Öppna Systeminställningar" : {},
     "Öppna i Mail" : {},

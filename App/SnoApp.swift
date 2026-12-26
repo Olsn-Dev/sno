@@ -1,9 +1,20 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct SnoApp: App {
-    @State private var state = AppState()
-    @State private var study = StudyStore.live()
+    @State private var state: AppState
+    @State private var study: StudyStore?
+
+    init() {
+        // A chosen backup is put in place before anything opens the data. Not under tests.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+            Backup(folder: AppIdentity.folder).applyPendingRestore(defaults: .standard)
+            UNUserNotificationCenter.current().delegate = ReminderPresenter.shared
+        }
+        _state = State(initialValue: AppState())
+        _study = State(initialValue: StudyStore.live())
+    }
 
     var body: some Scene {
         Window("Snø", id: "main") {

@@ -280,19 +280,43 @@ struct AccordionCard: View {
 struct MiniWeekCard: View {
     @Environment(AppState.self) private var state
     @State private var offset = 0
+    @State private var direction = 1
+    @Environment(\.motionDisabled) private var motionDisabled
+
+    private func turn(_ step: Int) {
+        guard step != 0 else { return }
+        direction = step
+        Task { @MainActor in
+            withAnimation(motionDisabled ? nil : .smooth(duration: 0.35)) { offset += step }
+        }
+    }
+
+    private func header(_ monday: Date, month: Date.FormatStyle.Symbol.Month?) -> some View {
+        HStack(spacing: 6) {
+            PillButton(title: "Förra veckan") { turn(-1) }
+            Spacer(minLength: 4)
+            if let month {
+                Text(verbatim: Swedish.string(monday, .dateTime.month(month).year()).capitalized)
+                    .font(.app(15, .medium)).fixedSize()
+                Spacer(minLength: 4)
+            }
+            if offset != 0 { PillButton(title: "Denna vecka", style: .dark) { turn(-offset) } }
+            PillButton(title: "Nästa vecka") { turn(1) }
+        }
+    }
 
     var body: some View {
         let anchor = Swedish.calendar.date(byAdding: .weekOfYear, value: offset, to: .now)!
         let week = Swedish.week(of: anchor)
         Card(padding: 20) {
             VStack(spacing: 12) {
-                HStack {
-                    PillButton(title: "Förra veckan") { offset -= 1 }
-                    Spacer()
-                    Text(verbatim: Swedish.string(week[0], .dateTime.month(.wide).year()).capitalized).font(.app(15, .medium))
-                    Spacer()
-                    PillButton(title: "Nästa vecka") { offset += 1 }
+                // In a narrow card the month is written shorter, and makes way last.
+                ViewThatFits(in: .horizontal) {
+                    header(week[0], month: .wide)
+                    header(week[0], month: .abbreviated)
+                    header(week[0], month: nil)
                 }
+                ZStack {
                 HStack(alignment: .top, spacing: 6) {
                     ForEach(week, id: \.self) { day in
                         VStack(spacing: 6) {
@@ -305,9 +329,12 @@ struct MiniWeekCard: View {
                         .frame(maxWidth: .infinity)
                     }
                 }
+                .id(offset).transition(.week(direction))
+                }
+                .clipped()
             }
         }
-        .swipesWeeks { offset += $0 }
+        .swipesWeeks(turn)
     }
 }
 

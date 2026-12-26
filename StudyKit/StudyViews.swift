@@ -166,6 +166,7 @@ struct PlanView: View {
         let topics = store.topicNames(for: courseKey)
         let found = state.scheduledExam(for: courseKey)
         let exam = state.examDate(for: courseKey, chosen: study.examDate)
+        FocusTimeLine(course: courseKey)
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 16) {
                 DateField(label: "Tentadatum", date: Binding(
