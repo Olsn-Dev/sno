@@ -18,7 +18,7 @@ targets:
   Sno:
     type: application
     platform: macOS
-    sources: [App, Design, Features, Persistence, Resources]
+    sources: [App, Design, Features, Persistence, Resources, StudyKit]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.olsn.sno
@@ -39,8 +39,6 @@ targets:
     entitlements:
       path: App/Sno.entitlements
       properties:
-        com.apple.security.app-sandbox: true
-        com.apple.security.network.client: true
         com.apple.security.personal-information.calendars: true
   SnoTests:
     type: bundle.unit-test

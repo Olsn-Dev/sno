@@ -43,6 +43,9 @@ struct SettingsView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .entrance(0)
+            CladeSettingsCard()
+                .fixedSize(horizontal: false, vertical: true)
+                .entrance(1)
             Card {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Data").font(.app(20, .medium))

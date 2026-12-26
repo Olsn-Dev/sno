@@ -57,7 +57,19 @@ The build is ad-hoc signed. `Sno.xcodeproj` is generated from `project.yml` and 
 | `Features/` | One folder per page |
 | `Integrations/` | One folder per service (not started) |
 | `Persistence/` | SwiftData storage |
+| `StudyKit/` | The study tutor: model choice, usage meter and connection test so far |
 | `Tests/` | Swift Testing |
+
+## Clåde
+
+Clåde runs through your own [Claude Code](https://code.claude.com) login (`claude auth login`) and counts
+against your subscription's limits. Snø handles no API key. This is for personal use: distributing an app
+that runs on users' subscriptions is not allowed without Anthropic's approval.
+
+## Sandbox
+
+The app is **not sandboxed**, because it runs your own Claude Code installation. It therefore has the same
+access to your files as other ordinary apps. Claude itself is started with no tools.
 
 ## Secrets
 
