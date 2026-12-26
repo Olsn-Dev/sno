@@ -15,6 +15,7 @@
     "%@ h" : {},
     "%@ kunde inte läsas som PDF." : {},
     "%@ kunde inte sparas." : {},
+    "%@ saknar läsbar text och kan inte analyseras." : {},
     "%@ är lösenordsskyddad." : {},
     "%@, sida %lld" : {
       "localizations" : {
@@ -26,6 +27,7 @@
         }
       }
     },
+    "%@: svaret gick inte att bekräfta." : {},
     "%lld konversationer" : {},
     "%lld kurser · %lld uppgifter · %lld händelser · %lld mejl" : {
       "localizations" : {
@@ -42,7 +44,10 @@
     "Aktiva kurser" : {},
     "Aktiva kurser: %lld" : {},
     "Allt klart för i dag!" : {},
+    "Analysera" : {},
+    "Analyserade tentor: %lld" : {},
     "Anslag" : {},
+    "Anteckningar" : {},
     "Använd Opus" : {},
     "Användning" : {},
     "Apple Kalender" : {},
@@ -74,7 +79,9 @@
     "Deadlines i veckan: %lld. Vi tar en i taget." : {},
     "Demodata tills tjänsterna kopplas in i kommande milstolpar." : {},
     "Denna vecka" : {},
+    "Det här visar vad gamla tentor har innehållit, inte vad nästa tenta kommer att innehålla." : {},
     "Export kommer i milstolpe 6." : {},
+    "Flytta till en annan rubrik" : {},
     "Fokustimer" : {},
     "Framsteg" : {},
     "Fråga Clåde" : {},
@@ -83,6 +90,7 @@
     "Frågar Claude …" : {},
     "Förra veckan" : {},
     "Försenade" : {},
+    "Gamla tentor" : {},
     "Gäller hela ditt abonnemang, även Claude Code." : {},
     "Haiku 5.5" : {},
     "Hej, %@" : {},
@@ -101,14 +109,25 @@
     "Hämtar …" : {},
     "Händelser den här veckan: %lld" : {},
     "Härnäst" : {},
+    "I %lld av %lld tentor" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "I %1$lld av %2$lld tentor"
+          }
+        }
+      }
+    },
     "Idag" : {},
     "Imorgon" : {},
     "Inga anslag än" : {},
-    "Inga filer än. Dra hit en PDF eller välj Lägg till PDF." : {},
+    "Inga filer än. Dra hit en PDF eller välj plustecknet vid en rubrik." : {},
     "Inga kurser än. Lägg till din första med Ny kurs." : {},
     "Inga mejl här" : {},
     "Inga träffar" : {},
     "Inga uppgifter än" : {},
+    "Ingen analys än." : {},
     "Ingen källa kunde bekräftas. Lita inte på svaret utan att kontrollera det." : {},
     "Ingen läsbar text på sidan." : {},
     "Inget här" : {},
@@ -134,11 +153,23 @@
     "Kursmaterial" : {},
     "Lektioner i dag" : {},
     "Lägg till" : {},
-    "Lägg till PDF" : {},
+    "Lägg till anteckningar" : {},
     "Lägg till en uppgift för idag och tryck Retur…" : {},
+    "Lägg till gamla tentor" : {},
     "Lägg till uppgift" : {},
+    "Lägg till övrigt material" : {},
     "Läser in …" : {},
     "Läser materialet …" : {},
+    "Läser tenta %lld av %lld …" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Läser tenta %1$lld av %2$lld …"
+          }
+        }
+      }
+    },
     "Markera som ej klar" : {},
     "Markera som klar" : {},
     "Markera som oläst" : {},
@@ -158,6 +189,17 @@
     "Pausa" : {},
     "Pausad. Inget synkas förrän du slår på den." : {},
     "Polarnatt" : {},
+    "Poäng hittade: %@" : {},
+    "Poäng hittade: %@ av %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Poäng hittade: %1$@ av %2$@"
+          }
+        }
+      }
+    },
     "Profil" : {},
     "Relevanta sidor ur ditt material skickas till Claude. Kontrollera alltid viktiga svar mot källan." : {},
     "Schema & deadlines" : {},
@@ -184,6 +226,7 @@
     "Skickat" : {},
     "Skola" : {},
     "Skriv en fråga …" : {},
+    "Snitt %@ p" : {},
     "Snø" : {},
     "Snø vaktar" : {},
     "Snø – din læringspartner" : {},
@@ -197,6 +240,7 @@
     "Stugan" : {},
     "Stäng" : {},
     "Stäng rutan" : {},
+    "Summan stämmer inte med tentans maxpoäng. Kontrollera mot tentan." : {},
     "Svara" : {},
     "Svaret finns inte i ditt material." : {},
     "Synka nu" : {},
@@ -212,11 +256,17 @@
     "Ta bort kursen och dess kursmaterial?" : {},
     "Tema och zoom" : {},
     "Tema, zoom, rörelse och data." : {},
+    "Tentaanalys" : {},
+    "Tentaanalys · %@" : {},
+    "Tentan var för lång. Slutet har inte analyserats." : {},
+    "Tentor som skickas till Claude: %lld, en fråga per tenta." : {},
+    "Tentorna" : {},
     "Testa anslutningen" : {},
     "Testet skickar en kort fråga. Inga kursfiler skickas." : {},
     "TimeEdit" : {},
     "Uppdatera" : {},
     "Uppgifter" : {},
+    "Uppgifter som inte kunde bekräftas och därför saknas: %lld" : {},
     "Uppsala universitet" : {},
     "Vad ska göras?" : {},
     "Vecka %lld" : {},
@@ -240,6 +290,7 @@
         }
       }
     },
+    "Övrigt" : {},
     "⌘↩ för att skicka (demo, inget skickas)" : {}
   },
   "version" : "1.0"

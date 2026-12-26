@@ -13,6 +13,12 @@ final class StudyDocumentRecord {
     var pageCount: Int
     var pagesWithoutText: Int
     var addedAt: Date
+    // Optional so that databases from before these existed still open.
+    var kind: String?
+    var analysedAt: Date?
+    var statedMaxPoints: Double?
+    var rejectedTasks: Int?
+    var analysisWasCut: Bool?
 
     init(id: UUID, courseKey: String, title: String, digest: String, pageCount: Int, pagesWithoutText: Int) {
         self.id = id
@@ -39,12 +45,39 @@ final class StudyPageRecord {
     }
 }
 
+@Model
+final class ExamTaskRecord {
+    var documentID: UUID
+    var order: Int
+    var number: String
+    var title: String
+    var topic: String
+    var points: Double?
+    var page: Int
+    var quote: String
+
+    init(documentID: UUID, order: Int, task: ExamTask) {
+        self.documentID = documentID
+        self.order = order
+        number = task.number
+        title = task.title
+        topic = task.topic
+        points = task.points
+        page = task.page
+        quote = task.quote
+    }
+}
+
 struct StudyDocument: Identifiable, Equatable, Sendable {
     let id: UUID
     let courseKey: String
     let title: String
     let pageCount: Int
     let pagesWithoutText: Int
+    let kind: MaterialKind
+    let isAnalysed: Bool
+
+    var hasText: Bool { pagesWithoutText < pageCount }
 }
 
 enum ImportError: Error, Equatable {
@@ -56,6 +89,7 @@ final class StudyStore {
     private(set) var documents: [StudyDocument] = []
     /// One conversation per course.
     var chats: [String: [ChatTurn]] = [:]
+    var analysis: [String: AnalysisState] = [:]
     private let container: ModelContainer
     private let files: URL
     private var context: ModelContext { container.mainContext }
@@ -64,7 +98,7 @@ final class StudyStore {
         files = folder.appending(path: "Files", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
         container = try ModelContainer(
-            for: StudyDocumentRecord.self, StudyPageRecord.self,
+            for: StudyDocumentRecord.self, StudyPageRecord.self, ExamTaskRecord.self,
             configurations: ModelConfiguration(url: folder.appending(path: "Study.store")))
         reload()
     }
@@ -79,7 +113,7 @@ final class StudyStore {
     }
 
     /// Copies the PDF into Snø's folder and stores its text page by page. Nothing leaves the Mac.
-    func add(pdfAt url: URL, courseKey: String) async throws {
+    func add(pdfAt url: URL, courseKey: String, kind: MaterialKind? = nil) async throws {
         let (data, pages) = try await Task.detached { try Self.read(url) }.value
         let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         let duplicate = FetchDescriptor<StudyDocumentRecord>(
@@ -88,10 +122,12 @@ final class StudyStore {
 
         let id = UUID()
         try data.write(to: file(for: id), options: .atomic)
-        context.insert(StudyDocumentRecord(
+        let record = StudyDocumentRecord(
             id: id, courseKey: courseKey, title: url.deletingPathExtension().lastPathComponent,
             digest: digest, pageCount: pages.count,
-            pagesWithoutText: pages.count { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }))
+            pagesWithoutText: pages.count { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })
+        record.kind = kind?.rawValue
+        context.insert(record)
         for (index, text) in pages.enumerated() {
             context.insert(StudyPageRecord(documentID: id, number: index + 1, text: text))
         }
@@ -111,7 +147,49 @@ final class StudyStore {
         return (try? context.fetch(descriptor))?.map(\.text) ?? []
     }
 
+    func setKind(_ kind: MaterialKind, of id: UUID) {
+        record(id)?.kind = kind.rawValue
+        try? context.save()
+        reload()
+    }
+
+    func save(_ extraction: ExamExtraction, wasCut: Bool, of id: UUID) {
+        // The file may have been removed while Claude was reading it.
+        guard let record = record(id) else { return }
+        try? context.delete(model: ExamTaskRecord.self, where: #Predicate { $0.documentID == id })
+        for (order, task) in extraction.tasks.enumerated() {
+            context.insert(ExamTaskRecord(documentID: id, order: order, task: task))
+        }
+        record.analysedAt = .now
+        record.statedMaxPoints = extraction.maxPoints
+        record.rejectedTasks = extraction.rejected
+        record.analysisWasCut = wasCut
+        try? context.save()
+        reload()
+    }
+
+    /// Only files that are still marked as exams count.
+    func analysedExams(for courseKey: String) -> [AnalysedExam] {
+        documents(for: courseKey).filter { $0.kind == .exam && $0.isAnalysed }.compactMap { document in
+            guard let record = record(document.id) else { return nil }
+            let id = document.id
+            let descriptor = FetchDescriptor<ExamTaskRecord>(
+                predicate: #Predicate { $0.documentID == id }, sortBy: [SortDescriptor(\.order)])
+            let tasks = ((try? context.fetch(descriptor)) ?? []).map {
+                ExamTask(number: $0.number, title: $0.title, topic: $0.topic, points: $0.points,
+                         page: $0.page, quote: $0.quote)
+            }
+            return AnalysedExam(id: id, title: document.title, maxPoints: record.statedMaxPoints,
+                                rejected: record.rejectedTasks ?? 0, wasCut: record.analysisWasCut ?? false, tasks: tasks)
+        }
+    }
+
+    private func record(_ id: UUID) -> StudyDocumentRecord? {
+        try? context.fetch(FetchDescriptor<StudyDocumentRecord>(predicate: #Predicate { $0.id == id })).first
+    }
+
     func delete(_ id: UUID) {
+        try? context.delete(model: ExamTaskRecord.self, where: #Predicate { $0.documentID == id })
         try? context.delete(model: StudyPageRecord.self, where: #Predicate { $0.documentID == id })
         try? context.delete(model: StudyDocumentRecord.self, where: #Predicate { $0.id == id })
         try? context.save()
@@ -122,6 +200,7 @@ final class StudyStore {
     func deleteAll(courseKey: String) {
         documents(for: courseKey).forEach { delete($0.id) }
         chats[courseKey] = nil
+        analysis[courseKey] = nil
     }
 
     func file(for id: UUID) -> URL {
@@ -132,7 +211,9 @@ final class StudyStore {
         let descriptor = FetchDescriptor<StudyDocumentRecord>(sortBy: [SortDescriptor(\.addedAt)])
         documents = ((try? context.fetch(descriptor)) ?? []).map {
             StudyDocument(id: $0.id, courseKey: $0.courseKey, title: $0.title,
-                          pageCount: $0.pageCount, pagesWithoutText: $0.pagesWithoutText)
+                          pageCount: $0.pageCount, pagesWithoutText: $0.pagesWithoutText,
+                          kind: $0.kind.flatMap(MaterialKind.init) ?? .guess(from: $0.title),
+                          isAnalysed: $0.analysedAt != nil)
         }
     }
 

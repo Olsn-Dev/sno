@@ -24,7 +24,8 @@ extension StudyStore {
         let ids = documents.map(\.id)
         let all = documents.flatMap { document in
             pages(of: document.id).enumerated().map {
-                MaterialPage(documentID: document.id, title: document.title, number: $0.offset + 1, text: $0.element)
+                MaterialPage(documentID: document.id, title: document.title, number: $0.offset + 1, text: $0.element,
+                             isNotes: document.kind == .notes)
             }
         }
         // A follow-up often only makes sense together with the question before it.
@@ -57,7 +58,7 @@ extension StudyStore {
         }
     }
 
-    private static func describe(_ error: Error) -> String {
+    static func describe(_ error: Error) -> String {
         switch error as? ClaudeCLI.Failure {
         case .notInstalled: String(localized: "Claude Code hittades inte.")
         case .notLoggedIn: String(localized: "Claude Code är inte inloggad. Kör claude auth login i Terminal.")
@@ -207,7 +208,7 @@ struct ChatSheet: View {
 }
 
 /// The cited page, with the passage marked.
-private struct SourceSheet: View {
+struct SourceSheet: View {
     let citation: Citation
     let file: URL
     @Environment(\.dismiss) private var dismiss

@@ -8,6 +8,8 @@ struct MaterialCard: View {
     @State private var chatting = false
     @Environment(StudyStore.self) private var store: StudyStore?
     @State private var picking = false
+    @State private var pickedKind = MaterialKind.other
+    @State private var analysing = false
     @State private var importing = false
     @State private var problems: [String] = []
     @State private var reading: StudyDocument?
@@ -25,7 +27,9 @@ struct MaterialCard: View {
                                 chatting = true
                             }
                         }
-                        PillButton(title: "Lägg till PDF", icon: "plus") { picking = true }
+                        if store.documents(for: courseKey).contains(where: { $0.kind == .exam }) {
+                            PillButton(title: "Tentaanalys", icon: "chart.bar") { analysing = true }
+                        }
                     }
                 }
                 content
@@ -37,14 +41,17 @@ struct MaterialCard: View {
         }
         .dropDestination(for: URL.self) { urls, _ in
             let pdfs = urls.filter { $0.pathExtension.lowercased() == "pdf" }
-            add(pdfs)
+            add(pdfs, as: nil)
             return !pdfs.isEmpty
         }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.pdf], allowsMultipleSelection: true) { result in
-            if case .success(let urls) = result { add(urls) }
+            if case .success(let urls) = result { add(urls, as: pickedKind) }
         }
         .sheet(isPresented: $chatting) {
             if let store { ChatSheet(courseKey: courseKey, courseName: courseName, store: store) }
+        }
+        .sheet(isPresented: $analysing) {
+            if let store { ExamAnalysisSheet(courseKey: courseKey, courseName: courseName, store: store) }
         }
         .sheet(item: $reading) { document in
             PageTextSheet(document: document, pages: store?.pages(of: document.id) ?? [])
@@ -61,9 +68,20 @@ struct MaterialCard: View {
             if importing {
                 MascotEmpty(pose: .thinking, text: "Läser in …")
             } else if documents.isEmpty {
-                MascotEmpty(pose: .reading, text: "Inga filer än. Dra hit en PDF eller välj Lägg till PDF.", size: 84)
+                MascotEmpty(pose: .reading, text: "Inga filer än. Dra hit en PDF eller välj plustecknet vid en rubrik.", size: 84)
             }
-            ForEach(documents) { row($0) }
+            ForEach(MaterialKind.allCases, id: \.self) { kind in
+                HStack {
+                    Text(kind.title).font(.app(13, .semibold))
+                    Spacer()
+                    CircleButton(icon: "plus", label: addLabel(kind), size: 28) {
+                        pickedKind = kind
+                        picking = true
+                    }
+                }
+                .padding(.top, 6)
+                ForEach(documents.filter { $0.kind == kind }) { row($0) }
+            }
         } else {
             MascotEmpty(pose: .surprised, text: "Studiedatabasen kunde inte öppnas.")
         }
@@ -83,6 +101,17 @@ struct MaterialCard: View {
                 }
             }
             Spacer()
+            Menu {
+                ForEach(MaterialKind.allCases.filter { $0 != document.kind }, id: \.self) { kind in
+                    Button { store?.setKind(kind, of: document.id) } label: { Text(kind.title) }
+                }
+            } label: {
+                Image(systemName: "folder")
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .help("Flytta till en annan rubrik")
+            .accessibilityLabel("Flytta till en annan rubrik")
             CircleButton(icon: "text.magnifyingglass", label: "Visa texten", size: 30) { reading = document }
             CircleButton(icon: "trash", label: "Ta bort filen", size: 30) { deleting = document }
         }
@@ -90,14 +119,22 @@ struct MaterialCard: View {
         .background(Paint.inset, in: RoundedRectangle(cornerRadius: 17))
     }
 
-    private func add(_ urls: [URL]) {
+    private func addLabel(_ kind: MaterialKind) -> LocalizedStringKey {
+        switch kind {
+        case .exam: "Lägg till gamla tentor"
+        case .notes: "Lägg till anteckningar"
+        case .other: "Lägg till övrigt material"
+        }
+    }
+
+    private func add(_ urls: [URL], as kind: MaterialKind?) {
         guard let store, !urls.isEmpty, !importing else { return }
         importing = true
         problems = []
         Task {
             for url in urls {
                 do {
-                    try await store.add(pdfAt: url, courseKey: courseKey)
+                    try await store.add(pdfAt: url, courseKey: courseKey, kind: kind)
                 } catch {
                     problems.append(describe(error, url.lastPathComponent))
                 }

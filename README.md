@@ -71,6 +71,10 @@ Claude answers from that material, and Snø checks in code that every quoted pas
 before showing it as a source. Formulas are drawn by a small built-in renderer for the
 common parts of LaTeX; anything it does not understand is shown as written.
 
+Files are sorted into old exams, notes and other material. The exam analysis sends each old exam to Claude once,
+keeps only tasks whose quoted text is on the page, takes points only from that text and does the counting in
+code. It shows what old exams contained, not a prediction.
+
 ## Sandbox
 
 The app is **not sandboxed**, because it runs your own Claude Code installation. It therefore has the same
