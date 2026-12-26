@@ -12,12 +12,22 @@ enum MaterialKind: String, CaseIterable, Sendable {
         }
     }
 
+    static func namesAnswerKey(_ title: String) -> Bool {
+        let name = title.precomposedStringWithCanonicalMapping.lowercased()
+        return ["facit", "lösning", "losning", "solution"].contains { name.contains($0) }
+    }
+
+    static func readsLikeExam(_ firstPage: String) -> Bool {
+        let start = String(firstPage.prefix(600)).precomposedStringWithCanonicalMapping.lowercased()
+        return !namesAnswerKey(start) && ["tentamen", "tentaskrivning", "dugga i "].contains { start.contains($0) }
+    }
+
     /// A guess from the file name, for dropped files and files added before there were kinds.
     static func guess(from title: String) -> MaterialKind {
         let name = title.precomposedStringWithCanonicalMapping.lowercased()
         func has(_ words: String...) -> Bool { words.contains { name.contains($0) } }
         // Answer keys first: "facit tenta" is not an exam to count.
-        if has("facit", "lösning", "losning", "solution") { return .other }
+        if namesAnswerKey(title) { return .other }
         if has("tenta", "dugga", "exam") { return .exam }
         if has("anteckn", "föreläsning", "lecture", "notes") { return .notes }
         return .other

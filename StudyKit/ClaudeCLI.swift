@@ -46,7 +46,7 @@ struct ClaudeCLI: Sendable {
     /// No tools, no MCP servers, no user or project settings and no saved session.
     /// `--bare` must never be added: it ignores the subscription login.
     static func arguments(prompt: String, model: ClaudeModel) -> [String] {
-        ["-p", prompt] + flags(model: model, system: "You are Clåde, a study tutor. Answer briefly.")
+        ["-p", prompt] + flags(model: model, system: "You are Snø, a study tutor. Answer briefly.")
     }
 
     static func flags(model: ClaudeModel, system: String) -> [String] {

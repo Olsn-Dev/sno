@@ -15,13 +15,16 @@ struct OverlayHost: View {
                     case .search: SearchPalette()
                     case .newTask: NewTaskSheet()
                     case .newCourse: NewCourseSheet()
+                    case .clade: AssistantPanel()
                     }
                 }
                 .padding(20)
-                .frame(width: 560)
+                .frame(width: overlay == .clade ? 680 : 560)
+                .frame(maxHeight: overlay == .clade ? 640 : nil)
                 .background(Paint.panel.opacity(0.97), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                 .shadow(color: .black.opacity(0.25), radius: 30, y: 12)
-                .padding(.top, 110)
+                .padding(.top, overlay == .clade ? 80 : 110)
+                .padding(.bottom, 20)
             }
             .onExitCommand { state.overlay = nil }
         }

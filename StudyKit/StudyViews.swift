@@ -46,7 +46,7 @@ struct OralView: View {
                                 .disabled(store.isBusy(courseKey, "oral"))
                         }
                     } else {
-                        MascotEmpty(pose: .waving, text: "Välj ett område, så ställer Clåde en fråga i taget.", size: 100)
+                        MascotEmpty(pose: .waving, text: "Välj ett område, så ställer Snø en fråga i taget.", size: 100)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

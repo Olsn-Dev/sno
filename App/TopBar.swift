@@ -8,9 +8,10 @@ struct TopBar: View {
             HStack(spacing: 8) {
                 Mascot(size: 34)
                 Text(verbatim: "Snø").font(.app(19, .bold))
+                UpdateButton()
             }
             .padding(.leading, 12)
-            .padding(.trailing, 20)
+            .padding(.trailing, 12)
             .frame(height: 46)
             .background(Paint.surface.opacity(0.8), in: Capsule())
             Spacer(minLength: 8)
@@ -21,6 +22,7 @@ struct TopBar: View {
             .background(Paint.surface.opacity(0.8), in: Capsule())
             .overlay(Capsule().strokeBorder(Paint.line))
             Spacer(minLength: 8)
+            CircleButton(icon: "bubble.left.and.text.bubble.right", label: "Fråga Snø") { state.overlay = .clade }
             CircleButton(icon: "gearshape", label: "Inställningar", selected: state.page == .settings) { state.page = .settings }
             CircleButton(icon: "magnifyingglass", label: "Sök") { state.overlay = .search }
             CircleButton(icon: "bell", label: "Notiser", selected: state.page == .notifications) { state.page = .notifications }

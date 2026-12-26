@@ -14,10 +14,16 @@ Tidig utveckling. Appen är på svenska.
 
 - Kurser som sparas på din Mac
 - Uppladdning av PDF:er som gamla tentor, anteckningar eller övrigt material
-- Chatt med studieläraren **Clåde** om kursmaterialet, med källor du kan klicka på
+- Chatt med studieläraren **Snø** om kursmaterialet, med källor du kan klicka på
 - Formler som skrivs ut läsbart
 - Tentaanalys: vad gamla tentor har innehållit och hur många poäng det gav
-- Rättning steg för steg, även från ett foto av dina uträkningar
+- Rättning steg för steg, även från ett foto av dina uträkningar. Välj en uppladdad tenta så hämtas uppgiften
+  och poängen därifrån, eller rätta hela tentan och se vad den hade gett
+- **Fråga Snø** från alla sidor (⌘J) om vad du har framför dig. Knapparna svaras direkt av appen utan AI.
+  Skrivna frågor skickas till Claude med uppgifter, deadlines och händelser, och mejlrubriker bara om du frågar om mejl
+- Uppdateringsikonen vid namnet visar vad som är nytt och kan ladda ner en nyare version från GitHub. GitHub
+  kontaktas bara när du klickar. Så länge repot är privat används din egen inloggning i `gh`
+- Småsysslor görs av Apples modell på datorn, som inte drar av din gräns. Den föreslår och letar, men bedömer aldrig
 - Övningstentor, muntlig träning i text, flashcards med repetition, studieplan och begreppskarta
 
 **Det här är fortfarande demodata:** kalender, uppgifter, inkorg och notiser. Inget hämtas från någon tjänst ännu.
@@ -59,9 +65,9 @@ open build/Build/Products/Debug/Sno.app
 
 Bygget signeras lokalt (ad hoc). `Sno.xcodeproj` skapas från `project.yml` och checkas inte in.
 
-## Clåde
+## Studieläraren
 
-Clåde körs genom din egen inloggning i [Claude Code](https://code.claude.com) (`claude auth login`) och räknas
+Snø körs genom din egen inloggning i [Claude Code](https://code.claude.com) (`claude auth login`) och räknas
 mot ditt abonnemangs gräns. Anslutningstestet körs med Haiku, annars används Sonnet, eller Opus om du väljer
 den. Snø hanterar ingen API-nyckel. Det här är för eget bruk: att sprida en app som körs på användarnas
 abonnemang är inte tillåtet utan godkännande från Anthropic.
@@ -120,5 +126,5 @@ Förslag och pull requests är välkomna. Läs [CONTRIBUTING.md](CONTRIBUTING.md
 
 [PolyForm Noncommercial 1.0.0](LICENSE). Du får använda, ändra och dela Snø för icke-kommersiella ändamål,
 så som licensen definierar dem. Försäljning och annan kommersiell användning kräver en separat licens från
-Olsn-Dev. Licensen ger inte rätt att använda namnet Snø eller maskoten som varumärke. Licenstexten på engelska
+Olsn-Dev. Licensen ger inte rätt att använda namnet Snø eller maskoten, som också heter Snø, som varumärke. Licenstexten på engelska
 är den som gäller.

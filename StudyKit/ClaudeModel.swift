@@ -15,7 +15,7 @@ enum ClaudeModel: String, CaseIterable, Identifiable, Sendable {
     static func forTask(_ task: ClaudeTask, preferred: ClaudeModel) -> ClaudeModel {
         switch task {
         case .connectionTest: .haiku
-        case .chat, .examAnalysis, .grading, .practice, .oral, .flashcards, .conceptMap:
+        case .chat, .examAnalysis, .grading, .practice, .oral, .flashcards, .conceptMap, .assistant:
             preferred == .opus ? .opus : .sonnet
         }
     }
@@ -32,5 +32,5 @@ enum ClaudeModel: String, CaseIterable, Identifiable, Sendable {
 /// Everything Snø asks Claude to do. A new kind of request has to say here how demanding it is.
 enum ClaudeTask: Sendable {
     case connectionTest
-    case chat, examAnalysis, grading, practice, oral, flashcards, conceptMap
+    case chat, examAnalysis, grading, practice, oral, flashcards, conceptMap, assistant
 }

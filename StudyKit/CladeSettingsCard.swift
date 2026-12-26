@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Model choice, subscription usage and a connection test for Clåde.
+/// Model choice, subscription usage and a connection test for Snø.
 struct CladeSettingsCard: View {
     private enum Status {
         case idle, running
@@ -19,7 +19,7 @@ struct CladeSettingsCard: View {
             HStack(alignment: .top, spacing: 24) {
                 Mascot(pose: pose, size: 72)
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Clåde").font(.app(20, .medium))
+                    Text("Snø").font(.app(20, .medium))
                     CapsulePicker(options: ClaudeModel.choices, selection: selection) { Text($0.name) }
                     Text("Anslutningstestet körs med Haiku 5.5 för att spara på gränsen.")
                         .font(.app(11)).foregroundStyle(Paint.muted)

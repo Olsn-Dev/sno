@@ -92,6 +92,9 @@ final class StudyStore {
     var analysis: [String: AnalysisState] = [:]
     var busy: Set<String> = []
     var drafts: [String: Draft] = [:]
+    /// Apple's model on the Mac. Off unless the app turns it on, so that tests never depend on it.
+    @ObservationIgnored var local = LocalModel.none
+    var stopRequested: Set<String> = []
     /// Courses whose saved progress could not be read. It is left untouched.
     @ObservationIgnored private var unreadable: Set<String> = []
     var problems: [String: String] = [:]
@@ -148,7 +151,12 @@ final class StudyStore {
             folder = URL(fileURLWithPath: path, isDirectory: true)
         }
         #endif
-        return try? StudyStore(folder: folder)
+        let store = try? StudyStore(folder: folder)
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return store }
+        #endif
+        store?.local = .apple
+        return store
     }
 
     func documents(for courseKey: String) -> [StudyDocument] {
@@ -169,6 +177,18 @@ final class StudyStore {
             id: id, courseKey: courseKey, title: url.deletingPathExtension().lastPathComponent,
             digest: digest, pageCount: pages.count,
             pagesWithoutText: pages.count { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })
+        var kind = kind
+        let title = url.deletingPathExtension().lastPathComponent
+        // Only when the file name says nothing. An answer key must never be counted as an exam.
+        if kind == nil, MaterialKind.guess(from: title) == .other, !MaterialKind.namesAnswerKey(title),
+           let first = pages.first, !first.isEmpty {
+            // Exams are recognised by a fixed rule, since the model also calls books and answer keys exams.
+            if MaterialKind.readsLikeExam(first) {
+                kind = .exam
+            } else if await local.looksLikeNotes(first) {
+                kind = .notes
+            }
+        }
         record.kind = kind?.rawValue
         context.insert(record)
         for (index, text) in pages.enumerated() {
@@ -235,6 +255,7 @@ final class StudyStore {
         if let courseKey = documents.first(where: { $0.id == id })?.courseKey, studies[courseKey] != nil {
             update(courseKey) {
                 $0.cards.removeAll { $0.documentID == id }
+                $0.attempts[id.uuidString] = nil
                 $0.links.removeAll { $0.documentID == id }
             }
         }

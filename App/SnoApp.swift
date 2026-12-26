@@ -20,6 +20,7 @@ struct SnoApp: App {
         .commands {
             CommandGroup(after: .toolbar) {
                 Button("Sök") { state.overlay = .search }.keyboardShortcut("k")
+                Button("Fråga Snø") { state.overlay = .clade }.keyboardShortcut("j")
             }
         }
     }

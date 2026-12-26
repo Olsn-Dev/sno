@@ -17,7 +17,7 @@ enum CladeTab: String, CaseIterable {
     }
 }
 
-/// Everything Clåde does for one course. Opening a tab never calls Claude.
+/// Everything Snø does for one course. Opening a tab never calls Claude.
 struct CladeSheet: View {
     let courseKey: String
     let courseName: String
@@ -29,7 +29,7 @@ struct CladeSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Clåde · \(courseName)").font(.app(18, .medium)).lineLimit(1)
+                Text("Snø · \(courseName)").font(.app(18, .medium)).lineLimit(1)
                 Spacer()
                 Text(ClaudeModel.forTask(.chat, preferred: preferred).name).font(.app(11)).foregroundStyle(Paint.muted)
                 PillButton(title: "Stäng") { dismiss() }
@@ -84,7 +84,7 @@ struct RequestStatus: View {
         if store.isBusy(courseKey, feature) {
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
-                Text("Clåde arbetar …").font(.app(12))
+                Text("Snø arbetar …").font(.app(12))
             }
         } else if let problem = store.problem(courseKey, feature) {
             Label(problem, systemImage: "exclamationmark.triangle").font(.app(12)).foregroundStyle(Paint.warning)

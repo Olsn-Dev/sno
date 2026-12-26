@@ -20,12 +20,14 @@ enum Page: CaseIterable {
     }
 }
 
-enum Overlay { case search, newTask, newCourse }
+enum Overlay { case search, newTask, newCourse, clade }
 
 @MainActor @Observable
 final class AppState {
     var page: Page = .dashboard
     var overlay: Overlay?
+    /// The general Snø's conversation, kept until Snø quits.
+    var assistant: [AssistantTurn] = []
     private(set) var courses: [Course]
     var tasks = MockData.tasks()
     var events = MockData.events()
@@ -40,6 +42,10 @@ final class AppState {
         self.store = store
         courses = store.courses()
     }
+
+    #if DEBUG
+    func replaceCoursesForTesting(_ courses: [Course]) { self.courses = courses }
+    #endif
 
     func addCourse(name: String, code: String) {
         guard let key = store.add(name: name, code: code) else { return }
@@ -106,6 +112,7 @@ final class AppState {
         tasks = MockData.tasks()
         events = MockData.events()
         mails = MockData.mails()
+        assistant = []
         services = MockData.services()
     }
 }

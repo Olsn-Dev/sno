@@ -21,7 +21,7 @@ struct MaterialCard: View {
                     Text("Kursmaterial").font(.app(20, .medium))
                     Spacer()
                     if store != nil {
-                        PillButton(title: "Öppna Clåde", icon: "sparkles", style: .dark) { chatting = true }
+                        PillButton(title: "Öppna Snø", icon: "sparkles", style: .dark) { chatting = true }
                     }
                 }
                 content
@@ -142,7 +142,7 @@ struct MaterialCard: View {
     }
 }
 
-/// Shows exactly what Snø read from each page, which is what Clåde will be able to quote.
+/// Shows exactly what Snø read from each page, which is what Snø will be able to quote.
 private struct PageTextSheet: View {
     let document: StudyDocument
     let pages: [String]

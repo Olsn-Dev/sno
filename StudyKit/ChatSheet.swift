@@ -29,7 +29,12 @@ extension StudyStore {
             }
         }
         // A follow-up often only makes sense together with the question before it.
-        let selection = Tutor.selection(from: all, for: (history.suffix(2).map(\.question) + [question]).joined(separator: " "))
+        let asked = (history.suffix(2).map(\.question) + [question]).joined(separator: " ")
+        // Extra search words only matter when the pages do not all fit.
+        // Only when nothing matches, so that they never make a request bigger than it already would be.
+        let tooBig = all.reduce(0) { $0 + $1.text.count } > Tutor.textLimit
+        let extra = tooBig && Tutor.ranked(all, for: asked).isEmpty ? await local.searchWords(asked) : ""
+        let selection = Tutor.selection(from: all, for: asked, extra: extra)
         let images = selection.images.map { (file: file(for: $0.documentID), page: $0) }
         let prompt = Tutor.prompt(question: question, history: history, pages: selection.text, documents: ids,
                                   totalPages: all.count)

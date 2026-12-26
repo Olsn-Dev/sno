@@ -47,11 +47,11 @@ struct GradingView: View {
                 }
                 Spacer()
                 if grading.usedAnswerKey, grading.keyWasGenerated == true {
-                    Text("Jämförd med Clådes egen lösning").font(.app(11)).foregroundStyle(Paint.muted)
+                    Text("Jämförd med Snøs egen lösning").font(.app(11)).foregroundStyle(Paint.muted)
                 } else if grading.usedAnswerKey {
                     Text("Jämförd med facit").font(.app(11)).foregroundStyle(Paint.muted)
                 } else {
-                    Text("Utan facit, Clådes egen bedömning").font(.app(11)).foregroundStyle(Paint.warning)
+                    Text("Utan facit, Snøs egen bedömning").font(.app(11)).foregroundStyle(Paint.warning)
                 }
             }
             if grading.attachmentsWereCut == true {
@@ -71,7 +71,7 @@ struct GradingView: View {
                 .foregroundStyle(step.status == .wrong ? Paint.warning : .ink)
             }
             if !grading.reading.isEmpty {
-                DisclosureGroup("Så här läste Clåde din lösning") {
+                DisclosureGroup("Så här läste Snø din lösning") {
                     AnswerText(text: grading.reading, size: 12).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .font(.app(12))
@@ -85,61 +85,6 @@ struct GradingView: View {
         case .wrong: "xmark.circle"
         case .followOn: "arrow.turn.down.right"
         case .unclear: "questionmark.circle"
-        }
-    }
-}
-
-struct GradeView: View {
-    let courseKey: String
-    let store: StudyStore
-    @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
-
-    private var draft: Binding<Draft> {
-        Binding(get: { store.drafts["\(courseKey)|grade"] ?? Draft() }, set: { store.drafts["\(courseKey)|grade"] = $0 })
-    }
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Uppgiften").font(.app(13, .semibold))
-                TextField("Klistra in eller skriv uppgiften …", text: draft.task, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
-                    .lineLimit(2...6)
-                HStack(spacing: 12) {
-                    TextField("Maxpoäng", text: draft.maxPoints).textFieldStyle(.roundedBorder).frame(width: 90)
-                    Picker("Facit", selection: draft.answerKey) {
-                        Text("Inget facit").tag(UUID?.none)
-                        ForEach(store.documents(for: courseKey)) { Text(verbatim: $0.title).tag(UUID?.some($0.id)) }
-                    }
-                    .frame(maxWidth: 340)
-                }
-                Text("Din lösning").font(.app(13, .semibold))
-                SolutionInput(text: draft.solution, files: draft.files)
-                HStack(spacing: 12) {
-                    PillButton(title: "Rätta", icon: "checkmark.seal", style: .dark, action: grade)
-                        .disabled(store.isBusy(courseKey, "grade"))
-                    RequestStatus(store: store, courseKey: courseKey, feature: "grade")
-                }
-                ForEach(Array(store.study(courseKey).gradings.prefix(5).enumerated()), id: \.offset) { _, grading in
-                    Text(verbatim: grading.task).font(.app(12, .medium)).lineLimit(2).padding(.top, 8)
-                    GradingView(grading: grading)
-                }
-            }
-        }
-    }
-
-    private func grade() {
-        let value = draft.wrappedValue
-        let text = value.task.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !value.solution.isEmpty || !value.files.isEmpty else { return }
-        let max = Double(value.maxPoints.replacingOccurrences(of: ",", with: "."))
-        let model = ClaudeModel.forTask(.grading, preferred: preferred)
-        Task {
-            if await store.grade(courseKey: courseKey, task: text, solution: value.solution, files: value.files,
-                                 answerKey: value.answerKey, maxPoints: max, model: model) {
-                draft.wrappedValue.solution = ""
-                draft.wrappedValue.files = []
-            }
         }
     }
 }

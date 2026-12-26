@@ -1,6 +1,6 @@
 import Foundation
 
-/// The part of LaTeX that Clåde is asked to use, parsed into something that can be drawn.
+/// The part of LaTeX that Snø is asked to use, parsed into something that can be drawn.
 indirect enum MathNode: Equatable, Sendable {
     case symbol(String, italic: Bool)
     case row([MathNode])

@@ -14,9 +14,10 @@ enum SolutionImages {
     }
 
     /// Photos are redrawn upright and smaller, which also leaves out their location and other metadata.
-    static func jpegs(from file: URL) -> [Data] {
+    static func jpegs(from file: URL, maxPages: Int = limit) -> [Data] {
         if file.pathExtension.lowercased() == "pdf" {
-            return (1...limit).compactMap { PageImage.jpeg(of: file, page: $0) }
+            let count = min(PDFDocument(url: file)?.pageCount ?? 0, maxPages)
+            return (0..<count).compactMap { PageImage.jpeg(of: file, page: $0 + 1) }
         }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,

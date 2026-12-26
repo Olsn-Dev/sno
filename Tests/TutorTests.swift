@@ -84,6 +84,23 @@ import Testing
         #expect(content.map { $0["type"] as? String } == ["text", "image"])
     }
 
+    @Test func extraSearchWordsOnlyCountWhenNothingElseMatches() {
+        let id = UUID()
+        let filler = String(repeating: "x ", count: 3000)
+        let pages = ["inget", "entalpi " + filler, "enthalpy " + filler, "annat " + filler].enumerated().map {
+            MaterialPage(documentID: id, title: "", number: $0.offset + 1, text: $0.element)
+        }
+        let selection = Tutor.selection(from: pages, for: "entalpi", extra: "enthalpy annat")
+        #expect(selection.images.map(\.number) == [2])
+        #expect(Tutor.selection(from: pages, for: "okänt", extra: "enthalpy").images.map(\.number) == [3])
+    }
+
+    @Test func onlyRealExamPagesReadLikeExams() {
+        #expect(MaterialKind.readsLikeExam("Uppsala universitet\nTentamen i mekanik 2025-03-14"))
+        #expect(!MaterialKind.readsLikeExam("Lösningsförslag till tentamen 2025-03-14"))
+        #expect(!MaterialKind.readsLikeExam("Kapitel 4. Böjning av balkar."))
+    }
+
     @Test func plainExponentsInTextAreRaised() {
         #expect(AnswerPart.split("W = b·h^2/6 och 10^-3") == [.text("W = b·h²/6 och 10⁻³")])
     }

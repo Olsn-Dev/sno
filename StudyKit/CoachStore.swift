@@ -26,6 +26,14 @@ struct Draft: Equatable {
     var files: [URL] = []
     var answerKey: UUID?
     var maxPoints = ""
+    var examID: UUID?
+    var taskNumber = ""
+    var part = ""
+    var wholeExam = false
+    var pages: [SolutionPage] = []
+    /// Attached files that could not be read. Nothing is graded until they are dealt with.
+    var unread: [String] = []
+    var limits = ""
 }
 
 /// The features that call Claude. Each one runs only when the student presses a button.
@@ -35,7 +43,7 @@ extension StudyStore {
 
     /// Runs one request at a time per course and feature, and keeps the error to show.
     @discardableResult
-    private func perform(_ courseKey: String, _ feature: String, _ work: () async throws -> Void) async -> Bool {
+    func perform(_ courseKey: String, _ feature: String, _ work: () async throws -> Void) async -> Bool {
         let key = "\(courseKey)|\(feature)"
         guard !busy.contains(key) else { return false }
         busy.insert(key)
@@ -93,9 +101,11 @@ extension StudyStore {
     func grade(courseKey: String, task: String, solution: String, files: [URL], answerKey: UUID?,
                maxPoints: Double?, model: ClaudeModel) async -> Bool {
         await perform(courseKey, "grade") {
-            let key = answerKey.map { keyContent($0, task: task) }
-            let result = try await verdict(courseKey: courseKey, task: task, solution: solution, files: files,
-                                           key: key, maxPoints: maxPoints, model: model)
+            let images = try await solutionImages(files, solution: solution)
+            var result = try await verdict(courseKey: courseKey, task: task, solution: solution, images: images,
+                                           key: answerKey.map { keyContent($0, task: task) },
+                                           maxPoints: maxPoints, model: model)
+            result.attachmentsWereCut = SolutionImages.exceedsLimit(files)
             update(courseKey) {
                 $0.gradings.insert(result, at: 0)
                 $0.record(topic: result.topic, score: result.score)
@@ -110,12 +120,17 @@ extension StudyStore {
     }
 
     /// The pages of the answer key that match the task, as text and as images. A scanned key is sent as images.
-    func keyContent(_ id: UUID, task: String) -> AnswerKey {
+    func keyContent(_ id: UUID, task: String, number: String? = nil) -> AnswerKey {
         let all = pages(of: id).enumerated().map {
             MaterialPage(documentID: id, title: "", number: $0.offset + 1, text: $0.element)
         }
         let readable = all.filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        let ranked = Tutor.ranked(readable, for: task)
+        var ranked = Tutor.ranked(readable, for: task)
+        if let number {
+            // Pages that name the task come first.
+            let named = readable.filter { !ExamGrading.headings(in: $0.text.components(separatedBy: .newlines), valid: [number]).isEmpty }
+            ranked = named + ranked.filter { !named.contains($0) }
+        }
         var used = 0
         let chosen = (ranked.isEmpty ? readable : ranked).filter {
             guard used + $0.text.count <= 12_000 else { return false }
@@ -127,16 +142,28 @@ extension StudyStore {
                          pages: pictured.map { (file(for: id), $0.number) })
     }
 
-    private func verdict(courseKey: String, task: String, solution: String, files: [URL], key: AnswerKey?,
-                         maxPoints: Double?, model: ClaudeModel) async throws -> Grading {
-        let images = await Task.detached { Array(files.flatMap(SolutionImages.jpegs).prefix(SolutionImages.limit)) }.value
+    func solutionImages(_ files: [URL], solution: String) async throws -> [Data] {
+        let images = await Task.detached { Array(files.flatMap { SolutionImages.jpegs(from: $0) }.prefix(SolutionImages.limit)) }.value
         if !files.isEmpty, images.isEmpty { throw CoachError.unreadableAttachment }
+        return images
+    }
+
+    func verdict(courseKey: String, task: String, solution: String, images: [Data],
+                 taskImages: (file: URL, pages: [Int])? = nil, key: AnswerKey?, maxPoints: Double?,
+                 model: ClaudeModel) async throws -> Grading {
         let keyPages = key?.pages ?? []
         let keyImages = await Task.detached { keyPages.compactMap { PageImage.jpeg(of: $0.file, page: $0.number) } }.value
+        let examImages = await Task.detached {
+            (taskImages?.pages ?? []).compactMap { PageImage.jpeg(of: taskImages!.file, page: $0) }
+        }.value
+        // Old exams are left out of the material, so that the task is not sent twice.
+        let exams = Set(documents(for: courseKey).filter { $0.kind == .exam }.map(\.id))
+        let material = Tutor.selection(from: materialPages(for: courseKey, excluding: exams).pages, for: task).text
+            .map(\.text).joined(separator: "\n")
         let prompt = Grader.prompt(task: task, solution: solution, answerKey: key?.text, maxPoints: maxPoints,
-                                   topics: topicNames(for: courseKey),
-                                   material: String(excerpt(courseKey, about: task).text.prefix(6_000)))
+                                   topics: topicNames(for: courseKey), material: String(material.prefix(6_000)))
         var blocks: [ClaudeCLI.Block] = [.text(prompt)]
+        if !examImages.isEmpty { blocks += [.text("Images of the exam pages with the task:")] + examImages.map { .jpeg($0) } }
         if !keyImages.isEmpty { blocks += [.text("Images of the answer key:")] + keyImages.map { .jpeg($0) } }
         if !images.isEmpty { blocks += [.text("Images of the student's solution:")] + images.map { .jpeg($0) } }
         let reply = try await ask(blocks, Grader.system, model)
@@ -144,7 +171,6 @@ extension StudyStore {
         guard var result = Grader.grading(from: reply, task: task, maxPoints: maxPoints, usedAnswerKey: usedKey)
         else { throw CoachError.unconfirmed }
         result.keyWasGenerated = key?.generated
-        result.attachmentsWereCut = SolutionImages.exceedsLimit(files)
         return result
     }
 
@@ -167,8 +193,10 @@ extension StudyStore {
             guard let task = study(courseKey).practice.first(where: { $0.id == id }) else { return }
             // A reference whose own arithmetic failed is not handed to the grader.
             let key = task.confirmed == false ? nil : AnswerKey(text: task.solution, generated: true)
-            var result = try await verdict(courseKey: courseKey, task: task.text, solution: answer, files: files,
+            let images = try await solutionImages(files, solution: answer)
+            var result = try await verdict(courseKey: courseKey, task: task.text, solution: answer, images: images,
                                            key: key, maxPoints: task.points > 0 ? task.points : nil, model: model)
+            result.attachmentsWereCut = SolutionImages.exceedsLimit(files)
             if !task.topic.isEmpty { result.topic = task.topic }
             update(courseKey) {
                 guard let index = $0.practice.firstIndex(where: { $0.id == id }) else { return }

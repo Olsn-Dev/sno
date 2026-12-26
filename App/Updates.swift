@@ -1,0 +1,181 @@
+import SwiftUI
+
+/// A published version of Snø on GitHub.
+struct Release: Equatable, Sendable {
+    let version: String
+    let notes: String
+    /// The zip with the app, when the release has one.
+    let asset: String?
+}
+
+enum Updates {
+    static let repository = "Olsn-Dev/sno"
+
+    /// Shown for the version that is running. Add a line here for every new version.
+    static var currentNews: [String] {
+        [
+            String(localized: "Fråga Snø om det du har framför dig, från maskoten på översikten eller ⌘J."),
+            String(localized: "Rätta en uppgift ur en uppladdad tenta, eller hela tentan."),
+        ]
+    }
+
+    static var currentVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+    }
+
+    static func isNewer(_ version: String, than current: String) -> Bool {
+        func parts(_ text: String) -> [Int] {
+            let numbers = text.drop { $0 == "v" }.split(separator: ".").map { Int($0) ?? 0 }
+            return numbers + Array(repeating: 0, count: max(0, 3 - numbers.count))
+        }
+        return parts(current).lexicographicallyPrecedes(parts(version))
+    }
+
+    /// Nil when the reply is not a release with a plain version number. The names end up as arguments to a
+    /// download, so anything unexpected is refused.
+    static func release(from data: Data) -> Release? {
+        struct Reply: Decodable {
+            struct Asset: Decodable { let name: String }
+            let tag_name: String
+            let body: String?
+            let assets: [Asset]?
+        }
+        guard let reply = try? JSONDecoder().decode(Reply.self, from: data),
+              reply.tag_name.wholeMatch(of: /v?\d{1,4}(\.\d{1,4}){0,2}/) != nil else { return nil }
+        let asset = reply.assets?.map(\.name).first { $0.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9._\-]*\.zip/) != nil }
+        return Release(version: reply.tag_name, notes: String((reply.body ?? "").prefix(3000)), asset: asset)
+    }
+
+    enum Check: Equatable {
+        case latest(Release)
+        case nonePublished
+        case failed
+    }
+
+    /// GitHub's command line tool, which holds the student's own login. Snø never sees or stores a token.
+    static var gitHubTool: URL? {
+        ["/opt/homebrew/bin/gh", "/usr/local/bin/gh"].map { URL(filePath: $0) }
+            .first { FileManager.default.isExecutableFile(atPath: $0.path) }
+    }
+
+    /// Nil when the command fails.
+    static func run(_ tool: URL, _ arguments: [String]) async -> (output: Data, status: Int32)? {
+        await Task.detached {
+            let process = Process()
+            let pipe = Pipe()
+            process.executableURL = tool
+            process.arguments = arguments
+            process.standardOutput = pipe
+            process.standardError = pipe
+            guard (try? process.run()) != nil else { return nil }
+            let output = pipe.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
+            return (output, process.terminationStatus)
+        }.value
+    }
+
+    /// Asks without any login first. A private repository answers "not found" to that.
+    static func check() async -> Check {
+        var request = URLRequest(url: URL(string: "https://api.github.com/repos/\(repository)/releases/latest")!)
+        request.setValue("Sno", forHTTPHeaderField: "User-Agent")
+        if let (data, response) = try? await URLSession.shared.data(for: request),
+           (response as? HTTPURLResponse)?.statusCode == 200, let release = release(from: data) {
+            return .latest(release)
+        }
+        guard let tool = gitHubTool,
+              let reply = await run(tool, ["api", "repos/\(repository)/releases/latest"]) else { return .failed }
+        if reply.status == 0, let release = release(from: reply.output) { return .latest(release) }
+        return String(decoding: reply.output, as: UTF8.self).contains("HTTP 404") ? .nonePublished : .failed
+    }
+
+    /// Saves the zip in Downloads. Nothing is opened or installed for the student.
+    static func download(_ release: Release) async -> URL? {
+        guard let asset = release.asset else { return nil }
+        let folder = URL.downloadsDirectory.appending(path: "Sno-\(release.version)", directoryHint: .isDirectory)
+        let file = folder.appending(path: asset)
+        if let tool = gitHubTool,
+           let reply = await run(tool, ["release", "download", release.version, "--repo", repository,
+                                        "--pattern", asset, "--dir", folder.path, "--clobber"]),
+           reply.status == 0 {
+            return file
+        }
+        let source = URL(string: "https://github.com/\(repository)/releases/download/\(release.version)/\(asset)")!
+        guard let (temporary, response) = try? await URLSession.shared.download(from: source),
+              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? FileManager.default.removeItem(at: file)
+        return (try? FileManager.default.moveItem(at: temporary, to: file)) == nil ? nil : file
+    }
+}
+
+/// The small icon next to the app's name. GitHub is only contacted when it is clicked.
+struct UpdateButton: View {
+    @State private var shown = false
+
+    var body: some View {
+        Button { shown = true } label: {
+            Image(systemName: "arrow.down.circle").font(.system(size: 14))
+                .frame(width: 24, height: 24)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help(Text("Uppdateringar"))
+        .accessibilityLabel(Text("Uppdateringar"))
+        .popover(isPresented: $shown) { UpdatePanel() }
+    }
+}
+
+struct UpdatePanel: View {
+    @State var check: Updates.Check?
+    @State private var downloading = false
+    @State private var downloadFailed = false
+
+    var body: some View {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Snø \(Updates.currentVersion)").font(.headline)
+                ForEach(Updates.currentNews, id: \.self) { Text(verbatim: "• \($0)") }
+                Divider()
+                status
+            }
+            .font(.system(size: 12))
+            .frame(width: 320, alignment: .leading)
+            .padding(14)
+            .task { if check == nil { check = await Updates.check() } }
+    }
+
+    @ViewBuilder private var status: some View {
+        switch check {
+        case nil:
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Söker efter nyare version …")
+            }
+        case .failed:
+            Text("Kunde inte nå GitHub. Är repot privat behöver gh vara installerat och inloggat.")
+        case .nonePublished:
+            Text("Ingen version har publicerats på GitHub än.")
+        case .latest(let release) where !Updates.isNewer(release.version, than: Updates.currentVersion):
+            Text("Du har den senaste versionen.")
+        case .latest(let release):
+            Text("Ny version: \(release.version)").font(.headline)
+            ScrollView { Text(verbatim: release.notes).frame(maxWidth: .infinity, alignment: .leading) }
+                .frame(maxHeight: 160)
+            if release.asset == nil {
+                Text("Versionen har ingen fil att ladda ner.")
+            } else {
+                Button("Ladda ner") {
+                    downloading = true
+                    Task {
+                        let file = await Updates.download(release)
+                        downloading = false
+                        downloadFailed = file == nil
+                        if let file { NSWorkspace.shared.activateFileViewerSelecting([file]) }
+                    }
+                }
+                .disabled(downloading)
+                Text("Filen sparas i Hämtade filer. Avsluta Snø och ersätt appen själv.")
+                if downloadFailed { Text("Nedladdningen misslyckades.") }
+            }
+        }
+    }
+}
