@@ -32,6 +32,8 @@ macOS clears them. What Google keeps is governed by your Antigravity account's t
 
 - **Calendar:** the app cannot create, change or delete events. Notes are shown when you open an event and are not passed on.
 - **Mail:** the app does not delete, move, mark or send anything. If Mail is closed, it is started hidden in the background.
+- **Scanned pages:** PDF pages without text of their own are read with Apple's text recognition on the computer. The text
+  is saved with the rest of the file, and is sent to your AI in the same way as other course material.
 - **Screenshots:** the text is read with Apple's text recognition on the computer. The image is not saved.
 
 ## What the TickTick connection changes

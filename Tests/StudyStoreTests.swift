@@ -1,4 +1,5 @@
 import AppKit
+import PDFKit
 import Testing
 @testable import Sno
 
@@ -67,5 +68,84 @@ import Testing
         let store = try StudyStore(folder: folder.appending(path: "data", directoryHint: .isDirectory))
         await #expect(throws: ImportError.unreadable) { try await store.add(pdfAt: url, courseKey: "a") }
         #expect(store.documents.isEmpty)
+    }
+
+    @Test func picturePagesAreReadWithoutTouchingRealText() async throws {
+        let store = try StudyStore(folder: folder.appending(path: "data", directoryHint: .isDirectory))
+        store.readImage = { _, page in page == 3 ? "" : "read from picture \(page)" }
+        try await store.add(pdfAt: makePDF("Mixed", pages: ["", "Torsion", ""]), courseKey: "a")
+        await store.imageReading?.value
+
+        let document = try #require(store.documents(for: "a").first)
+        let pages = store.pages(of: document.id)
+        #expect(pages[0] == "read from picture 1")
+        #expect(pages[1].contains("Torsion"))
+        #expect(pages[2].isEmpty)
+        #expect(document.pagesWithoutText == 1)
+        // A page with nothing on it is not tried again.
+        #expect(!document.awaitsImageText)
+    }
+
+    @Test func aScannedFirstPageStillTellsTheKindOfFile() async throws {
+        let store = try StudyStore(folder: folder.appending(path: "data", directoryHint: .isDirectory))
+        store.readImage = { _, _ in "Tentamen i hållfasthetslära" }
+        try await store.add(pdfAt: makePDF("scan 0042", pages: [""]), courseKey: "a")
+        #expect(store.documents.first?.kind == .exam)
+        await store.imageReading?.value
+    }
+
+    @Test func filesAddedBeforeAreReadAtTheNextStart() async throws {
+        let data = folder.appending(path: "data", directoryHint: .isDirectory)
+        try await StudyStore(folder: data).add(pdfAt: makePDF("Old", pages: [""]), courseKey: "a")
+
+        let store = try StudyStore(folder: data)
+        store.readImage = { _, _ in "now readable" }
+        store.readUnreadImages()
+        await store.imageReading?.value
+
+        let document = try #require(store.documents(for: "a").first)
+        #expect(store.pages(of: document.id) == ["now readable"])
+        #expect(document.hasText)
+    }
+
+    @Test func aFileRemovedWhileBeingReadStaysRemoved() async throws {
+        let data = folder.appending(path: "data", directoryHint: .isDirectory)
+        try await StudyStore(folder: data).add(pdfAt: makePDF("Gone", pages: [""]), courseKey: "a")
+        let store = try StudyStore(folder: data)
+        let id = try #require(store.documents.first?.id)
+        store.readImage = { _, _ in
+            await store.delete(id)
+            return "too late"
+        }
+        store.readUnreadImages()
+        await store.imageReading?.value
+
+        #expect(store.documents.isEmpty)
+        #expect(store.pages(of: id).isEmpty)
+    }
+
+    @Test func appleTextRecognitionReadsAPictureOfText() async throws {
+        // The text is drawn into a bitmap first, so the PDF has no text layer.
+        let picture = NSImage(size: NSSize(width: 400, height: 400), flipped: false) { box in
+            NSColor.white.setFill()
+            box.fill()
+            ("Shear stress and torsion" as NSString).draw(
+                at: CGPoint(x: 30, y: 200),
+                withAttributes: [.font: NSFont.systemFont(ofSize: 24), .foregroundColor: NSColor.black])
+            return true
+        }
+        let bitmap = try #require(picture.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appending(path: "scan.pdf")
+        var box = CGRect(x: 0, y: 0, width: 400, height: 400)
+        let context = try #require(CGContext(url as CFURL, mediaBox: &box, nil))
+        context.beginPDFPage(nil)
+        context.draw(bitmap, in: box)
+        context.endPDFPage()
+        context.closePDF()
+
+        #expect(PDFDocument(url: url)?.page(at: 0)?.string?.isEmpty != false)
+        let text = await TextReader.text(of: url, page: 1)
+        #expect(text.lowercased().contains("torsion"))
     }
 }

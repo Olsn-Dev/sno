@@ -104,6 +104,15 @@ enum ExamGrading {
 
 /// Reads printed and handwritten text on the Mac. Nothing is sent anywhere.
 enum TextReader {
+    /// A page of a PDF that has no text of its own. Drawn larger than usual, so that small print is read.
+    static func text(of file: URL, page: Int) async -> String {
+        let jpeg = await Task.detached {
+            PageImage.jpeg(of: file, page: page, within: NSSize(width: 2000, height: 2800))
+        }.value
+        guard let jpeg else { return "" }
+        return await lines(in: jpeg).joined(separator: "\n")
+    }
+
     static func lines(in jpeg: Data) async -> [String] {
         await Task.detached {
             let request = VNRecognizeTextRequest()

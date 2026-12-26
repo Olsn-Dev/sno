@@ -41,7 +41,7 @@ extension StudyStore {
 
     /// Exams with readable text that have not been analysed yet.
     func waitingExams(for courseKey: String) -> [StudyDocument] {
-        documents(for: courseKey).filter { $0.kind == .exam && !$0.isAnalysed && $0.hasText }
+        documents(for: courseKey).filter { $0.kind == .exam && !$0.isAnalysed && $0.hasText && !$0.awaitsImageText }
     }
 }
 
@@ -56,7 +56,7 @@ struct ExamAnalysisView: View {
     var body: some View {
         let exams = store.analysedExams(for: courseKey)
         let waiting = store.waitingExams(for: courseKey)
-        let unreadable = store.documents(for: courseKey).filter { $0.kind == .exam && !$0.hasText }
+        let unreadable = store.documents(for: courseKey).filter { $0.kind == .exam && !$0.hasText && !$0.awaitsImageText }
         let state = store.analysis[courseKey] ?? AnalysisState()
 
         VStack(alignment: .leading, spacing: 12) {
@@ -79,6 +79,10 @@ struct ExamAnalysisView: View {
             }
             ForEach(state.problems, id: \.self) { warning(Text(verbatim: $0)) }
             ForEach(unreadable) { warning(Text("\($0.title) saknar läsbar text och kan inte analyseras.")) }
+
+            if store.documents(for: courseKey).contains(where: { $0.kind == .exam && $0.awaitsImageText }) {
+                Text("Snø läser fortfarande texten i tentans bilder.").font(.app(12)).foregroundStyle(Paint.muted)
+            }
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {

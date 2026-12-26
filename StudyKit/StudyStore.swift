@@ -19,6 +19,8 @@ final class StudyDocumentRecord {
     var statedMaxPoints: Double?
     var rejectedTasks: Int?
     var analysisWasCut: Bool?
+    /// When the pages without a text layer were read from their pictures. Set even if nothing was found.
+    var imagesReadAt: Date?
 
     init(id: UUID, courseKey: String, title: String, digest: String, pageCount: Int, pagesWithoutText: Int) {
         self.id = id
@@ -76,6 +78,8 @@ struct StudyDocument: Identifiable, Equatable, Sendable {
     let pagesWithoutText: Int
     let kind: MaterialKind
     let isAnalysed: Bool
+    /// Some pages are still to be read from their pictures.
+    var awaitsImageText = false
 
     var hasText: Bool { pagesWithoutText < pageCount }
 }
@@ -94,6 +98,10 @@ final class StudyStore {
     var drafts: [String: Draft] = [:]
     /// Apple's model on the Mac. Off unless the app turns it on, so that tests never depend on it.
     @ObservationIgnored var local = LocalModel.none
+    /// Reads the text in the picture of a page. Off unless the app turns it on, like the local model.
+    @ObservationIgnored var readImage: (@Sendable (_ file: URL, _ page: Int) async -> String)?
+    /// Reads one file at a time, so that a long scan never competes with another.
+    @ObservationIgnored private(set) var imageReading: Task<Void, Never>?
     var stopRequested: Set<String> = []
     /// Courses whose saved progress could not be read. It is left untouched.
     @ObservationIgnored private var unreadable: Set<String> = []
@@ -156,6 +164,8 @@ final class StudyStore {
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return store }
         #endif
         store?.local = .apple
+        store?.readImage = { file, page in await TextReader.text(of: file, page: page) }
+        store?.readUnreadImages()
         return store
     }
 
@@ -164,8 +174,9 @@ final class StudyStore {
     }
 
     /// Copies the PDF into Snø's folder and stores its text page by page. Nothing leaves the Mac.
+    /// Pages without a text layer are read from their pictures afterwards, see `readUnreadImages`.
     func add(pdfAt url: URL, courseKey: String, kind: MaterialKind? = nil) async throws {
-        let (data, pages) = try await Task.detached { try Self.read(url) }.value
+        var (data, pages) = try await Task.detached { try Self.read(url) }.value
         let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         let duplicate = FetchDescriptor<StudyDocumentRecord>(
             predicate: #Predicate { $0.courseKey == courseKey && $0.digest == digest })
@@ -176,7 +187,12 @@ final class StudyStore {
         let record = StudyDocumentRecord(
             id: id, courseKey: courseKey, title: url.deletingPathExtension().lastPathComponent,
             digest: digest, pageCount: pages.count,
-            pagesWithoutText: pages.count { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })
+            pagesWithoutText: pages.count(where: Self.isBlank))
+        // The first page tells what kind of file it is, so a scanned one is read before the guess.
+        if kind == nil, let readImage, pages.first.map(Self.isBlank) == true {
+            pages[0] = await readImage(file(for: id), 1)
+            record.pagesWithoutText = pages.count(where: Self.isBlank)
+        }
         var kind = kind
         let title = url.deletingPathExtension().lastPathComponent
         // Only when the file name says nothing. An answer key must never be counted as an exam.
@@ -202,6 +218,48 @@ final class StudyStore {
             throw ImportError.notSaved
         }
         reload()
+        readUnreadImages()
+    }
+
+    /// Also picks up files added before this existed, and ones that were interrupted.
+    func readUnreadImages() {
+        guard readImage != nil else { return }
+        reload()
+        guard imageReading == nil else { return }
+        imageReading = Task {
+            var tried: Set<UUID> = []
+            while let next = documents.first(where: { $0.awaitsImageText && !tried.contains($0.id) }) {
+                tried.insert(next.id)
+                await readImagePages(of: next.id)
+            }
+            imageReading = nil
+        }
+    }
+
+    /// Only pages without any text are read. Each is saved as it comes, so quitting loses nothing.
+    private func readImagePages(of id: UUID) async {
+        guard let readImage else { return }
+        let descriptor = FetchDescriptor<StudyPageRecord>(
+            predicate: #Predicate { $0.documentID == id }, sortBy: [SortDescriptor(\.number)])
+        let blank = ((try? context.fetch(descriptor)) ?? []).filter { Self.isBlank($0.text) }.map(\.number)
+        for number in blank {
+            let text = await readImage(file(for: id), number)
+            // The file may have been removed while the page was read.
+            guard let record = record(id) else { return }
+            guard !Self.isBlank(text),
+                  let page = (try? context.fetch(descriptor))?.first(where: { $0.number == number }) else { continue }
+            page.text = text
+            record.pagesWithoutText = max(0, record.pagesWithoutText - 1)
+            try? context.save()
+            reload()
+        }
+        record(id)?.imagesReadAt = .now
+        try? context.save()
+        reload()
+    }
+
+    private nonisolated static func isBlank(_ text: String) -> Bool {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     func pages(of id: UUID) -> [String] {
@@ -286,7 +344,8 @@ final class StudyStore {
             StudyDocument(id: $0.id, courseKey: $0.courseKey, title: $0.title,
                           pageCount: $0.pageCount, pagesWithoutText: $0.pagesWithoutText,
                           kind: $0.kind.flatMap(MaterialKind.init) ?? .guess(from: $0.title),
-                          isAnalysed: $0.analysedAt != nil)
+                          isAnalysed: $0.analysedAt != nil,
+                          awaitsImageText: readImage != nil && $0.pagesWithoutText > 0 && $0.imagesReadAt == nil)
         }
     }
 

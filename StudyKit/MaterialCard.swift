@@ -85,7 +85,10 @@ struct MaterialCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: document.title).font(.app(13, .medium)).lineLimit(1)
                 Text("Sidor: \(document.pageCount)").font(.app(11)).foregroundStyle(Paint.muted)
-                if document.pagesWithoutText > 0 {
+                if document.awaitsImageText {
+                    Text("Läser text i bilder, sidor kvar: \(document.pagesWithoutText)")
+                        .font(.app(11)).foregroundStyle(Paint.muted)
+                } else if document.pagesWithoutText > 0 {
                     Text("Sidor utan läsbar text: \(document.pagesWithoutText)")
                         .font(.app(11)).foregroundStyle(Paint.warning)
                 }

@@ -1,6 +1,38 @@
 {
   "sourceLanguage" : "sv",
   "strings" : {
+    "Läser text i bilder, sidor kvar: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading text in images, pages left: %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läser text i bilder, sidor kvar: %lld"
+          }
+        }
+      }
+    },
+    "Snø läser fortfarande texten i tentans bilder." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø is still reading the text in the exam's images."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø läser fortfarande texten i tentans bilder."
+          }
+        }
+      }
+    },
     "%@ finns redan i kursen." : {
       "localizations" : {
         "en" : {

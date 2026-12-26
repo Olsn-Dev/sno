@@ -53,7 +53,9 @@ struct GradeView: View {
             ForEach(examFiles) { Text(verbatim: $0.title).tag(UUID?.some($0.id)) }
         }
         .frame(maxWidth: 460)
-        if let file = examFiles.first(where: { $0.id == value.examID }), !file.hasText {
+        if let file = examFiles.first(where: { $0.id == value.examID }), file.awaitsImageText {
+            Text("Snø läser fortfarande texten i tentans bilder.").font(.app(12))
+        } else if let file = examFiles.first(where: { $0.id == value.examID }), !file.hasText {
             Text("Tentan har ingen läsbar text, till exempel för att den är skannad. Skriv in uppgiften själv i stället.")
                 .font(.app(12)).foregroundStyle(Paint.warning)
         } else if value.examID != nil, value.examID.flatMap({ store.exam($0, in: courseKey) }) == nil {

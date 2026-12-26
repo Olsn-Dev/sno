@@ -3,9 +3,10 @@ import PDFKit
 
 enum PageImage {
     /// A page as JPEG, small enough to be cheap to send and large enough to read indices.
-    static func jpeg(of file: URL, page number: Int) -> Data? {
+    static func jpeg(of file: URL, page number: Int,
+                     within size: NSSize = NSSize(width: 1000, height: 1400)) -> Data? {
         guard let page = PDFDocument(url: file)?.page(at: number - 1) else { return nil }
-        let image = page.thumbnail(of: NSSize(width: 1000, height: 1400), for: .mediaBox)
+        let image = page.thumbnail(of: size, for: .mediaBox)
         guard let tiff = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff) else { return nil }
         return bitmap.representation(using: .jpeg, properties: [.compressionFactor: 0.75])
     }
