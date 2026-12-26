@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum MailFilter: CaseIterable {
-    case inbox, unread, starred, school, archived
+    case inbox, unread, starred, school, personal, ads, archived
 
     var title: LocalizedStringKey {
         switch self {
@@ -9,23 +9,33 @@ enum MailFilter: CaseIterable {
         case .unread: "Olästa"
         case .starred: "Stjärnmärkta"
         case .school: "Skola"
+        case .personal: "Privat"
+        case .ads: "Reklam"
         case .archived: "Arkiv"
         }
     }
 
     func matches(_ mail: MailThread) -> Bool {
-        switch self {
-        case .inbox: !mail.archived
-        case .unread: !mail.archived && mail.unread
-        case .starred: !mail.archived && mail.starred
-        case .school: !mail.archived && mail.school
-        case .archived: mail.archived
+        if self == .archived { return mail.archived }
+        if mail.archived || mail.isAd != (self == .ads) { return false }
+        return switch self {
+        case .inbox, .ads, .archived: true
+        case .unread: mail.unread
+        case .starred: mail.starred
+        case .school: mail.school
+        case .personal: !mail.school
         }
+    }
+
+    /// The calm view looks three weeks back, and only at what needs something.
+    static func isCalm(_ mail: MailThread, now: Date = .now) -> Bool {
+        mail.need != nil && !mail.archived && !mail.isAd && now.timeIntervalSince(mail.date) < 21 * 86400
     }
 }
 
 struct InboxView: View {
     @Environment(AppState.self) private var state
+    @Environment(\.openURL) private var openURL
     @State private var filter: MailFilter = .inbox
     @State private var query = ""
     @State private var selection: UUID?
@@ -33,24 +43,49 @@ struct InboxView: View {
 
     var body: some View {
         let visible = state.mails.filter {
-            filter.matches($0) && (query.isEmpty || "\($0.sender) \($0.subject)".localizedCaseInsensitiveContains(query))
+            filter.matches($0) && (!state.mailCalm || MailFilter.isCalm($0)) && (query.isEmpty || "\($0.sender) \($0.subject)".localizedCaseInsensitiveContains(query))
         }
-        let selected = state.mails.first { $0.id == selection } ?? visible.first
+        let selected = visible.first { $0.id == selection } ?? visible.first
         VStack(alignment: .leading, spacing: 16) {
             PageHeader(title: Text("Inkorg"), subtitle: Text("\(state.unreadCount) olästa")) {
+                if state.mailConnected {
+                    PillButton(title: "Lugn", icon: "moon.zzz", style: state.mailCalm ? .dark : .light) {
+                        state.mailCalm.toggle()
+                        filter = .inbox
+                    }
+                    PillButton(title: state.mailLoading ? "Hämtar …" : "Uppdatera", icon: "arrow.clockwise") {
+                        Task { await state.refreshMail(asked: true) }
+                    }
+                }
                 TextField("Sök i mejlen…", text: $query)
                     .textFieldStyle(.plain)
                     .padding(.horizontal, 16).frame(width: 280, height: 40)
                     .background(Paint.surface.opacity(0.5), in: Capsule())
             }
             HStack {
-                CapsulePicker(options: MailFilter.allCases, selection: $filter) { Text($0.title) }
+                // Archiving is not offered for real mail, which Snø only reads.
+                CapsulePicker(options: MailFilter.allCases.filter {
+                    state.mailConnected ? $0 != .archived && !(state.mailCalm && $0 == .ads) : $0 != .ads
+                }, selection: $filter) { Text($0.title) }
                 Spacer()
                 Text("\(visible.count) konversationer").font(.app(13, .medium)).foregroundStyle(Paint.muted)
             }
+            if state.mailConnected, let summary = state.mailSummary {
+                Text(verbatim: summary).font(.app(11)).foregroundStyle(Paint.muted).textSelection(.enabled)
+            }
+            if state.mailConnected, state.unsortedMail > 0, state.mailSorting || state.mailCalm {
+                Text("\(state.unsortedMail) mejl är inte genomgångna än").font(.app(11)).foregroundStyle(Paint.warning)
+            }
+            if state.mailCalm, !state.mailModel.isAvailable() {
+                Text("Apple Intelligence är avstängt, så Lugn går bara på fasta ord och kan missa saker.")
+                    .font(.app(11)).foregroundStyle(Paint.warning)
+            }
+            if let problem = state.mailProblem {
+                Label(problem, systemImage: "exclamationmark.triangle").font(.app(12)).foregroundStyle(Paint.warning)
+            }
             HStack(alignment: .top, spacing: 18) {
                 Card(padding: 10) {
-                    VStack(spacing: 4) {
+                    LazyVStack(spacing: 4) {
                         ForEach(visible) { row($0, selected: $0.id == selected?.id) }
                     }
                 }
@@ -60,9 +95,20 @@ struct InboxView: View {
                 if let selected {
                     reader(selected).entrance(1)
                 } else {
-                    Card { MascotEmpty(pose: .calm, text: "Inga mejl här", size: 100) }
+                    Card {
+                        if !state.mailCalm {
+                            MascotEmpty(pose: .calm, text: "Inga mejl här", size: 100)
+                        } else if state.unsortedMail > 0 {
+                            MascotEmpty(pose: .thinking, text: "Jag är inte klar än", size: 100)
+                        } else {
+                            MascotEmpty(pose: .sleeping, text: "Inget som behöver dig", size: 100)
+                        }
+                    }
                 }
             }
+        }
+        .task(id: selected?.id) {
+            if let id = selected?.id { await state.loadBody(of: id) }
         }
     }
 
@@ -70,7 +116,7 @@ struct InboxView: View {
         Button {
             selection = mail.id
             reply = ""
-            update(mail.id) { $0.unread = false }
+            if mail.source == nil { update(mail.id) { $0.unread = false } }
         } label: {
             HStack(spacing: 10) {
                 Circle().fill(mail.unread ? Paint.accentInk : .clear).frame(width: 7, height: 7)
@@ -87,7 +133,7 @@ struct InboxView: View {
                             .foregroundStyle(mail.starred ? Paint.accentInk : .clear)
                     }
                     Text(mail.subject).font(.app(12, mail.unread ? .semibold : .regular)).lineLimit(1)
-                    Text(mail.messages.last ?? "").font(.app(11)).foregroundStyle(Paint.muted).lineLimit(1)
+                    Text(verbatim: (state.mailCalm ? mail.need?.title : nil) ?? mail.source?.account ?? mail.messages.last ?? "").font(.app(11)).foregroundStyle(Paint.muted).lineLimit(1)
                 }
             }
             .padding(12)
@@ -103,6 +149,16 @@ struct InboxView: View {
                 HStack {
                     Text(mail.subject).font(.app(22, .medium))
                     Spacer()
+                    if let source = mail.source {
+                        if mail.isAd {
+                            PillButton(title: "Inte reklam") { state.markNotAd(mail) }
+                        } else if state.mailCalm {
+                            PillButton(title: "Behöver inget", icon: "checkmark") { state.markHandled(mail) }
+                        }
+                        if let url = MailClient.link(messageID: source.messageId) {
+                            PillButton(title: "Öppna i Mail", icon: "envelope", style: .dark) { openURL(url) }
+                        }
+                    } else {
                     CircleButton(icon: mail.starred ? "star.fill" : "star", label: "Stjärnmärk", size: 36) {
                         update(mail.id) { $0.starred.toggle() }
                     }
@@ -112,6 +168,7 @@ struct InboxView: View {
                     CircleButton(icon: "archivebox", label: "Arkivera", size: 36) {
                         update(mail.id) { $0.archived.toggle() }
                         selection = nil
+                    }
                     }
                 }
                 HStack(spacing: 8) {
@@ -127,7 +184,7 @@ struct InboxView: View {
                         .frame(maxWidth: 640, alignment: .leading)
                 }
                 Spacer(minLength: 30)
-                composer(mail)
+                if mail.source == nil { composer(mail) }
             }
         }
         .frame(minHeight: 540)

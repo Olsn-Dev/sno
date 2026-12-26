@@ -41,7 +41,7 @@ struct OralView: View {
                             Text("Förhöret är klart.").font(.app(13, .medium))
                         } else {
                             TextField("Ditt svar …", text: $answer, axis: .vertical)
-                                .textFieldStyle(.roundedBorder).lineLimit(2...6)
+                                .snoField().lineLimit(2...6)
                             PillButton(title: "Svara", icon: "paperplane", style: .dark, action: reply)
                                 .disabled(store.isBusy(courseKey, "oral"))
                         }
@@ -71,7 +71,7 @@ private struct TopicField: View {
 
     var body: some View {
         HStack {
-            TextField("Område", text: $topic).textFieldStyle(.roundedBorder).frame(maxWidth: 360)
+            TextField("Område", text: $topic).snoField().frame(maxWidth: 360)
             if !topics.isEmpty {
                 Menu("Välj") {
                     ForEach(topics, id: \.self) { name in Button(name) { topic = name } }
@@ -164,10 +164,9 @@ struct PlanView: View {
         let topics = store.topicNames(for: courseKey)
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 16) {
-                DatePicker("Tentadatum", selection: Binding(
+                DateField(label: "Tentadatum", date: Binding(
                     get: { study.examDate ?? .now },
-                    set: { date in store.update(courseKey) { $0.examDate = date } }), displayedComponents: .date)
-                    .fixedSize()
+                    set: { date in store.update(courseKey) { $0.examDate = date } }))
                 Stepper("Minuter per dag: \(study.minutesPerDay)", value: Binding(
                     get: { study.minutesPerDay },
                     set: { minutes in store.update(courseKey) { $0.minutesPerDay = minutes } }), in: 45...360, step: 45)

@@ -1,18 +1,18 @@
 import SwiftUI
 
 enum Page: CaseIterable {
-    case dashboard, courses, inbox, calendar, tasks, integrations, settings, notifications, profile
+    case dashboard, courses, study, inbox, calendar, tasks, settings, notifications, profile
 
-    static let tabs: [Page] = [.dashboard, .courses, .inbox, .calendar, .tasks, .integrations]
+    static let tabs: [Page] = [.dashboard, .courses, .study, .inbox, .calendar, .tasks]
 
     var title: LocalizedStringKey {
         switch self {
         case .dashboard: "Dashboard"
         case .courses: "Kurser"
+        case .study: "Plugg"
         case .inbox: "Inkorg"
         case .calendar: "Kalender"
         case .tasks: "Uppgifter"
-        case .integrations: "Integrationer"
         case .settings: "Inställningar"
         case .notifications: "Notiser"
         case .profile: "Profil"
@@ -28,13 +28,61 @@ final class AppState {
     var overlay: Overlay?
     /// The general Snø's conversation, kept until Snø quits.
     var assistant: [AssistantTurn] = []
-    private(set) var courses: [Course]
+    var courses: [Course]
     var tasks = MockData.tasks()
-    var events = MockData.events()
+    /// Demo or calendar events. Canvas deadlines are added when read, so a calendar refresh cannot drop them.
+    private var baseEvents = MockData.events()
+    var events: [EventItem] {
+        get { canvas == nil ? baseEvents : baseEvents.filter { $0.source != .canvas } + canvasDeadlines }
+        set { baseEvents = newValue }
+    }
     var mails = MockData.mails()
     var services = MockData.services()
     var selectedCourse: String?
-    private let store: CourseStore
+    var showsIntegrations = false
+    /// The two halves of the study page.
+    var studyMode = StudyMode.course
+    let store: CourseStore
+    let mailClient: MailClient
+    var mailConnected = false {
+        didSet { defaults.set(mailConnected, forKey: "mailConnected") }
+    }
+    /// Whether subjects and senders may be sent to Claude. Nil until the student has been asked.
+    var mailToClaude: Bool? {
+        didSet { defaults.set(mailToClaude, forKey: "mailToClaude") }
+    }
+    var mailProblem: String?
+    var mailSummary: String?
+    let mailModel: LocalModel
+    /// Verdicts by message id. Only the verdict is saved, never a subject or a text.
+    var mailSorted: [String: SortedMail] = [:] {
+        didSet { defaults.set(try? JSONEncoder().encode(mailSorted), forKey: "mailSorted") }
+    }
+    /// Senders the student has said are not advertising.
+    var notAdSenders: Set<String> = [] {
+        didSet { defaults.set(Array(notAdSenders), forKey: "notAdSenders") }
+    }
+    /// Messages the student has said need nothing.
+    var handledMail: Set<String> = [] {
+        didSet { defaults.set(Array(handledMail), forKey: "handledMail") }
+    }
+    var mailSorting = false
+    var mailCalm = false
+    /// The student's choice of school or private, by account name. An account not listed is decided by its address.
+    var schoolAccounts: [String: Bool] = [:] {
+        didSet { defaults.set(schoolAccounts, forKey: "schoolAccounts") }
+    }
+    var mailLoading = false
+    var mailRead: Date?
+    let canvasServices: CanvasServices
+    var canvas: CanvasSnapshot?
+    var canvasProblem: String?
+    var canvasSyncing = false
+    var materialCourses: Set<String> = []
+    /// Synced courses the student has removed, which a new sync must not bring back.
+    var dismissedCourses: Set<String> = [] {
+        didSet { defaults.set(Array(dismissedCourses), forKey: "dismissedCourses") }
+    }
     var coursesArePersistent: Bool { store.isPersistent }
 
     // The real calendar.
@@ -62,10 +110,15 @@ final class AppState {
         didSet { defaults.set(calendarToClaude, forKey: "calendarToClaude") }
     }
 
-    init(store: CourseStore? = nil, calendar: CalendarClient? = nil, defaults: UserDefaults? = nil) {
+    init(store: CourseStore? = nil, calendar: CalendarClient? = nil, defaults: UserDefaults? = nil,
+         canvas canvasServices: CanvasServices? = nil, mail: MailClient? = nil,
+         mailModel: LocalModel? = nil) {
         // Tests run inside the app and must not see the student's calendar or settings.
         let testing = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
         calendarClient = calendar ?? (testing ? .none : .apple())
+        mailClient = mail ?? (testing ? .none : .live())
+        self.mailModel = mailModel ?? (testing ? .none : .apple)
+        self.canvasServices = canvasServices ?? (testing ? .none() : .live())
         self.defaults = defaults ?? (testing ? UserDefaults(suiteName: "SnoTests-\(UUID().uuidString)")! : .standard)
         calendarConnected = self.defaults.bool(forKey: "calendarConnected")
         calendarRoles = self.defaults.dictionary(forKey: "calendarRoles") as? [String: String] ?? [:]
@@ -80,8 +133,19 @@ final class AppState {
         let store = store ?? .live()
         self.store = store
         courses = store.courses()
+        dismissedCourses = Set(self.defaults.stringArray(forKey: "dismissedCourses") ?? [])
         // Never demo events once the student has connected their own calendar.
         if calendarConnected { events = [] }
+        mailConnected = self.defaults.bool(forKey: "mailConnected")
+        mailToClaude = self.defaults.object(forKey: "mailToClaude") as? Bool
+        schoolAccounts = self.defaults.dictionary(forKey: "schoolAccounts") as? [String: Bool] ?? [:]
+        mailSorted = self.defaults.data(forKey: "mailSorted")
+            .flatMap { try? JSONDecoder().decode([String: SortedMail].self, from: $0) } ?? [:]
+        notAdSenders = Set(self.defaults.stringArray(forKey: "notAdSenders") ?? [])
+        handledMail = Set(self.defaults.stringArray(forKey: "handledMail") ?? [])
+        if mailConnected { mails = [] }
+        loadCanvasCache()
+        if canvas != nil { reloadCourses() }
     }
 
     #if DEBUG
@@ -90,13 +154,14 @@ final class AppState {
 
     func addCourse(name: String, code: String) {
         guard let key = store.add(name: name, code: code) else { return }
-        courses = store.courses()
+        reloadCourses()
         selectedCourse = key
     }
 
     func deleteCourse(_ key: String) {
+        if key.hasPrefix("canvas:") { dismissedCourses.insert(key) }
         store.delete(key)
-        courses = store.courses()
+        reloadCourses()
         selectedCourse = nil
     }
 
@@ -128,10 +193,10 @@ final class AppState {
         switch page {
         case .dashboard: .greeting(hour: Swedish.calendar.component(.hour, from: .now))
         case .courses: .reading
-        case .inbox: unreadCount > 0 ? .surprised : .welcoming
+        case .inbox: mailCalm ? .sleeping : unreadCount > 0 ? .surprised : .welcoming
         case .calendar: .walking
         case .tasks: openTaskCount > 0 ? .determined : .cheering
-        case .integrations: .running
+        case .study: .determined
         case .settings: .thinking
         case .notifications: .surprised
         case .profile: .calm
@@ -139,7 +204,7 @@ final class AppState {
     }
 
     var openTaskCount: Int { tasks.filter { !$0.done }.count }
-    var unreadCount: Int { mails.filter { $0.unread && !$0.archived }.count }
+    var unreadCount: Int { mails.filter { $0.unread && !$0.archived && !$0.isAd }.count }
 
     func toggleTask(_ id: UUID) {
         guard let index = tasks.firstIndex(where: { $0.id == id }) else { return }
@@ -174,14 +239,14 @@ final class AppState {
 
     func reset() {
         store.restoreDemoCourses()
-        courses = store.courses()
+        reloadCourses()
         tasks = MockData.tasks()
         if calendarConnected {
             Task { await refreshCalendar() }
         } else {
             events = MockData.events()
         }
-        mails = MockData.mails()
+        if !mailConnected { mails = MockData.mails() }
         assistant = []
         services = MockData.services()
     }

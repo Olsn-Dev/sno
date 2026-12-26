@@ -13,8 +13,10 @@ struct OverviewItem: Identifiable, Equatable, Sendable {
     var date: Date?
     var overdue = false
     var allDay = false
-    /// Read from the student's own calendar.
+    /// Read from the student's own calendar or Canvas.
     var fromCalendar = false
+    /// Read from the student's own mail.
+    var fromMail = false
 }
 
 enum Overview {
@@ -51,7 +53,8 @@ enum Overview {
                 deadlines.append((assignment.title, assignment.due))
                 guard assignment.status == .notStarted, assignment.due < end else { continue }
                 items.append(OverviewItem(id: "a\(items.count)", kind: .assignment, title: assignment.title,
-                                          detail: course.name, date: assignment.due, overdue: assignment.due < now))
+                                          detail: course.name, date: assignment.due, overdue: assignment.due < now,
+                                          fromCalendar: course.id.hasPrefix("canvas:")))
             }
         }
         for event in state.events where event.end >= now && event.start < end {
@@ -62,11 +65,11 @@ enum Overview {
             }) { continue }
             items.append(OverviewItem(id: "e\(items.count)", kind: .event, title: event.title, detail: event.location,
                                       date: max(event.start, today), allDay: event.allDay,
-                                      fromCalendar: state.usesRealCalendar))
+                                      fromCalendar: event.source == .canvas ? state.canvas != nil : state.usesRealCalendar))
         }
-        for mail in state.mails where mail.unread && !mail.archived {
+        for mail in state.mails where mail.unread && !mail.archived && !mail.isAd {
             items.append(OverviewItem(id: "m\(items.count)", kind: .mail, title: mail.subject, detail: mail.sender,
-                                      date: mail.date))
+                                      date: mail.date, fromMail: state.mailConnected))
         }
         if let study {
             for course in state.courses {

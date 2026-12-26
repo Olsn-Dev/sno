@@ -58,7 +58,7 @@ struct EventItem: Identifiable {
 }
 
 struct MailThread: Identifiable {
-    let id = UUID()
+    var id = UUID()
     let sender: String
     let subject: String
     var messages: [String]
@@ -67,6 +67,12 @@ struct MailThread: Identifiable {
     var starred = false
     var school = false
     var archived = false
+    /// Set for real mail, which is read only.
+    var source: MailMessage?
+    /// Put away under its own filter. Set by Snø only, nothing is moved in Mail.
+    var isAd = false
+    /// Why the calm view shows it.
+    var need: MailNeed?
 }
 
 struct Service: Identifiable {

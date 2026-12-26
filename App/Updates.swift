@@ -16,7 +16,7 @@ enum Updates {
         [
             String(localized: "Fråga Snø om det du har framför dig. Han finns med på alla sidor."),
             String(localized: "Rätta en uppgift ur en uppladdad tenta, eller hela tentan."),
-            String(localized: "Ditt riktiga schema från Apple Kalender, under Integrationer."),
+            String(localized: "Ditt riktiga schema från Apple Kalender, under Inställningar, Integrationer."),
         ]
     }
 

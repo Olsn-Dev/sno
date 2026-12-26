@@ -94,8 +94,21 @@ struct CoursesView: View {
                 .frame(width: 180)
             }
             .fixedSize(horizontal: false, vertical: true)
-            MaterialCard(courseKey: course.id, courseName: course.name)
-                .id(course.id)
+            Card {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Plugga i kursen").font(.app(20, .medium))
+                        Text("Material, chatt, övningar och tentaträning finns under Plugg.")
+                            .font(.app(12)).foregroundStyle(Paint.muted)
+                    }
+                    Spacer()
+                    PillButton(title: "Öppna Plugg", icon: "sparkles", style: .dark) {
+                        state.selectedCourse = course.id
+                        state.page = .study
+                    }
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
             Card {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Uppgifter").font(.app(20, .medium))

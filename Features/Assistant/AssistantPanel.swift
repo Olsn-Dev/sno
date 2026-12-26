@@ -20,8 +20,8 @@ struct AssistantPanel: View {
                 if !state.assistant.isEmpty { PillButton(title: "Rensa") { state.assistant = [] } }
                 PillButton(title: "Stäng") { state.overlay = nil }
             }
-            Label(state.usesRealCalendar ? "Kalendern är din. Uppgifter, inlämningar och mejl är fortfarande demodata."
-                  : "Bygger på demodata tills kalendern och Canvas är kopplade.", systemImage: "info.circle")
+            Label(state.hasOwnData || state.mailConnected ? "Det du har kopplat är ditt. Uppgifter är fortfarande demodata."
+                  : "Bygger på demodata tills du har kopplat kalendern eller Mail.", systemImage: "info.circle")
                 .font(.app(11)).foregroundStyle(Paint.warning)
             HStack(spacing: 6) {
                 ForEach(Overview.Question.allCases, id: \.self) { question in
@@ -44,20 +44,30 @@ struct AssistantPanel: View {
                 .frame(maxWidth: .infinity)
             }
             .defaultScrollAnchor(.bottom)
-            if held != nil {
+            if let held, needsMailAnswer(held) {
                 Inset {
-                    Text("Får dina kalenderhändelser skickas till Claude när du ställer frågor?").font(.app(13, .medium))
-                    Text("Titel, plats och tid för de närmaste två veckorna. Du kan ändra dig i Inställningar.")
+                    Text("Får mejlens ämnesrader och avsändare skickas till Claude när du frågar om mejl?").font(.app(13, .medium))
+                    Text("Aldrig själva texten. Du kan ändra dig i Inställningar.")
+                        .font(.app(11)).foregroundStyle(Paint.muted)
+                    HStack {
+                        PillButton(title: "Ja, skicka med dem", style: .dark) { decideMail(true) }
+                        PillButton(title: "Nej, utan mejlen") { decideMail(false) }
+                    }
+                }
+            } else if held != nil {
+                Inset {
+                    Text("Får dina händelser och inlämningar skickas till Claude när du ställer frågor?").font(.app(13, .medium))
+                    Text("Titel, plats eller kurs och tid, inte betyg eller anslag. Du kan ändra dig i Inställningar.")
                         .font(.app(11)).foregroundStyle(Paint.muted)
                     HStack {
                         PillButton(title: "Ja, skicka med dem", style: .dark) { decide(true) }
-                        PillButton(title: "Nej, utan kalendern") { decide(false) }
+                        PillButton(title: "Nej, utan dem") { decide(false) }
                     }
                 }
             }
             HStack(spacing: 10) {
                 TextField("Skriv en fråga …", text: $question, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
+                    .snoField()
                     .lineLimit(1...3)
                     .focused($focused)
                     .onSubmit(send)
@@ -142,17 +152,31 @@ struct AssistantPanel: View {
         let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !waiting else { return }
         question = ""
-        if state.usesRealCalendar, state.calendarToClaude == nil {
+        proceed(text)
+    }
+
+    private func needsMailAnswer(_ text: String) -> Bool {
+        state.mailConnected && state.mailToClaude == nil && Assistant.asksAboutMail(text)
+    }
+
+    /// Sends the question, or holds it until the student has answered what may be sent with it.
+    private func proceed(_ text: String) {
+        if needsMailAnswer(text) || state.hasOwnData && state.calendarToClaude == nil {
             held = text
         } else {
+            held = nil
             submit(text)
         }
     }
 
     private func decide(_ share: Bool) {
         state.calendarToClaude = share
-        if let held { submit(held) }
-        held = nil
+        if let held { proceed(held) }
+    }
+
+    private func decideMail(_ share: Bool) {
+        state.mailToClaude = share
+        if let held { proceed(held) }
     }
 
     private func submit(_ text: String) {

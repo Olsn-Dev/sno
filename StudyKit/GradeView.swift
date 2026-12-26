@@ -90,15 +90,15 @@ struct GradeView: View {
                     draft.wrappedValue.part = $0
                     prefill(exam)
                 }))
-                .textFieldStyle(.roundedBorder).frame(width: 100)
+                .snoField().frame(width: 100)
             }
         } else if value.examID == nil {
             Text("Uppgiften").font(.app(13, .semibold))
             TextField("Klistra in eller skriv uppgiften …", text: draft.task, axis: .vertical)
-                .textFieldStyle(.roundedBorder).lineLimit(2...6)
+                .snoField().lineLimit(2...6)
         }
         HStack(spacing: 12) {
-            TextField("Maxpoäng", text: draft.maxPoints).textFieldStyle(.roundedBorder).frame(width: 90)
+            TextField("Maxpoäng", text: draft.maxPoints).snoField().frame(width: 90)
             AnswerKeyPicker(documents: store.documents(for: courseKey), selection: draft.answerKey)
         }
         Text("Din lösning").font(.app(13, .semibold))
@@ -262,7 +262,7 @@ struct WholeExamView: View {
                     warning("Uppgifternas poäng stämmer inte med tentans max, så inget betyg visas.")
                 } else {
                     TextField("Gränser för 3, 4 och 5, till exempel 14 18 21,5", text: $draft.limits)
-                        .textFieldStyle(.roundedBorder).frame(maxWidth: 360)
+                        .snoField().frame(maxWidth: 360)
                 }
             } else if numbers.contains(where: { attempt.results[$0]?.grading.map { $0.points == nil } ?? false }) {
                 Text("En uppgift fick ingen poäng, så ingen totalpoäng visas. Rätta om den, eller välj ett facit.")

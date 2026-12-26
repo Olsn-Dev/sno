@@ -26,10 +26,18 @@ Tidig utveckling. Appen är på svenska.
   frågar GitHub en gång vid start. Så länge repot är privat används din egen inloggning i `gh`
 - Ditt schema från Apple Kalender (bara läsning). Appen kan inte skapa, ändra eller ta bort händelser, och
   händelser skickas till Claude bara om du har sagt ja
+- Canvas (kommer snart): bara läsning, med din egen åtkomsttoken, kurser, inlämningar, betyg, anslag och kursfiler som du väljer.
+  Bara för eget bruk: Canvas regler förbjuder att be andra skapa nycklar åt en app
+- Inkorgarna från Apples Mail-app (bara läsning). Appen raderar, flyttar, markerar och skickar ingenting. Är Mail
+  stängt startas det dolt i bakgrunden, och
+  ämnesrader skickas till Claude bara om du har sagt ja
+- Reklam läggs under en egen flik, och läget Lugn visar bara mejl som verkar behöva något av dig. Sorteringen
+  görs av Apples modell och fasta regler på datorn. Den kan ha fel, och inget flyttas eller raderas
+- Plugg: kursmaterial, chatt, övningar och tentaträning för varje kurs på en sida
 - Småsysslor görs av Apples modell på datorn, som inte drar av din gräns. Den föreslår och letar, men bedömer aldrig
 - Övningstentor, muntlig träning i text, flashcards med repetition, studieplan och begreppskarta
 
-**Det här är fortfarande demodata:** uppgifter, inkorg och notiser, och kalendern tills du har kopplat Apple Kalender.
+**Det här är fortfarande demodata:** uppgifter och notiser, inkorgen tills du har kopplat Mail, kalendern tills du har kopplat Apple Kalender, och kurserna tills Canvas-kopplingen öppnas.
 
 ## Teman
 

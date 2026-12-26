@@ -17,25 +17,43 @@ enum CladeTab: String, CaseIterable {
     }
 }
 
+/// The study page's two halves, each with its own tools.
+enum StudyMode: CaseIterable {
+    case course, exam
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .course: "I kursen"
+        case .exam: "Inför tentan"
+        }
+    }
+
+    var tools: [CladeTab] {
+        switch self {
+        case .course: [.chat, .practice, .cards, .oral, .map]
+        case .exam: [.plan, .exams, .grade]
+        }
+    }
+}
+
 /// Everything Snø does for one course. Opening a tab never calls Claude.
-struct CladeSheet: View {
+struct StudyTools: View {
     let courseKey: String
-    let courseName: String
     let store: StudyStore
-    @Environment(\.dismiss) private var dismiss
+    let mode: StudyMode
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
-    @State private var tab = CladeTab.chat
+    @State private var chosen: [StudyMode: CladeTab] = [:]
 
     var body: some View {
+        let tab = chosen[mode] ?? mode.tools[0]
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Snø · \(courseName)").font(.app(18, .medium)).lineLimit(1)
+                CapsulePicker(options: mode.tools, selection: Binding(get: { tab }, set: { chosen[mode] = $0 })) {
+                    Text($0.title)
+                }
                 Spacer()
                 Text(ClaudeModel.forTask(.chat, preferred: preferred).name).font(.app(11)).foregroundStyle(Paint.muted)
-                PillButton(title: "Stäng") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
             }
-            CapsulePicker(options: CladeTab.allCases, selection: $tab) { Text($0.title) }
             Group {
                 switch tab {
                 case .chat: ChatView(courseKey: courseKey, store: store)
@@ -50,10 +68,6 @@ struct CladeSheet: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .padding(20)
-        .frame(width: 800, height: 660)
-        .foregroundStyle(Paint.ink)
-        .background(Paint.panel)
     }
 }
 

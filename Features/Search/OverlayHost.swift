@@ -101,10 +101,10 @@ struct NewTaskSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Ny uppgift").font(.app(20, .medium))
             TextField("Vad ska göras?", text: $title)
-                .textFieldStyle(.roundedBorder)
+                .snoField()
                 .focused($focused)
                 .onSubmit(save)
-            DatePicker("Senast", selection: $due)
+            DateField(label: "Senast", date: $due, withTime: true)
             HStack {
                 Spacer()
                 PillButton(title: "Avbryt") { state.overlay = nil }
@@ -131,11 +131,11 @@ struct NewCourseSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Ny kurs").font(.app(20, .medium))
             TextField("Kursens namn", text: $name)
-                .textFieldStyle(.roundedBorder)
+                .snoField()
                 .focused($focused)
                 .onSubmit(save)
             TextField("Kurskod (valfri)", text: $code)
-                .textFieldStyle(.roundedBorder)
+                .snoField()
                 .onSubmit(save)
             HStack {
                 Spacer()

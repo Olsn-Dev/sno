@@ -10,7 +10,7 @@ struct SolutionInput: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             TextField("Skriv din lösning, eller bifoga ett foto …", text: $text, axis: .vertical)
-                .textFieldStyle(.roundedBorder)
+                .snoField()
                 .lineLimit(3...8)
             HStack(spacing: 8) {
                 PillButton(title: "Bifoga foto eller PDF", icon: "paperclip") { picking = true }

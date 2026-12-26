@@ -32,9 +32,10 @@ enum Assistant {
     }
 
     static func prompt(question: String, items: [OverviewItem], history: [(String, String)], now: Date,
-                       calendarWithheld: Bool = false) -> String {
+                       calendarWithheld: Bool = false, mailWithheld: Bool = false) -> String {
         var shown = asksAboutMail(question) ? items : items.filter { $0.kind != .mail }
         if calendarWithheld { shown.removeAll(where: \.fromCalendar) }
+        if mailWithheld { shown.removeAll(where: \.fromMail) }
         var lines = ["Now: \(Overview.when(now, now: now))",
                      "The list covers overdue items, the next \(Overview.days) days and later exams.", "<list>"]
         for item in shown {
@@ -46,8 +47,11 @@ enum Assistant {
         }
         lines.append("</list>")
         if calendarWithheld {
-            lines.append("The student has chosen not to share their calendar, so no events are listed. That does not "
-                + "mean there are none: say that you cannot see the calendar.")
+            lines.append("The student has chosen not to share their calendar or Canvas, so nothing from them is listed. "
+                + "That does not mean there is nothing: say that you cannot see them.")
+        }
+        if mailWithheld, asksAboutMail(question) {
+            lines.append("The student has not shared their mail. Say that you cannot see it, not that there is none.")
         }
         if !asksAboutMail(question), items.contains(where: { $0.kind == .mail }) {
             lines.append("There is unread mail that is not in the list. If it may matter, say that the student can ask about mejl.")
@@ -79,6 +83,9 @@ enum Assistant {
 }
 
 extension AppState {
+    /// True when some of what Snø knows was read from a connected service.
+    var hasOwnData: Bool { usesRealCalendar || canvas != nil }
+
     /// Answered by code, at once and without using any of the limit.
     func answer(_ question: Overview.Question, study: StudyStore?, now: Date = .now) {
         let items = Overview.answer(question, from: Overview.items(state: self, study: study, now: now), now: now)
@@ -92,14 +99,15 @@ extension AppState {
             turn.text.map { (turn.question, $0) }
         }
         let items = Overview.items(state: self, study: study, now: now)
-        let withheld = usesRealCalendar && calendarToClaude != true
+        let withheld = hasOwnData && calendarToClaude != true
+        let noMail = mailConnected && mailToClaude != true
         let pending = AssistantTurn(question: question, fromClaude: true)
         assistant.append(pending)
         var result: AssistantTurn
         do {
             // Earlier answers may name events, so they are not repeated once the calendar is not shared.
-            let prompt = Assistant.prompt(question: question, items: items, history: withheld ? [] : history, now: now,
-                                          calendarWithheld: withheld)
+            let prompt = Assistant.prompt(question: question, items: items, history: withheld || noMail ? [] : history, now: now,
+                                          calendarWithheld: withheld, mailWithheld: noMail)
             let reply = try await ask([.text(prompt)], Assistant.system, model)
             result = Assistant.turn(question: question, reply: reply, items: items)
         } catch {

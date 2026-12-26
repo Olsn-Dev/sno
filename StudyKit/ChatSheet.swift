@@ -100,7 +100,7 @@ struct ChatView: View {
             .defaultScrollAnchor(.bottom)
             HStack(spacing: 10) {
                 TextField("Skriv en fråga …", text: $question, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
+                    .snoField()
                     .lineLimit(1...4)
                     .focused($focused)
                     .onSubmit(send)

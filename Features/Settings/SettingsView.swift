@@ -8,7 +8,14 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var state = state
         VStack(alignment: .leading, spacing: 18) {
-            PageHeader(title: Text("Inställningar"), subtitle: Text("Tema, zoom, rörelse och data.")) { EmptyView() }
+            PageHeader(title: Text("Inställningar"), subtitle: Text("Tema, zoom, data och kopplingar.")) {
+                CapsulePicker(options: [false, true], selection: $state.showsIntegrations) {
+                    Text($0 ? "Integrationer" : "Allmänt")
+                }
+            }
+            if state.showsIntegrations {
+                IntegrationsView()
+            } else {
             HStack(alignment: .top, spacing: 18) {
                 Card {
                     VStack(alignment: .leading, spacing: 14) {
@@ -53,9 +60,14 @@ struct SettingsView: View {
             Card {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Data").font(.app(20, .medium))
-                    if state.usesRealCalendar {
-                        Toggle("Skicka kalenderhändelser till Claude när jag frågar Snø", isOn: Binding(
+                    if state.hasOwnData {
+                        Toggle("Skicka kalenderhändelser och inlämningar till Claude när jag frågar Snø", isOn: Binding(
                             get: { state.calendarToClaude == true }, set: { state.calendarToClaude = $0 }))
+                            .font(.app(13))
+                    }
+                    if state.mailConnected {
+                        Toggle("Skicka mejlens ämnesrader och avsändare till Claude när jag frågar om mejl", isOn: Binding(
+                            get: { state.mailToClaude == true }, set: { state.mailToClaude = $0 }))
                             .font(.app(13))
                     }
                     Text("\(state.courses.count) kurser · \(state.tasks.count) uppgifter · \(state.events.count) händelser · \(state.mails.count) mejl")
@@ -68,6 +80,7 @@ struct SettingsView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .entrance(1)
+            }
         }
         .confirmationDialog("Återställ demodata? Dina egna kurser behålls.", isPresented: $confirmReset) {
             Button("Återställ", role: .destructive) { state.reset() }

@@ -6,12 +6,14 @@ struct IntegrationsView: View {
     var body: some View {
         @Bindable var state = state
         VStack(alignment: .leading, spacing: 18) {
-            PageHeader(title: Text("Integrationer"),
-                       subtitle: Text("Apple Kalender är kopplingen som finns. Övriga kort visar demodata.")) { EmptyView() }
+            Text("Apple Kalender och Mail går att koppla. Övriga kort visar demodata.")
+                .font(.app(12)).foregroundStyle(Paint.muted)
             AppleCalendarCard().entrance(0)
+            AppleMailCard().entrance(0)
+            CanvasCard().entrance(0)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: 3), spacing: 18) {
-                // Calendar and TimeEdit are covered by the real card above.
-                ForEach(Array($state.services.filter { !["Apple Kalender", "TimeEdit"].contains($0.wrappedValue.name) }.enumerated()),
+                // Calendar, TimeEdit and Canvas are covered by the real cards above.
+                ForEach(Array($state.services.filter { !["Apple Kalender", "TimeEdit", "Canvas (Studium)", "Gmail", "Microsoft 365", "Outlook"].contains($0.wrappedValue.name) }.enumerated()),
                         id: \.element.id) { index, $service in
                     card($service).entrance(index)
                 }
@@ -61,6 +63,52 @@ struct IntegrationsView: View {
                     PillButton(title: "Synka nu") { service.wrappedValue.lastSynced = .now }
                         .disabled(!item.enabled)
                         .opacity(item.enabled ? 1 : 0.45)
+                }
+            }
+        }
+    }
+}
+
+private struct AppleMailCard: View {
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 14) {
+                    Image(systemName: "envelope").font(.system(size: 20))
+                        .foregroundStyle(Paint.accentOnStrong)
+                        .frame(width: 50, height: 50)
+                        .background(Paint.strong, in: RoundedRectangle(cornerRadius: 15))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Apple Mail").font(.app(15, .semibold))
+                        Text("Inkorgarna från alla konton i Mail. Snø läser bara och skickar ingenting.")
+                            .font(.app(12)).foregroundStyle(Paint.muted)
+                    }
+                    Spacer()
+                    if state.mailConnected {
+                        PillButton(title: "Koppla från") { state.disconnectMail() }
+                    } else {
+                        PillButton(title: state.mailLoading ? "Kopplar …" : "Koppla", style: .dark) {
+                            Task { await state.connectMail() }
+                        }
+                        .disabled(state.mailLoading)
+                    }
+                }
+                if state.mailConnected {
+                    ForEach(state.mailAccounts, id: \.self) { account in
+                        HStack {
+                            Text(verbatim: account).font(.app(13))
+                            Spacer()
+                            CapsulePicker(options: [true, false], selection: Binding(get: { state.isSchool(account: account) },
+                                                                                     set: { state.setSchool($0, account: account) })) {
+                                Text($0 ? "Skola" : "Privat")
+                            }
+                        }
+                    }
+                }
+                if let problem = state.mailProblem {
+                    Label(problem, systemImage: "exclamationmark.triangle").font(.app(12)).foregroundStyle(Paint.warning)
                 }
             }
         }

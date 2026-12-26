@@ -86,6 +86,17 @@ final class CourseStore {
         return key
     }
 
+    /// A course from a service. An existing one is updated, never removed, since uploaded material hangs on the key.
+    func addSynced(key: String, name: String, code: String) {
+        if let record = records().first(where: { $0.key == key }) {
+            record.name = name
+            record.code = code
+        } else {
+            context.insert(CourseRecord(key: key, name: name, code: code))
+        }
+        save()
+    }
+
     func delete(_ key: String) {
         records().filter { $0.key == key }.forEach(context.delete)
         save()

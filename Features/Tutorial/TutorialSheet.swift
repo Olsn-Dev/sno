@@ -10,11 +10,11 @@ struct TutorialSheet: View {
 
     private static let steps = [
         Step(pose: .waving, title: "Hej, jag är Snø!",
-             text: "Här samlar du studierna i ett fönster. Uppgifter, inkorg och notiser visar än så länge exempel."),
+             text: "Här samlar du studierna i ett fönster. Koppla dina konton under Inställningar, Integrationer. Tills dess visas exempel."),
         Step(pose: .reading, title: "Kurser",
-             text: "Lägg till en kurs med Ny kurs. Dra in PDF:er som gamla tentor, anteckningar eller övrigt material. Med Öppna Snø kan du chatta om materialet, få dina lösningar rättade och träna inför tentan."),
+             text: "Lägg till en kurs med Ny kurs. Under Plugg drar du in PDF:er som gamla tentor och anteckningar, chattar om materialet, får dina lösningar rättade och tränar inför tentan."),
         Step(pose: .walking, title: "Kalender",
-             text: "Koppla Apple Kalender under Integrationer. Appen bara läser. Välj en färg för varje kalender, eller dölj den."),
+             text: "Koppla Apple Kalender under Inställningar, Integrationer. Appen bara läser. Välj en färg för varje kalender, eller dölj den."),
         Step(pose: .thinking, title: "Fråga mig",
              text: "Klicka på mig vid rubriken på vilken sida som helst, eller tryck ⌘J. Knapparna svarar direkt utan AI. Frågor du skriver själv skickas till Claude."),
         Step(pose: .running, title: "Genvägar",

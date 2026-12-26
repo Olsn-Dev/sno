@@ -121,7 +121,7 @@ import Testing
         }
         prompts = await sent.prompts
         #expect(prompts.map { $0.contains("HEMLIGT") } == [false, false, true])
-        #expect(prompts[0].contains("cannot see the calendar"))
+        #expect(prompts[0].contains("say that you cannot see them"))
         // The buttons are answered on the Mac and need no consent.
         state.calendarToClaude = false
         state.answer(.ahead, study: nil)

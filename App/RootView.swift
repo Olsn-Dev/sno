@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(AppState.self) private var state
+    @Environment(StudyStore.self) private var study: StudyStore?
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.colorScheme) private var colorScheme
     @State private var keyMonitor: Any?
@@ -27,6 +28,18 @@ struct RootView: View {
         .onAppear { state.showTutorialIfNew() }
         .task { await state.refreshCalendar() }
         .task { await state.checkForUpdate() }
+        .task(id: state.page) { await state.refreshMail() }
+        .onChange(of: state.mailRead) { Task { await state.sortMail() } }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await state.refreshMail() }
+        }
+        .onChange(of: Set(study?.documents.map(\.courseKey) ?? []), initial: true) { _, keys in
+            state.setMaterialCourses(keys)
+        }
+        .task {
+            // Once an hour at the most, and the rest of the time from the last answer.
+            if let synced = state.canvas?.synced, Date.now.timeIntervalSince(synced) > 3600 { await state.syncCanvas() }
+        }
         .onReceive(NotificationCenter.default.publisher(for: CalendarClient.changed).receive(on: RunLoop.main)) { _ in
             Task { await state.refreshCalendar() }
         }
@@ -46,7 +59,7 @@ struct RootView: View {
                 ScrollView {
                     pageView
                         // The week view fills the window. In a very small window it scrolls instead.
-                        .frame(height: state.page == .calendar && state.calendarHeight == .fit
+                        .frame(height: state.page == .study || state.page == .calendar && state.calendarHeight == .fit
                                ? max(viewport.size.height - 6, 540) : nil, alignment: .top)
                         .padding(.bottom, 6)
                         .id(state.page)
@@ -67,10 +80,10 @@ struct RootView: View {
         switch state.page {
         case .dashboard: DashboardView()
         case .courses: CoursesView()
+        case .study: StudyPageView()
         case .inbox: InboxView()
         case .calendar: CalendarPageView()
         case .tasks: TasksView()
-        case .integrations: IntegrationsView()
         case .settings: SettingsView()
         case .notifications: NotificationsView()
         case .profile: ProfileView()
