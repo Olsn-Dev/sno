@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
-    private static let zoomLevels = [0.76, 0.80, 0.85, 0.92, 1.0]
+    private static let zoomLevels = [0.8, 0.9, 1.0, 1.1, 1.2]
     @Environment(AppState.self) private var state
     @State private var confirmReset = false
 
@@ -23,6 +23,9 @@ struct SettingsView: View {
                                 Text($0, format: .percent.precision(.fractionLength(0)))
                             }
                         }
+                        row("Kalenderns höjd", "Hela veckan i fönstret, eller större rader som du scrollar") {
+                            CapsulePicker(options: CalendarHeight.allCases, selection: $state.calendarHeight) { Text($0.name) }
+                        }
                         row("Bakgrundsljus", "Sken och norrsken på himlen") { toggle("Bakgrundsljus", $state.aura) }
                         row("Minska rörelse", "Hoppa över animationerna. Systeminställningen gäller alltid.") {
                             toggle("Minska rörelse", $state.reducedMotion)
@@ -37,6 +40,7 @@ struct SettingsView: View {
                         shortcut("1–9", "Hoppa till sida")
                         shortcut("Esc", "Stäng rutan")
                         shortcut("⌘↩", "Skicka mejl")
+                        PillButton(title: "Visa guiden", icon: "questionmark.circle") { state.overlay = .tutorial }
                     }
                 }
                 .frame(width: 420)
@@ -49,6 +53,11 @@ struct SettingsView: View {
             Card {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Data").font(.app(20, .medium))
+                    if state.usesRealCalendar {
+                        Toggle("Skicka kalenderhändelser till Claude när jag frågar Snø", isOn: Binding(
+                            get: { state.calendarToClaude == true }, set: { state.calendarToClaude = $0 }))
+                            .font(.app(13))
+                    }
                     Text("\(state.courses.count) kurser · \(state.tasks.count) uppgifter · \(state.events.count) händelser · \(state.mails.count) mejl")
                         .font(.app(12)).foregroundStyle(Paint.muted)
                     HStack {

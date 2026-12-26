@@ -18,7 +18,7 @@ targets:
   Sno:
     type: application
     platform: macOS
-    sources: [App, Design, Features, Persistence, Resources, StudyKit]
+    sources: [App, Design, Features, Integrations, Persistence, Resources, StudyKit]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.olsn.sno
@@ -32,7 +32,7 @@ targets:
         CFBundleShortVersionString: "0.1.0"
         CFBundleVersion: "1"
         LSApplicationCategoryType: public.app-category.productivity
-        NSCalendarsFullAccessUsageDescription: Snø visar dina kalenderhändelser och kan skapa nya.
+        NSCalendarsFullAccessUsageDescription: Snø läser dina händelser för att visa schemat. Appen ändrar eller tar inte bort något.
         CFBundleURLTypes:
           - CFBundleURLName: dev.olsn.sno.oauth
             CFBundleURLSchemes: [dev.olsn.sno]

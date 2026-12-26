@@ -18,13 +18,21 @@ struct Card<Content: View>: View {
     }
 }
 
+/// Every page starts with Snø, who can be asked from there, next to the title.
 struct PageHeader<Trailing: View>: View {
+    @Environment(AppState.self) private var state
     let title: Text
     var subtitle: Text?
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 12) {
+            Button { state.overlay = .clade } label: {
+                Mascot(pose: state.mascotPose, size: 92).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(Text("Fråga Snø"))
+            .accessibilityLabel(Text("Fråga Snø"))
             VStack(alignment: .leading, spacing: 4) {
                 title.font(.app(46, .light))
                 subtitle?.font(.app(14)).foregroundStyle(Paint.muted)

@@ -6,6 +6,8 @@ struct AssistantPanel: View {
     @Environment(StudyStore.self) private var study: StudyStore?
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
     @State private var question = ""
+    /// A question held until the student has said whether the calendar may be sent.
+    @State private var held: String?
     @FocusState private var focused: Bool
 
     private var waiting: Bool { state.assistant.contains { $0.text == nil } }
@@ -18,7 +20,8 @@ struct AssistantPanel: View {
                 if !state.assistant.isEmpty { PillButton(title: "Rensa") { state.assistant = [] } }
                 PillButton(title: "Stäng") { state.overlay = nil }
             }
-            Label("Bygger på demodata tills kalendern och Canvas är kopplade.", systemImage: "info.circle")
+            Label(state.usesRealCalendar ? "Kalendern är din. Uppgifter, inlämningar och mejl är fortfarande demodata."
+                  : "Bygger på demodata tills kalendern och Canvas är kopplade.", systemImage: "info.circle")
                 .font(.app(11)).foregroundStyle(Paint.warning)
             HStack(spacing: 6) {
                 ForEach(Overview.Question.allCases, id: \.self) { question in
@@ -41,6 +44,17 @@ struct AssistantPanel: View {
                 .frame(maxWidth: .infinity)
             }
             .defaultScrollAnchor(.bottom)
+            if held != nil {
+                Inset {
+                    Text("Får dina kalenderhändelser skickas till Claude när du ställer frågor?").font(.app(13, .medium))
+                    Text("Titel, plats och tid för de närmaste två veckorna. Du kan ändra dig i Inställningar.")
+                        .font(.app(11)).foregroundStyle(Paint.muted)
+                    HStack {
+                        PillButton(title: "Ja, skicka med dem", style: .dark) { decide(true) }
+                        PillButton(title: "Nej, utan kalendern") { decide(false) }
+                    }
+                }
+            }
             HStack(spacing: 10) {
                 TextField("Skriv en fråga …", text: $question, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
@@ -89,7 +103,7 @@ struct AssistantPanel: View {
                 Image(systemName: icon(item.kind)).frame(width: 16)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: item.title).font(.app(13, .medium))
-                    let when = item.date.map { Overview.when($0, now: .now) }
+                    let when = item.date.map { Overview.when($0, now: .now, allDay: item.allDay) }
                     Text(verbatim: [item.detail, when].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(.app(11)).foregroundStyle(item.overdue ? Paint.warning : Paint.muted)
                 }
@@ -128,6 +142,20 @@ struct AssistantPanel: View {
         let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !waiting else { return }
         question = ""
+        if state.usesRealCalendar, state.calendarToClaude == nil {
+            held = text
+        } else {
+            submit(text)
+        }
+    }
+
+    private func decide(_ share: Bool) {
+        state.calendarToClaude = share
+        if let held { submit(held) }
+        held = nil
+    }
+
+    private func submit(_ text: String) {
         let model = ClaudeModel.forTask(.assistant, preferred: preferred)
         // Without the study store Claude is still asked, just not through its replaceable entry point.
         var ask: Ask = { blocks, system, model in

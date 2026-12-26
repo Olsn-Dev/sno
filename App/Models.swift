@@ -46,12 +46,15 @@ enum TaskSection: CaseIterable {
 enum EventSource: CaseIterable { case timeEdit, appleCalendar, canvas }
 
 struct EventItem: Identifiable {
-    let id = UUID()
+    var id = UUID().uuidString
     let title: String
     let location: String
     let start: Date
     let end: Date
     let source: EventSource
+    var allDay = false
+    /// The colour the student gave its calendar. Nil for demo events.
+    var color: CalendarColor?
 }
 
 struct MailThread: Identifiable {

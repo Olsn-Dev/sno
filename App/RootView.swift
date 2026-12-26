@@ -12,7 +12,7 @@ struct RootView: View {
             SnowBackground(theme: theme, glow: state.aura)
             GeometryReader { geo in
                 // Lay out on a larger canvas and scale it down: the "viewport zoom" setting.
-                let zoom = state.zoom
+                let zoom = state.scale
                 shell
                     .frame(width: geo.size.width / zoom, height: geo.size.height / zoom)
                     .scaleEffect(zoom, anchor: .topLeading)
@@ -24,6 +24,15 @@ struct RootView: View {
         .environment(\.theme, theme)
         .onChange(of: state.theme, initial: true) { NSApp.appearance = state.theme.appearance }
         .onAppear(perform: installKeyMonitor)
+        .onAppear { state.showTutorialIfNew() }
+        .task { await state.refreshCalendar() }
+        .task { await state.checkForUpdate() }
+        .onReceive(NotificationCenter.default.publisher(for: CalendarClient.changed).receive(on: RunLoop.main)) { _ in
+            Task { await state.refreshCalendar() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await state.refreshCalendar() }
+        }
         .onDisappear {
             if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
             keyMonitor = nil
@@ -33,12 +42,17 @@ struct RootView: View {
     private var shell: some View {
         VStack(spacing: 22) {
             TopBar()
-            ScrollView {
-                pageView
-                    .padding(.bottom, 6)
-                    .id(state.page)
+            GeometryReader { viewport in
+                ScrollView {
+                    pageView
+                        // The week view fills the window. In a very small window it scrolls instead.
+                        .frame(height: state.page == .calendar && state.calendarHeight == .fit
+                               ? max(viewport.size.height - 6, 540) : nil, alignment: .top)
+                        .padding(.bottom, 6)
+                        .id(state.page)
+                }
+                .scrollIndicators(.never)
             }
-            .scrollIndicators(.never)
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
         .padding(28)

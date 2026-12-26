@@ -12,6 +12,7 @@ Tidig utveckling. Appen är på svenska.
 
 **Det här fungerar:**
 
+- En kort guide med Snø första gången, som går att öppna igen i Inställningar
 - Kurser som sparas på din Mac
 - Uppladdning av PDF:er som gamla tentor, anteckningar eller övrigt material
 - Chatt med studieläraren **Snø** om kursmaterialet, med källor du kan klicka på
@@ -19,14 +20,16 @@ Tidig utveckling. Appen är på svenska.
 - Tentaanalys: vad gamla tentor har innehållit och hur många poäng det gav
 - Rättning steg för steg, även från ett foto av dina uträkningar. Välj en uppladdad tenta så hämtas uppgiften
   och poängen därifrån, eller rätta hela tentan och se vad den hade gett
-- **Fråga Snø** från alla sidor (⌘J) om vad du har framför dig. Knapparna svaras direkt av appen utan AI.
+- **Fråga Snø** från alla sidor, genom att klicka på maskoten eller trycka ⌘J, om vad du har framför dig. Knapparna svaras direkt av appen utan AI.
   Skrivna frågor skickas till Claude med uppgifter, deadlines och händelser, och mejlrubriker bara om du frågar om mejl
-- Uppdateringsikonen vid namnet visar vad som är nytt och kan ladda ner en nyare version från GitHub. GitHub
-  kontaktas bara när du klickar. Så länge repot är privat används din egen inloggning i `gh`
+- När det finns en nyare version syns en ikon vid namnet, som visar vad som är nytt och kan ladda ner den. Appen
+  frågar GitHub en gång vid start. Så länge repot är privat används din egen inloggning i `gh`
+- Ditt schema från Apple Kalender (bara läsning). Appen kan inte skapa, ändra eller ta bort händelser, och
+  händelser skickas till Claude bara om du har sagt ja
 - Småsysslor görs av Apples modell på datorn, som inte drar av din gräns. Den föreslår och letar, men bedömer aldrig
 - Övningstentor, muntlig träning i text, flashcards med repetition, studieplan och begreppskarta
 
-**Det här är fortfarande demodata:** kalender, uppgifter, inkorg och notiser. Inget hämtas från någon tjänst ännu.
+**Det här är fortfarande demodata:** uppgifter, inkorg och notiser, och kalendern tills du har kopplat Apple Kalender.
 
 ## Teman
 

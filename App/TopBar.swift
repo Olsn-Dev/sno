@@ -8,10 +8,10 @@ struct TopBar: View {
             HStack(spacing: 8) {
                 Mascot(size: 34)
                 Text(verbatim: "Snø").font(.app(19, .bold))
-                UpdateButton()
+                if let release = state.update { UpdateButton(release: release) }
             }
             .padding(.leading, 12)
-            .padding(.trailing, 12)
+            .padding(.trailing, state.update == nil ? 20 : 12)
             .frame(height: 46)
             .background(Paint.surface.opacity(0.8), in: Capsule())
             Spacer(minLength: 8)

@@ -31,19 +31,25 @@ enum Assistant {
         return ["mejl", "mail", "inkorg", "brev"].contains { text.contains($0) }
     }
 
-    static func prompt(question: String, items: [OverviewItem], history: [(String, String)], now: Date) -> String {
-        let shown = asksAboutMail(question) ? items : items.filter { $0.kind != .mail }
+    static func prompt(question: String, items: [OverviewItem], history: [(String, String)], now: Date,
+                       calendarWithheld: Bool = false) -> String {
+        var shown = asksAboutMail(question) ? items : items.filter { $0.kind != .mail }
+        if calendarWithheld { shown.removeAll(where: \.fromCalendar) }
         var lines = ["Now: \(Overview.when(now, now: now))",
                      "The list covers overdue items, the next \(Overview.days) days and later exams.", "<list>"]
         for item in shown {
             var line = "\(item.id) | \(item.kind.rawValue) | \(item.title)"
             if !item.detail.isEmpty { line += " | \(item.detail)" }
-            if let date = item.date { line += " | \(Overview.when(date, now: now))" }
+            if let date = item.date { line += " | \(Overview.when(date, now: now, allDay: item.allDay))" }
             if item.overdue { line += " | OVERDUE" }
             lines.append(line)
         }
         lines.append("</list>")
-        if shown.count < items.count {
+        if calendarWithheld {
+            lines.append("The student has chosen not to share their calendar, so no events are listed. That does not "
+                + "mean there are none: say that you cannot see the calendar.")
+        }
+        if !asksAboutMail(question), items.contains(where: { $0.kind == .mail }) {
             lines.append("There is unread mail that is not in the list. If it may matter, say that the student can ask about mejl.")
         }
         for (question, answer) in history.suffix(2) {
@@ -86,11 +92,14 @@ extension AppState {
             turn.text.map { (turn.question, $0) }
         }
         let items = Overview.items(state: self, study: study, now: now)
+        let withheld = usesRealCalendar && calendarToClaude != true
         let pending = AssistantTurn(question: question, fromClaude: true)
         assistant.append(pending)
         var result: AssistantTurn
         do {
-            let prompt = Assistant.prompt(question: question, items: items, history: history, now: now)
+            // Earlier answers may name events, so they are not repeated once the calendar is not shared.
+            let prompt = Assistant.prompt(question: question, items: items, history: withheld ? [] : history, now: now,
+                                          calendarWithheld: withheld)
             let reply = try await ask([.text(prompt)], Assistant.system, model)
             result = Assistant.turn(question: question, reply: reply, items: items)
         } catch {

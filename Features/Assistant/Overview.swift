@@ -12,6 +12,9 @@ struct OverviewItem: Identifiable, Equatable, Sendable {
     var detail = ""
     var date: Date?
     var overdue = false
+    var allDay = false
+    /// Read from the student's own calendar.
+    var fromCalendar = false
 }
 
 enum Overview {
@@ -58,7 +61,8 @@ enum Overview {
                 calendar.isDate($0.due, inSameDayAs: event.start) && !stems($0.title).isDisjoint(with: stems(event.title))
             }) { continue }
             items.append(OverviewItem(id: "e\(items.count)", kind: .event, title: event.title, detail: event.location,
-                                      date: event.start))
+                                      date: max(event.start, today), allDay: event.allDay,
+                                      fromCalendar: state.usesRealCalendar))
         }
         for mail in state.mails where mail.unread && !mail.archived {
             items.append(OverviewItem(id: "m\(items.count)", kind: .mail, title: mail.subject, detail: mail.sender,
@@ -105,7 +109,7 @@ enum Overview {
     }
 
     /// Such as "tisdag 29 december 13:15, om 3 dagar".
-    static func when(_ date: Date, now: Date) -> String {
+    static func when(_ date: Date, now: Date, allDay: Bool = false) -> String {
         let calendar = Swedish.calendar
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
                                            to: calendar.startOfDay(for: date)).day ?? 0
@@ -117,6 +121,6 @@ enum Overview {
         default: "för \(-days) dagar sedan"
         }
         let day = Swedish.string(date, .dateTime.weekday(.wide).day().month(.wide))
-        return "\(day) \(Swedish.time(date)), \(relative)"
+        return "\(day) \(allDay ? "hela dagen" : Swedish.time(date)), \(relative)"
     }
 }

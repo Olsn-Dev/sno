@@ -16,6 +16,7 @@ struct OverlayHost: View {
                     case .newTask: NewTaskSheet()
                     case .newCourse: NewCourseSheet()
                     case .clade: AssistantPanel()
+                    case .tutorial: TutorialSheet()
                     }
                 }
                 .padding(20)

@@ -5,19 +5,9 @@ struct DashboardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            HStack(alignment: .bottom, spacing: 14) {
-                Button { state.overlay = .clade } label: {
-                    Mascot(pose: .greeting(hour: Swedish.calendar.component(.hour, from: .now)), size: 92)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .help(Text("Fråga Snø"))
-                .accessibilityLabel(Text("Fråga Snø"))
-                PageHeader(title: Text("Hej, \(state.userName)"),
-                           subtitle: Text("Deadlines i veckan: \(state.deadlinesThisWeek). Vi tar en i taget.")) {
-                    PillButton(title: "Fråga Snø", icon: "bubble.left.and.text.bubble.right") { state.overlay = .clade }
-                    PillButton(title: "Ny uppgift", icon: "plus", style: .dark) { state.overlay = .newTask }
-                }
+            PageHeader(title: Text("Hej, \(state.userName)"),
+                       subtitle: Text("Deadlines i veckan: \(state.deadlinesThisWeek). Vi tar en i taget.")) {
+                PillButton(title: "Ny uppgift", icon: "plus", style: .dark) { state.overlay = .newTask }
             }
             KPIRow().entrance(0)
             HStack(alignment: .top, spacing: 18) {

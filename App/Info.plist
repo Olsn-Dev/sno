@@ -34,6 +34,6 @@
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Snø visar dina kalenderhändelser och kan skapa nya.</string>
+	<string>Snø läser dina händelser för att visa schemat. Appen ändrar eller tar inte bort något.</string>
 </dict>
 </plist>

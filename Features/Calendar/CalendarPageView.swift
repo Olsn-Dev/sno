@@ -18,47 +18,55 @@ struct DayHeader: View {
     }
 }
 
-/// Block style encodes the source: white = TimeEdit, dark = Apple Calendar, gold = Canvas.
+/// Demo events are styled by their source. Real ones have the colour of their calendar.
 struct EventStyle {
-    let fill: Paint
-    let text: Paint
+    let fill: AnyShapeStyle
+    let text: AnyShapeStyle
     let name: LocalizedStringKey
 
     static func of(_ source: EventSource) -> EventStyle {
         switch source {
-        case .timeEdit: EventStyle(fill: .inset, text: .ink, name: "TimeEdit")
-        case .appleCalendar: EventStyle(fill: .strong, text: .onStrong, name: "Apple Kalender")
-        case .canvas: EventStyle(fill: .accent, text: .onAccent, name: "Canvas-deadline")
+        case .timeEdit: EventStyle(fill: AnyShapeStyle(Paint.inset), text: AnyShapeStyle(Paint.ink), name: "TimeEdit")
+        case .appleCalendar: EventStyle(fill: AnyShapeStyle(Paint.strong), text: AnyShapeStyle(Paint.onStrong), name: "Apple Kalender")
+        case .canvas: EventStyle(fill: AnyShapeStyle(Paint.accent), text: AnyShapeStyle(Paint.onAccent), name: "Canvas-deadline")
         }
+    }
+
+    static func of(_ event: EventItem) -> EventStyle {
+        guard let color = event.color else { return of(event.source) }
+        return EventStyle(fill: AnyShapeStyle(CalendarColor.Fill(color: color)),
+                          text: AnyShapeStyle(CalendarColor.Text(color: color)), name: "Apple Kalender")
     }
 }
 
 struct EventBlock: View {
     let event: EventItem
     var compact = false
+    /// Too low for two lines.
+    var short = false
 
     var body: some View {
-        let style = EventStyle.of(event.source)
+        let style = EventStyle.of(event)
         VStack(alignment: .leading, spacing: 1) {
-            Text(event.title).font(.app(compact ? 11 : 12, .semibold)).lineLimit(compact ? 1 : 2)
-            Text(verbatim: compact ? Swedish.time(event.start) : "\(Swedish.time(event.start))–\(Swedish.time(event.end)) · \(event.location)")
-                .font(.app(10)).opacity(0.7).lineLimit(1)
+            Text(event.title).font(.app(compact || short ? 11 : 12, .semibold)).lineLimit(compact || short ? 1 : 2)
+            if !short {
+                Text(verbatim: compact ? event.startText : "\(event.timeText) · \(event.location)")
+                    .font(.app(10)).opacity(0.7).lineLimit(1)
+            }
         }
-        .padding(compact ? 7 : 10)
+        .padding(.horizontal, compact || short ? 7 : 10)
+        .padding(.vertical, short ? 1 : compact ? 5 : 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(style.fill, in: RoundedRectangle(cornerRadius: compact ? 11 : 15, style: .continuous))
+        .background(style.fill, in: RoundedRectangle(cornerRadius: compact || short ? 8 : 15, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: compact || short ? 8 : 15, style: .continuous))
         .foregroundStyle(style.text)
         .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
-        .help("\(event.title)\n\(Swedish.time(event.start))–\(Swedish.time(event.end)) · \(event.location)")
+        .help("\(event.title)\n\(event.timeText) · \(event.location)")
         .accessibilityElement(children: .combine)
     }
 }
 
 struct CalendarPageView: View {
-    private static let firstHour = 8
-    private static let lastHour = 19
-    private static let hourHeight: CGFloat = 58
-
     @Environment(AppState.self) private var state
     @State private var offset = 0
 
@@ -66,6 +74,7 @@ struct CalendarPageView: View {
         let anchor = Swedish.calendar.date(byAdding: .weekOfYear, value: offset, to: .now)!
         let week = Swedish.week(of: anchor)
         let count = week.reduce(0) { $0 + state.events(on: $1).count }
+        let hours = DayLayout.hours(for: week.flatMap { DayLayout.slots(state.events(on: $0), on: $0) })
         VStack(alignment: .leading, spacing: 18) {
             PageHeader(title: Text("Schema & deadlines"), subtitle: Text("Händelser den här veckan: \(count)")) {
                 CircleButton(icon: "chevron.left", label: "Förra veckan", size: 38) { offset -= 1 }
@@ -73,13 +82,14 @@ struct CalendarPageView: View {
                 CircleButton(icon: "chevron.right", label: "Nästa vecka", size: 38) { offset += 1 }
             }
             HStack(alignment: .top, spacing: 18) {
-                Card(padding: 20) { grid(week) }.entrance(0)
+                Card(padding: 20) { grid(week, hours) }.entrance(0)
                 upNext.frame(width: 340).entrance(1)
             }
         }
+        .task(id: offset) { await state.refreshCalendar(around: anchor) }
     }
 
-    private func grid(_ week: [Date]) -> some View {
+    private func grid(_ week: [Date], _ hours: Range<Int>) -> some View {
         VStack(spacing: 10) {
             HStack {
                 Text(verbatim: Swedish.string(week[0], .dateTime.month(.wide).year()).capitalized)
@@ -90,63 +100,113 @@ struct CalendarPageView: View {
                 Spacer()
                 Text("Vecka \(Swedish.calendar.component(.weekOfYear, from: week[0]))").font(.app(15, .semibold))
                 Spacer()
-                ForEach(EventSource.allCases, id: \.self) { source in
-                    let style = EventStyle.of(source)
-                    HStack(spacing: 5) {
-                        Circle().fill(style.fill).frame(width: 9, height: 9)
-                        Text(style.name).font(.app(11))
-                    }
-                }
+                legend
             }
             HStack(spacing: 6) {
                 Color.clear.frame(width: 44, height: 1)
                 ForEach(week, id: \.self) { DayHeader(day: $0).frame(maxWidth: .infinity) }
             }
-            HStack(alignment: .top, spacing: 6) {
-                VStack(spacing: 0) {
-                    ForEach(Self.firstHour..<Self.lastHour, id: \.self) { hour in
-                        Text(verbatim: String(format: "%02d:00", hour))
-                            .font(.app(11)).foregroundStyle(Paint.muted)
-                            .frame(width: 44, height: Self.hourHeight, alignment: .topLeading)
+            if week.contains(where: { day in state.events(on: day).contains(where: \.inAllDayRow) }) {
+                HStack(alignment: .top, spacing: 6) {
+                    Text("Heldag").font(.app(10)).foregroundStyle(Paint.muted).frame(width: 44, alignment: .leading)
+                    ForEach(week, id: \.self) { day in
+                        VStack(spacing: 3) {
+                            ForEach(state.events(on: day).filter(\.inAllDayRow)) { event in
+                                let style = EventStyle.of(event)
+                                Text(event.title).font(.app(11, .semibold)).lineLimit(1)
+                                    .padding(.horizontal, 7).padding(.vertical, 3)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .background(style.fill, in: RoundedRectangle(cornerRadius: 9))
+                                    .foregroundStyle(style.text)
+                                    .help(event.title)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
                     }
                 }
-                ForEach(week, id: \.self, content: column)
+            }
+            if let fixed = state.calendarHeight.hourHeight {
+                hourGrid(week, hours, fixed)
+            } else {
+                GeometryReader { geo in hourGrid(week, hours, geo.size.height / CGFloat(hours.count)) }
             }
         }
     }
 
-    /// Height of a time of day, measured from the first visible hour.
-    private func y(_ date: Date) -> CGFloat {
-        let parts = Swedish.calendar.dateComponents([.hour, .minute], from: date)
-        let hours = Double(parts.hour ?? 0) + Double(parts.minute ?? 0) / 60 - Double(Self.firstHour)
-        return CGFloat(min(max(hours, 0), Double(Self.lastHour - Self.firstHour))) * Self.hourHeight
-    }
-
-    private func column(_ day: Date) -> some View {
-        let today = Swedish.calendar.isDateInToday(day)
-        return ZStack(alignment: .top) {
+    private func hourGrid(_ week: [Date], _ hours: Range<Int>, _ height: CGFloat) -> some View {
+        HStack(alignment: .top, spacing: 6) {
             VStack(spacing: 0) {
-                ForEach(Self.firstHour..<Self.lastHour, id: \.self) { _ in
-                    VStack { Divider().opacity(0.5); Spacer() }.frame(height: Self.hourHeight)
+                ForEach(hours, id: \.self) { hour in
+                    // Every other hour is labelled when the rows get low.
+                    Text(verbatim: height >= 24 || hour % 2 == 0 ? String(format: "%02d:00", hour) : "")
+                        .font(.app(11)).foregroundStyle(Paint.muted)
+                        .frame(width: 44, height: height, alignment: .topLeading)
                 }
             }
-            ForEach(state.events(on: day)) { event in
-                EventBlock(event: event)
-                    .frame(height: max(36, y(event.end) - y(event.start) - 3))
-                    .offset(y: y(event.start))
+            ForEach(week, id: \.self) { column($0, hours, height) }
+        }
+    }
+
+    /// The student's own calendars once connected.
+    @ViewBuilder private var legend: some View {
+        if state.usesRealCalendar {
+            ForEach(state.calendars.filter { state.role(of: $0) != .hidden }.prefix(5)) { calendar in
+                HStack(spacing: 5) {
+                    Circle().fill(CalendarColor.Fill(color: state.color(of: calendar))).frame(width: 9, height: 9)
+                    Text(verbatim: calendar.title).font(.app(11)).lineLimit(1)
+                }
+            }
+        } else {
+            ForEach(EventSource.allCases, id: \.self) { source in
+                let style = EventStyle.of(source)
+                HStack(spacing: 5) {
+                    Circle().fill(style.fill).frame(width: 9, height: 9)
+                    Text(style.name).font(.app(11))
+                }
+            }
+        }
+    }
+
+    private func y(_ hour: Double, _ hours: Range<Int>, _ height: CGFloat) -> CGFloat {
+        CGFloat(min(max(hour - Double(hours.lowerBound), 0), Double(hours.count))) * height
+    }
+
+    private func column(_ day: Date, _ hours: Range<Int>, _ height: CGFloat) -> some View {
+        let today = Swedish.calendar.isDateInToday(day)
+        // The end of last night's event can fall before the first hour shown.
+        let slots = DayLayout.slots(state.events(on: day), on: day)
+            .filter { $0.to > Double(hours.lowerBound) && $0.from < Double(hours.upperBound) }
+        return ZStack(alignment: .top) {
+            VStack(spacing: 0) {
+                ForEach(hours, id: \.self) { _ in
+                    VStack(spacing: 0) { Divider().opacity(0.5); Spacer(minLength: 0) }.frame(height: height)
+                }
+            }
+            GeometryReader { geo in
+                ForEach(slots) { slot in
+                    let width = geo.size.width / CGFloat(slot.columns)
+                    // As high as `slots` assumes at the least.
+                    let tall = max(height * 0.75 - 1, y(slot.to, hours, height) - y(slot.from, hours, height) - 3)
+                    EventBlock(event: slot.event, compact: slot.columns > 1, short: tall < 38)
+                        .frame(width: max(0, width - 1), height: tall)
+                        .offset(x: width * CGFloat(slot.column), y: y(slot.from, hours, height))
+                }
             }
             if today {
                 TimelineView(.everyMinute) { context in
+                    let now = DayLayout.hour(context.date)
                     HStack(spacing: 0) {
                         Circle().fill(Color.nowLine).frame(width: 9, height: 9)
                         Rectangle().fill(Color.nowLine).frame(height: 1.5)
                     }
-                    .offset(y: y(context.date) - 4.5)
+                    .offset(y: y(now, hours, height) - 4.5)
+                    .opacity(now >= Double(hours.lowerBound) && now <= Double(hours.upperBound) ? 1 : 0)
                 }
                 .allowsHitTesting(false)
             }
         }
         .frame(maxWidth: .infinity)
+        .frame(height: CGFloat(hours.count) * height)
         .background(today ? Paint.accent.opacity(0.14) : .clear)
     }
 
@@ -164,7 +224,7 @@ struct CalendarPageView: View {
                     HStack(spacing: 14) {
                         VStack(alignment: .leading) {
                             Text(verbatim: Swedish.string(event.start, .dateTime.weekday(.abbreviated)).capitalized).font(.app(13, .semibold))
-                            Text(verbatim: Swedish.time(event.start)).font(.app(11)).foregroundStyle(Paint.muted)
+                            Text(verbatim: event.allDay ? String(localized: "heldag") : Swedish.time(event.start)).font(.app(11)).foregroundStyle(Paint.muted)
                         }
                         .frame(width: 46, alignment: .leading)
                         VStack(alignment: .leading, spacing: 2) {
@@ -172,7 +232,7 @@ struct CalendarPageView: View {
                             Text(event.location).font(.app(11)).foregroundStyle(Paint.muted).lineLimit(1)
                         }
                         Spacer(minLength: 0)
-                        Circle().fill(EventStyle.of(event.source).fill).frame(width: 12, height: 12)
+                        Circle().fill(EventStyle.of(event).fill).frame(width: 12, height: 12)
                     }
                     .padding(12)
                     .background(Paint.inset, in: RoundedRectangle(cornerRadius: 17))
@@ -182,4 +242,9 @@ struct CalendarPageView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
     }
+}
+
+extension EventItem {
+    var startText: String { allDay ? String(localized: "heldag") : Swedish.time(start) }
+    var timeText: String { allDay ? String(localized: "heldag") : "\(Swedish.time(start))–\(Swedish.time(end))" }
 }

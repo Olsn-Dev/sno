@@ -7,9 +7,12 @@ struct IntegrationsView: View {
         @Bindable var state = state
         VStack(alignment: .leading, spacing: 18) {
             PageHeader(title: Text("Integrationer"),
-                       subtitle: Text("Demodata tills tjänsterna kopplas in i kommande milstolpar.")) { EmptyView() }
+                       subtitle: Text("Apple Kalender är kopplingen som finns. Övriga kort visar demodata.")) { EmptyView() }
+            AppleCalendarCard().entrance(0)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: 3), spacing: 18) {
-                ForEach(Array($state.services.enumerated()), id: \.element.id) { index, $service in
+                // Calendar and TimeEdit are covered by the real card above.
+                ForEach(Array($state.services.filter { !["Apple Kalender", "TimeEdit"].contains($0.wrappedValue.name) }.enumerated()),
+                        id: \.element.id) { index, $service in
                     card($service).entrance(index)
                 }
             }
@@ -61,5 +64,117 @@ struct IntegrationsView: View {
                 }
             }
         }
+    }
+}
+
+private struct AppleCalendarCard: View {
+    @Environment(AppState.self) private var state
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 14) {
+                    Image(systemName: "calendar").font(.system(size: 20))
+                        .foregroundStyle(Paint.accentOnStrong)
+                        .frame(width: 50, height: 50)
+                        .background(Paint.strong, in: RoundedRectangle(cornerRadius: 15))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Apple Kalender").font(.app(15, .semibold))
+                        Text("Schemat och dina händelser. Snø läser bara och ändrar ingenting.")
+                            .font(.app(12)).foregroundStyle(Paint.muted)
+                    }
+                    Spacer()
+                    action
+                }
+                if state.usesRealCalendar {
+                    Text("Välj färg för varje kalender, eller dölj den.")
+                        .font(.app(11)).foregroundStyle(Paint.muted)
+                    ForEach(state.calendars) { calendar in CalendarRow(calendar: calendar) }
+                } else if state.calendarClient.access() == .denied {
+                    Text("macOS ger inte Snø åtkomst. Ändra det under Integritet och säkerhet, Kalendrar.")
+                        .font(.app(12)).foregroundStyle(Paint.warning)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var action: some View {
+        if state.usesRealCalendar {
+            PillButton(title: "Koppla från") { state.disconnectCalendar() }
+        } else if state.calendarClient.access() == .denied {
+            PillButton(title: "Öppna Systeminställningar", style: .dark) {
+                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars") { openURL(url) }
+            }
+        } else {
+            PillButton(title: "Koppla", style: .dark) { Task { await state.connectCalendar() } }
+        }
+    }
+}
+
+private struct CalendarRow: View {
+    let calendar: CalendarInfo
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        let role = state.role(of: calendar)
+        let hidden = role == .hidden
+        HStack(spacing: 8) {
+            Text(verbatim: calendar.title).font(.app(13, .medium)).lineLimit(1)
+            Text(verbatim: calendar.account).font(.app(11)).foregroundStyle(Paint.muted).lineLimit(1)
+            Spacer()
+            CalendarColorMenu(calendar: calendar)
+            PillButton(title: "Dold", style: hidden ? .dark : .light) { Task { await state.setColor(nil, of: calendar) } }
+        }
+    }
+}
+
+private struct CalendarColorMenu: View {
+    let calendar: CalendarInfo
+    @Environment(AppState.self) private var state
+    @State private var shown = false
+
+    var body: some View {
+        let selected = state.role(of: calendar) == .hidden ? nil : state.color(of: calendar)
+        Button { shown = true } label: {
+            HStack(spacing: 8) {
+                if let selected { swatch(selected) }
+                Text(verbatim: selected?.name ?? String(localized: "Välj färg")).font(.app(13, .medium))
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
+            }
+            .padding(.horizontal, 14).frame(width: 160, height: 34)
+            .background(Paint.inset, in: Capsule())
+            .overlay(Capsule().strokeBorder(Paint.line))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: "\(calendar.title): \(selected?.name ?? String(localized: "Dold"))"))
+        .popover(isPresented: $shown) {
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(CalendarColor.allCases, id: \.self) { color in
+                    Button {
+                        shown = false
+                        Task { await state.setColor(color, of: calendar) }
+                    } label: {
+                        HStack(spacing: 10) {
+                            swatch(color)
+                            Text(verbatim: color.name).font(.app(13))
+                            Spacer()
+                            if color == selected { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)) }
+                        }
+                        .padding(.horizontal, 10).frame(height: 30)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(8).frame(width: 180)
+        }
+    }
+
+    private func swatch(_ color: CalendarColor) -> some View {
+        Circle().fill(CalendarColor.Fill(color: color)).frame(width: 14, height: 14)
+            .overlay(Circle().strokeBorder(Paint.line))
     }
 }

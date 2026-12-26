@@ -14,8 +14,9 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
-            String(localized: "Fråga Snø om det du har framför dig, från maskoten på översikten eller ⌘J."),
+            String(localized: "Fråga Snø om det du har framför dig. Han finns med på alla sidor."),
             String(localized: "Rätta en uppgift ur en uppladdad tenta, eller hela tentan."),
+            String(localized: "Ditt riktiga schema från Apple Kalender, under Integrationer."),
         ]
     }
 
@@ -108,20 +109,33 @@ enum Updates {
     }
 }
 
-/// The small icon next to the app's name. GitHub is only contacted when it is clicked.
+/// Shown next to the app's name only when there is a newer version.
 struct UpdateButton: View {
+    let release: Release
     @State private var shown = false
 
     var body: some View {
         Button { shown = true } label: {
-            Image(systemName: "arrow.down.circle").font(.system(size: 14))
+            Image(systemName: "arrow.down.circle.fill").font(.system(size: 15))
+                .foregroundStyle(Paint.accentInk)
                 .frame(width: 24, height: 24)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .help(Text("Uppdateringar"))
-        .accessibilityLabel(Text("Uppdateringar"))
-        .popover(isPresented: $shown) { UpdatePanel() }
+        .help(Text("Ny version finns"))
+        .accessibilityLabel(Text("Ny version finns"))
+        .popover(isPresented: $shown) { UpdatePanel(check: .latest(release)) }
+    }
+}
+
+extension AppState {
+    /// Asks GitHub once at launch.
+    func checkForUpdate() async {
+        // Tests run inside the app and stay off the network.
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
+              case .latest(let release) = await Updates.check(),
+              Updates.isNewer(release.version, than: Updates.currentVersion) else { return }
+        update = release
     }
 }
 
