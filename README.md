@@ -57,14 +57,19 @@ The build is ad-hoc signed. `Sno.xcodeproj` is generated from `project.yml` and 
 | `Features/` | One folder per page |
 | `Integrations/` | One folder per service (not started) |
 | `Persistence/` | SwiftData storage |
-| `StudyKit/` | The study tutor: model choice, usage meter and connection test so far |
+| `StudyKit/` | The study tutor: PDF course material, chat with verified citations, model choice and usage meter |
 | `Tests/` | Swift Testing |
 
 ## Clåde
 
 Clåde runs through your own [Claude Code](https://code.claude.com) login (`claude auth login`) and counts
-against your subscription's limits. Snø handles no API key. This is for personal use: distributing an app
+against your subscription's limits. The lightest tasks use Haiku; otherwise Sonnet, or Opus if you choose it. Snø handles no API key. This is for personal use: distributing an app
 that runs on users' subscriptions is not allowed without Anthropic's approval.
+
+A question sends only the relevant pages of that course, as text plus an image of the two best matching ones.
+Claude answers from that material, and Snø checks in code that every quoted passage is on the page it names
+before showing it as a source. Formulas are drawn by a small built-in renderer for the
+common parts of LaTeX; anything it does not understand is shown as written.
 
 ## Sandbox
 

@@ -11,7 +11,21 @@
         }
       }
     },
+    "%@ finns redan i kursen." : {},
     "%@ h" : {},
+    "%@ kunde inte läsas som PDF." : {},
+    "%@ kunde inte sparas." : {},
+    "%@ är lösenordsskyddad." : {},
+    "%@, sida %lld" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, sida %2$lld"
+          }
+        }
+      }
+    },
     "%lld konversationer" : {},
     "%lld kurser · %lld uppgifter · %lld händelser · %lld mejl" : {
       "localizations" : {
@@ -47,6 +61,7 @@
     "Bockar du av här uppdateras även dashboarden." : {},
     "Byta till Opus?" : {},
     "Canvas-deadline" : {},
+    "Citat som inte hittades på sidan och därför tagits bort: %lld" : {},
     "Claude Code hittades inte." : {},
     "Claude Code är inte inloggad. Kör claude auth login i Terminal." : {},
     "Clåde" : {},
@@ -54,6 +69,7 @@
     "Dashboard" : {},
     "Data" : {},
     "Databasen kunde inte öppnas. Ändringar i kurser sparas inte." : {},
+    "De enklaste sakerna körs automatiskt med Haiku 5.5 för att spara på gränsen." : {},
     "Deadlines i veckan" : {},
     "Deadlines i veckan: %lld. Vi tar en i taget." : {},
     "Demodata tills tjänsterna kopplas in i kommande milstolpar." : {},
@@ -61,12 +77,25 @@
     "Export kommer i milstolpe 6." : {},
     "Fokustimer" : {},
     "Framsteg" : {},
+    "Fråga Clåde" : {},
+    "Fråga Clåde · %@" : {},
+    "Fråga något om kursmaterialet." : {},
     "Frågar Claude …" : {},
     "Förra veckan" : {},
     "Försenade" : {},
     "Gäller hela ditt abonnemang, även Claude Code." : {},
-    "Haiku 5.5 (snabbast)" : {},
+    "Haiku 5.5" : {},
     "Hej, %@" : {},
+    "Hittades inte på de %lld av %lld sidor som skickades." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hittades inte på de %1$lld av %2$lld sidor som skickades."
+          }
+        }
+      }
+    },
     "Hoppa till sida" : {},
     "Hoppa över animationerna. Systeminställningen gäller alltid." : {},
     "Hämtar …" : {},
@@ -75,13 +104,17 @@
     "Idag" : {},
     "Imorgon" : {},
     "Inga anslag än" : {},
+    "Inga filer än. Dra hit en PDF eller välj Lägg till PDF." : {},
     "Inga kurser än. Lägg till din första med Ny kurs." : {},
     "Inga mejl här" : {},
     "Inga träffar" : {},
     "Inga uppgifter än" : {},
+    "Ingen källa kunde bekräftas. Lita inte på svaret utan att kontrollera det." : {},
+    "Ingen läsbar text på sidan." : {},
     "Inget här" : {},
     "Inget mer den här veckan" : {},
     "Inget svar från Claude." : {},
+    "Inget svar från Claude. Gränsen kan vara nådd, se Inställningar." : {},
     "Inkorg" : {},
     "Inlämnad" : {},
     "Inlämnat" : {},
@@ -98,10 +131,14 @@
     "Kursens namn" : {},
     "Kurser" : {},
     "Kurskod (valfri)" : {},
+    "Kursmaterial" : {},
     "Lektioner i dag" : {},
     "Lägg till" : {},
+    "Lägg till PDF" : {},
     "Lägg till en uppgift för idag och tryck Retur…" : {},
     "Lägg till uppgift" : {},
+    "Läser in …" : {},
+    "Läser materialet …" : {},
     "Markera som ej klar" : {},
     "Markera som klar" : {},
     "Markera som oläst" : {},
@@ -122,15 +159,31 @@
     "Pausad. Inget synkas förrän du slår på den." : {},
     "Polarnatt" : {},
     "Profil" : {},
+    "Relevanta sidor ur ditt material skickas till Claude. Kontrollera alltid viktiga svar mot källan." : {},
     "Schema & deadlines" : {},
     "Senare" : {},
     "Senast" : {},
     "Senast %@" : {},
+    "Sida %lld" : {},
+    "Sidan kunde inte visas." : {},
+    "Sidor utan läsbar text: %lld" : {},
+    "Sidor: %lld" : {},
     "Sken och norrsken på himlen" : {},
     "Skicka" : {},
     "Skicka mejl" : {},
+    "Skickade sidor: %lld, varav %lld som bild" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Skickade sidor: %1$lld, varav %2$lld som bild"
+          }
+        }
+      }
+    },
     "Skickat" : {},
     "Skola" : {},
+    "Skriv en fråga …" : {},
     "Snø" : {},
     "Snø vaktar" : {},
     "Snø – din læringspartner" : {},
@@ -140,9 +193,12 @@
     "Stjärnmärk" : {},
     "Stjärnmärkta" : {},
     "Studiebelastning" : {},
+    "Studiedatabasen kunde inte öppnas." : {},
     "Stugan" : {},
+    "Stäng" : {},
     "Stäng rutan" : {},
     "Svara" : {},
+    "Svaret finns inte i ditt material." : {},
     "Synka nu" : {},
     "Synkad %@" : {},
     "Synkhälsa" : {},
@@ -150,8 +206,10 @@
     "Sök i mejlen…" : {},
     "Sök kurser, uppgifter, mejl och händelser…" : {},
     "Ta bort" : {},
+    "Ta bort filen" : {},
+    "Ta bort filen?" : {},
     "Ta bort kursen" : {},
-    "Ta bort kursen?" : {},
+    "Ta bort kursen och dess kursmaterial?" : {},
     "Tema och zoom" : {},
     "Tema, zoom, rörelse och data." : {},
     "Testa anslutningen" : {},
@@ -164,6 +222,7 @@
     "Vecka %lld" : {},
     "Veckan" : {},
     "Viktig" : {},
+    "Visa texten" : {},
     "Zoom" : {},
     "schemalagt\nden här veckan" : {},
     "Återställ" : {},

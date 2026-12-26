@@ -63,4 +63,17 @@ import Testing
     @Test func anUnknownReportGivesNoLimits() {
         #expect(ClaudeUsage.parse("Something else") == ClaudeUsage(session: nil, week: nil))
     }
+
+    @Test func theLightestTasksAlwaysUseHaiku() {
+        for preferred in ClaudeModel.allCases {
+            #expect(ClaudeModel.forTask(.connectionTest, preferred: preferred) == .haiku)
+            #expect(ClaudeModel.forTask(.flashcards, preferred: preferred) == .haiku)
+        }
+    }
+
+    @Test func opusIsOnlyUsedWhenChosen() {
+        #expect(ClaudeModel.forTask(.grading, preferred: .sonnet) == .sonnet)
+        #expect(ClaudeModel.forTask(.grading, preferred: .haiku) == .sonnet)
+        #expect(ClaudeModel.forTask(.chat, preferred: .opus) == .opus)
+    }
 }

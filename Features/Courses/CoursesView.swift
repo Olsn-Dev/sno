@@ -4,6 +4,7 @@ struct CoursesView: View {
     @Environment(AppState.self) private var state
 
     @State private var confirmDelete = false
+    @Environment(StudyStore.self) private var study: StudyStore?
 
     var body: some View {
         let course = state.courses.first { $0.id == state.selectedCourse } ?? state.courses.first
@@ -24,9 +25,12 @@ struct CoursesView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .confirmationDialog("Ta bort kursen?", isPresented: $confirmDelete) {
+        .confirmationDialog("Ta bort kursen och dess kursmaterial?", isPresented: $confirmDelete) {
             Button("Ta bort", role: .destructive) {
-                if let course { state.deleteCourse(course.id) }
+                if let course {
+                    study?.deleteAll(courseKey: course.id)
+                    state.deleteCourse(course.id)
+                }
             }
         }
     }
@@ -90,6 +94,8 @@ struct CoursesView: View {
                 .frame(width: 180)
             }
             .fixedSize(horizontal: false, vertical: true)
+            MaterialCard(courseKey: course.id, courseName: course.name)
+                .id(course.id)
             Card {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Uppgifter").font(.app(20, .medium))

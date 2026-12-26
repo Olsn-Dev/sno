@@ -20,7 +20,9 @@ struct CladeSettingsCard: View {
                 Mascot(pose: pose, size: 72)
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Clåde").font(.app(20, .medium))
-                    CapsulePicker(options: ClaudeModel.allCases, selection: selection) { Text($0.name) }
+                    CapsulePicker(options: ClaudeModel.choices, selection: selection) { Text($0.name) }
+                    Text("De enklaste sakerna körs automatiskt med Haiku 5.5 för att spara på gränsen.")
+                        .font(.app(11)).foregroundStyle(Paint.muted)
                     if model == .opus {
                         Label("Opus drar betydligt mer av din användningsgräns.", systemImage: "exclamationmark.triangle")
                             .font(.app(12, .medium)).foregroundStyle(Paint.warning)
@@ -108,7 +110,8 @@ struct CladeSettingsCard: View {
         if case .running = status { return }
         status = .running
         do {
-            let answer = try await ClaudeCLI.locate().ask("Säg hej till en student i en mening.", model: model)
+            let answer = try await ClaudeCLI.locate().ask("Säg hej till en student i en mening.",
+                                                      model: .forTask(.connectionTest, preferred: model))
             status = .answered(answer)
         } catch {
             status = .failed(error as? ClaudeCLI.Failure)

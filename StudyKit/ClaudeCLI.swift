@@ -17,6 +17,11 @@ struct ClaudeCLI: Sendable {
         let authMethod: String
     }
 
+    enum Block: Sendable {
+        case text(String)
+        case jpeg(Data)
+    }
+
     var executable: URL
 
     static func locate(home: URL = .homeDirectory) throws -> ClaudeCLI {
@@ -41,15 +46,35 @@ struct ClaudeCLI: Sendable {
     /// No tools, no MCP servers, no user or project settings and no saved session.
     /// `--bare` must never be added: it ignores the subscription login.
     static func arguments(prompt: String, model: ClaudeModel) -> [String] {
-        ["-p", prompt,
-         "--model", model.rawValue,
+        ["-p", prompt] + flags(model: model, system: "You are Clåde, a study tutor. Answer briefly.")
+    }
+
+    static func flags(model: ClaudeModel, system: String) -> [String] {
+        ["--model", model.rawValue,
          "--output-format", "stream-json", "--verbose",
          "--tools", "",
          "--strict-mcp-config",
          "--setting-sources", "",
          "--disable-slash-commands",
          "--no-session-persistence",
-         "--system-prompt", "You are Clåde, a study tutor. Answer briefly."]
+         "--system-prompt", system]
+    }
+
+    /// One user message as a line of `stream-json`, which is how images are sent.
+    static func message(_ blocks: [Block]) throws -> Data {
+        let content: [[String: Any]] = blocks.map { block in
+            switch block {
+            case .text(let text): ["type": "text", "text": text]
+            case .jpeg(let data):
+                ["type": "image",
+                 "source": ["type": "base64", "media_type": "image/jpeg", "data": data.base64EncodedString()]]
+            }
+        }
+        var line = try JSONSerialization.data(withJSONObject: [
+            "type": "user", "message": ["role": "user", "content": content],
+        ])
+        line.append(0x0A)
+        return line
     }
 
     static func checkAuth(_ data: Data) throws {
@@ -64,14 +89,7 @@ struct ClaudeCLI: Sendable {
         var verified = false
         for line in output.split(separator: "\n") {
             guard let event = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any] else { continue }
-            if event["type"] as? String == "system", event["subtype"] as? String == "init" {
-                let source = event["apiKeySource"] as? String ?? "unknown"
-                guard source == "none" else { throw Failure.notSubscription(source) }
-                let tools = event["tools"] as? [Any] ?? []
-                let servers = event["mcp_servers"] as? [Any] ?? []
-                guard tools.isEmpty, servers.isEmpty else { throw Failure.unsafeSession("tools") }
-                verified = true
-            }
+            if try checkSession(event) { verified = true }
             if event["type"] as? String == "result", event["is_error"] as? Bool != true,
                let result = event["result"] as? String {
                 guard verified else { throw Failure.unsafeSession("init") }
@@ -84,6 +102,24 @@ struct ClaudeCLI: Sendable {
     /// `/usage` is answered locally by Claude Code and uses none of the limits.
     static let usageArguments = ["-p", "/usage", "--output-format", "json", "--tools", "",
                                  "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence"]
+
+    /// True for a correct `init` event, false for other events, and an error for a session set up wrongly.
+    static func checkSession(_ event: [String: Any]) throws -> Bool {
+        guard event["type"] as? String == "system", event["subtype"] as? String == "init" else { return false }
+        let source = event["apiKeySource"] as? String ?? "unknown"
+        guard source == "none" else { throw Failure.notSubscription(source) }
+        let tools = event["tools"] as? [Any] ?? []
+        let servers = event["mcp_servers"] as? [Any] ?? []
+        guard tools.isEmpty, servers.isEmpty else { throw Failure.unsafeSession("tools") }
+        return true
+    }
+
+    func converse(_ blocks: [Block], system: String, model: ClaudeModel) async throws -> String {
+        try Self.checkAuth(try await run(["auth", "status"]))
+        let arguments = ["-p", "--input-format", "stream-json"] + Self.flags(model: model, system: system)
+        let output = try await run(arguments, input: try Self.message(blocks))
+        return try Self.answer(fromStream: String(decoding: output, as: UTF8.self))
+    }
 
     func ask(_ prompt: String, model: ClaudeModel) async throws -> String {
         try Self.checkAuth(try await run(["auth", "status"]))
@@ -100,8 +136,9 @@ struct ClaudeCLI: Sendable {
         return ClaudeUsage.parse(report.result)
     }
 
-    /// Runs in an empty folder so Claude Code picks up no project files.
-    private func run(_ arguments: [String]) async throws -> Data {
+    /// Runs in an empty folder so Claude Code picks up no project files. Stops at once if the session it
+    /// reports is not the expected one.
+    private func run(_ arguments: [String], input: Data? = nil) async throws -> Data {
         let executable = executable
         return try await Task.detached {
             let folder = URL.temporaryDirectory.appending(path: "Clade-\(UUID().uuidString)",
@@ -111,20 +148,49 @@ struct ClaudeCLI: Sendable {
 
             let process = Process()
             let output = Pipe()
+            let stdin = Pipe()
             process.executableURL = executable
             process.arguments = arguments
             process.environment = Self.environment(from: ProcessInfo.processInfo.environment)
             process.currentDirectoryURL = folder
-            process.standardInput = FileHandle.nullDevice
+            process.standardInput = input == nil ? FileHandle.nullDevice : stdin
             process.standardOutput = output
             process.standardError = FileHandle.nullDevice
             try process.run()
 
             let timeout = DispatchWorkItem { process.terminate() }
-            DispatchQueue.global().asyncAfter(deadline: .now() + 90, execute: timeout)
-            let data = output.fileHandleForReading.readDataToEndOfFile()
+            DispatchQueue.global().asyncAfter(deadline: .now() + 180, execute: timeout)
+            defer { timeout.cancel() }
+
+            if let input {
+                let writer = stdin.fileHandleForWriting
+                // A process that exits early must give an error here, not a signal that ends the app.
+                _ = fcntl(writer.fileDescriptor, F_SETNOSIGPIPE, 1)
+                DispatchQueue.global().async {
+                    try? writer.write(contentsOf: input)
+                    try? writer.close()
+                }
+            }
+
+            var data = Data()
+            var checked = 0
+            while true {
+                let chunk = output.fileHandleForReading.availableData
+                if chunk.isEmpty { break }
+                data.append(chunk)
+                while let newline = data[checked...].firstIndex(of: 0x0A) {
+                    if let event = try? JSONSerialization.jsonObject(with: data[checked..<newline]) as? [String: Any] {
+                        do {
+                            _ = try Self.checkSession(event)
+                        } catch {
+                            process.terminate()
+                            throw error
+                        }
+                    }
+                    checked = newline + 1
+                }
+            }
             process.waitUntilExit()
-            timeout.cancel()
             return data
         }.value
     }

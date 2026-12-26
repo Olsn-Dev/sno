@@ -3,11 +3,13 @@ import SwiftUI
 @main
 struct SnoApp: App {
     @State private var state = AppState()
+    @State private var study = StudyStore.live()
 
     var body: some Scene {
         Window("Snø", id: "main") {
             RootView()
                 .environment(state)
+                .environment(study)
                 .environment(\.locale, Swedish.locale)
                 .environment(\.calendar, Swedish.calendar)
                 .environment(\.timeZone, Swedish.timeZone)
