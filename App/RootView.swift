@@ -1,0 +1,93 @@
+import SwiftUI
+
+struct RootView: View {
+    @Environment(AppState.self) private var state
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @State private var keyMonitor: Any?
+
+    var body: some View {
+        ZStack {
+            RoomBackground(aura: state.aura)
+            GeometryReader { geo in
+                // Lay out on a larger canvas and scale it down: the "viewport zoom" setting.
+                let zoom = state.zoom
+                shell
+                    .frame(width: geo.size.width / zoom, height: geo.size.height / zoom)
+                    .scaleEffect(zoom, anchor: .topLeading)
+                    .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+            }
+        }
+        .environment(\.accent, state.accent.color)
+        .environment(\.motionDisabled, state.reducedMotion || systemReduceMotion)
+        .foregroundStyle(Color.ink)
+        .onAppear(perform: installKeyMonitor)
+        .onDisappear {
+            if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
+            keyMonitor = nil
+        }
+    }
+
+    private var shell: some View {
+        VStack(spacing: 22) {
+            TopBar()
+            ScrollView {
+                pageView
+                    .padding(.bottom, 6)
+                    .id(state.page)
+            }
+            .scrollIndicators(.never)
+            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        }
+        .padding(28)
+        .shellGlass()
+        .overlay { OverlayHost() }
+        .padding(.horizontal, 18)
+        .padding(.top, 14)
+        .padding(.bottom, 18)
+    }
+
+    @ViewBuilder private var pageView: some View {
+        switch state.page {
+        case .dashboard: DashboardView()
+        case .courses: CoursesView()
+        case .inbox: InboxView()
+        case .calendar: CalendarPageView()
+        case .tasks: TasksView()
+        case .integrations: IntegrationsView()
+        case .settings: SettingsView()
+        case .notifications: NotificationsView()
+        case .profile: ProfileView()
+        }
+    }
+
+    /// N, 1–9 and Esc without modifiers; ignored while a text field has focus.
+    private func installKeyMonitor() {
+        guard keyMonitor == nil else { return }
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            let code = event.keyCode
+            let characters = event.charactersIgnoringModifiers ?? ""
+            let modified = !event.modifierFlags.intersection([.command, .control, .option]).isEmpty
+            let handled = MainActor.assumeIsolated {
+                handleKey(code: code, characters: characters, modified: modified)
+            }
+            return handled ? nil : event
+        }
+    }
+
+    private func handleKey(code: UInt16, characters: String, modified: Bool) -> Bool {
+        if code == 53, state.overlay != nil {
+            state.overlay = nil
+            return true
+        }
+        if modified || state.overlay != nil || NSApp.keyWindow?.firstResponder is NSTextView { return false }
+        if characters.lowercased() == "n" {
+            state.overlay = .newTask
+            return true
+        }
+        if let digit = Int(characters), (1...Page.allCases.count).contains(digit) {
+            state.page = Page.allCases[digit - 1]
+            return true
+        }
+        return false
+    }
+}

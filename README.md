@@ -1,0 +1,74 @@
+<p align="center">
+  <img src="docs/logo.png" alt="Snø logo: a small snow cloud with a knitted hat and a sword" width="260">
+</p>
+
+<p align="center">A native macOS dashboard that gathers student life in one window.</p>
+
+![The Snø dashboard with demo data](docs/screenshot.jpg)
+
+## Status
+
+Early development. The app has its design and all its pages, and courses are saved on your Mac.
+Everything else is **demo data**: nothing is read from or sent to any service yet. The UI is in Swedish.
+
+## Planned
+
+| Step | What it adds |
+| --- | --- |
+| Calendar | Your schedule from Apple Calendar |
+| Canvas | Courses, assignments, announcements and grades |
+| Study tutor "Clåde" | Chat with your course material, exam analysis, practice exams (AI backend to be decided) |
+| Tasks | TickTick, synced both ways |
+| Mail | Gmail and Microsoft 365 |
+| Look | Colours and mascot from the logo throughout the app |
+
+## Build
+
+Requires macOS 26 or later on Apple Silicon, Xcode 26 or later, and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+```bash
+brew install xcodegen
+```
+
+```bash
+xcodegen generate
+```
+
+```bash
+xcodebuild -project Sno.xcodeproj -scheme Sno -destination 'platform=macOS,arch=arm64' -derivedDataPath build test
+```
+
+```bash
+open build/Build/Products/Debug/Sno.app
+```
+
+The build is ad-hoc signed. `Sno.xcodeproj` is generated from `project.yml` and is not checked in.
+
+## Project layout
+
+| Folder | Contents |
+| --- | --- |
+| `App/` | Entry point, state, models, demo data, shell |
+| `Design/` | Theme, background, glass and reusable components |
+| `Features/` | One folder per page |
+| `Integrations/` | One folder per service (not started) |
+| `Persistence/` | SwiftData storage |
+| `Tests/` | Swift Testing |
+
+## Secrets
+
+Never commit API keys, access tokens or client secrets. Anything a user has to supply is entered in the
+app and stored in the macOS Keychain.
+
+## Design notes
+
+- Only the window shell uses Liquid Glass. Cards and controls are translucent fills, because glass cannot
+  sample other glass.
+- Reduce Transparency and Reduce Motion are respected.
+- The background is drawn in code.
+- `xcodebuild` does not write new strings back to the string catalog. Building in Xcode does.
+
+## License
+
+[Apache License 2.0](LICENSE). The license does not grant permission to use the Snø name or mascot as a
+trademark.

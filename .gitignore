@@ -1,0 +1,23 @@
+# Generated and build output
+*.xcodeproj/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+
+# Secrets must never be committed
+.env*
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+Secrets.xcconfig
+*.local.xcconfig
+.claude/
+
+# Local drafts
+/Cockpit/
+/logo/
+/screenshots/
