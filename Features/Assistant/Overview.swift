@@ -105,7 +105,7 @@ enum Overview {
     /// The first letters of the words that say what a deadline is about.
     private static func stems(_ text: String) -> Set<String> {
         let words = text.lowercased().split { !$0.isLetter }.map(String.init)
-        return Set(words.filter { $0.count > 3 && !$0.hasPrefix("inlämn") && !$0.hasPrefix("uppgift") }
+        return Set(words.filter { $0.count > 3 && !$0.hasPrefix("inlämn") && !$0.hasPrefix("uppgift") && !$0.hasPrefix("assign") && !$0.hasPrefix("submi") }
             .map { String($0.prefix(6)) })
     }
 
@@ -131,13 +131,13 @@ enum Overview {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
                                            to: calendar.startOfDay(for: date)).day ?? 0
         let relative = switch days {
-        case 0: "i dag"
-        case 1: "i morgon"
-        case -1: "i går"
-        case 2...: "om \(days) dagar"
-        default: "för \(-days) dagar sedan"
+        case 0: String(localized: "i dag")
+        case 1: String(localized: "i morgon")
+        case -1: String(localized: "i går")
+        case 2...: String(localized: "om \(days) dagar")
+        default: String(localized: "för \(-days) dagar sedan")
         }
         let day = Swedish.string(date, .dateTime.weekday(.wide).day().month(.wide))
-        return "\(day) \(allDay ? "hela dagen" : Swedish.time(date)), \(relative)"
+        return "\(day) \(allDay ? String(localized: "hela dagen") : Swedish.time(date)), \(relative)"
     }
 }

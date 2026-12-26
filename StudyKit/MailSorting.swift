@@ -54,10 +54,11 @@ struct MailVerdict: Codable, Sendable, Equatable {
             } else if mentions(["deadline", "sista dag", "sista datum", "förläng", "senast ", "due date", "due "]) {
                 .deadline
             } else if mentions(["flyttad", "flyttas", "flyttats", "ny sal", "ny tid", "i stället för", "istället för",
-                                "rescheduled", "postponed"]) {
+                                "rescheduled", "postponed", "moved to", "new room", "new time", "instead of"]) {
                 .change
             } else if !isAutomated(sender) && mentions(["?", "kan du", "kan ni", "svara", "återkom", "anmäl",
-                                                        "du måste", "du behöver skicka", "please reply", "let me know"])
+                                                        "du måste", "du behöver skicka", "please reply", "let me know",
+                                                        "can you", "could you", "please respond", "sign up"])
                         && !mentions(["behöver inte göra något", "går inte att svara"]) {
                 .answer
             } else {

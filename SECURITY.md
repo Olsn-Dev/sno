@@ -1,7 +1,7 @@
-# Säkerhet
+# Security
 
-Hittar du ett säkerhetsproblem, rapportera det privat under **Security → Report a vulnerability** i repot, inte
-som ett vanligt ärende. Bifoga aldrig riktiga nycklar, token eller personuppgifter.
+If you find a security problem, report it privately under **Security → Report a vulnerability** in the repository,
+not as an ordinary issue. Never attach real keys, tokens or personal data.
 
-Checka aldrig in API-nycklar, åtkomsttoken eller klienthemligheter. Allt en användare behöver ange skrivs in i
-appen och sparas i macOS nyckelring.
+Never commit API keys, access tokens or client secrets. Everything a user needs to enter is typed into the app and
+stored in the macOS Keychain.

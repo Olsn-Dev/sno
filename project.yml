@@ -39,9 +39,9 @@ targets:
       properties:
         CFBundleDisplayName: $(APP_NAME)
         CFBundleName: $(APP_NAME)
-        CFBundleDevelopmentRegion: sv
-        CFBundleShortVersionString: "0.1.5"
-        CFBundleVersion: "6"
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: "0.1.6"
+        CFBundleVersion: "7"
         LSApplicationCategoryType: public.app-category.productivity
         NSCalendarsFullAccessUsageDescription: Snø läser dina händelser för att visa schemat. Appen ändrar eller tar inte bort något.
         NSAppleEventsUsageDescription: Snø läser dina inkorgar i Mail för att visa dem. Appen raderar, flyttar eller skickar ingenting.
@@ -69,3 +69,6 @@ schemes:
         Sno: all
     test:
       targets: [SnoTests]
+      # The tests check Swedish wording, whatever language the Mac is set to.
+      language: sv
+      region: SE

@@ -46,10 +46,7 @@ struct ProfileView: View {
             Card {
                 HStack(spacing: 16) {
                     Avatar(name: NSFullUserName(), size: 64)
-                    VStack(alignment: .leading) {
-                        Text(verbatim: NSFullUserName()).font(.app(24, .light))
-                        Text("Uppsala universitet").font(.app(13)).foregroundStyle(Paint.muted)
-                    }
+                    Text(verbatim: NSFullUserName()).font(.app(24, .light))
                 }
             }
             .fixedSize(horizontal: false, vertical: true)

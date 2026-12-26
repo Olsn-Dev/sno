@@ -62,9 +62,9 @@ struct GradingView: View {
             AnswerText(text: grading.summary)
             ForEach(Array(grading.steps.enumerated()), id: \.offset) { _, step in
                 HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: icon(step.status)).accessibilityLabel(Text(verbatim: step.status.rawValue))
+                    Image(systemName: icon(step.status)).accessibilityLabel(Text(verbatim: step.status.label))
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: step.status.rawValue.capitalized).font(.app(11, .bold))
+                        Text(verbatim: step.status.label).font(.app(11, .bold))
                         AnswerText(text: step.text, size: 12)
                     }
                 }

@@ -10,6 +10,8 @@ struct SnoApp: App {
         // A chosen backup is put in place before anything opens the data. Not under tests.
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
             Backup(folder: AppIdentity.folder).applyPendingRestore(defaults: .standard)
+            // Before the first translated text is read.
+            AppLanguage.keepSwedishForEarlierUsers()
             UNUserNotificationCenter.current().delegate = ReminderPresenter.shared
         }
         _state = State(initialValue: AppState())

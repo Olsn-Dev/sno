@@ -1,24 +1,8 @@
-# Bidra
+# Contributing
 
-Förslag, felrapporter och pull requests är välkomna, på svenska eller engelska.
+Suggestions, bug reports and pull requests are welcome, in English or Swedish.
 
-## Villkor för bidrag
-
-Snø är gratis för icke-kommersiell användning, och Olsn-Dev får även sälja appen eller licensiera den
-kommersiellt. För att det ska vara möjligt godkänner du följande när du skickar in kod, text, bilder eller
-andra bidrag till det här repot:
-
-1. Du behåller upphovsrätten till ditt bidrag.
-2. Du ger Olsn-Dev en evig, världsomfattande, oåterkallelig, avgiftsfri och icke-exklusiv licens att använda,
-   kopiera, ändra, sprida, vidarelicensiera och sälja ditt bidrag, på vilka villkor som helst, även
-   kommersiella. Det omfattar också en licens till de patent du har som bidraget annars skulle göra intrång i.
-3. Bidraget är ditt eget arbete, eller så har du rätt att lämna det på de här villkoren.
-4. Du får inte betalt för det om vi inte skriftligen kommer överens om något annat.
-
-Godkänn villkoren genom att kryssa i rutan i din pull request.
-
-<details>
-<summary>Engelsk originaltext (gäller om texterna skiljer sig åt)</summary>
+## Terms for contributions
 
 Snø is free for noncommercial use, and Olsn-Dev may also sell it or license it commercially. To keep that
 possible, by submitting code, text, artwork or any other contribution to this repository you agree that:
@@ -30,9 +14,10 @@ possible, by submitting code, text, artwork or any other contribution to this re
 3. The contribution is your own work, or you have the right to submit it under these terms.
 4. You are not paid for it unless we agree otherwise in writing.
 
-</details>
+Accept the terms by ticking the box in your pull request.
 
-## Innan du öppnar en pull request
+## Before you open a pull request
 
-- Bygg och kör testerna enligt [README](README.md).
-- Checka aldrig in API-nycklar, åtkomsttoken eller klienthemligheter.
+- Build and run the tests as described in the [README](README.md).
+- Text shown in the app needs both Swedish and English in `Resources/Localizable.xcstrings`.
+- Never commit API keys, access tokens or client secrets.

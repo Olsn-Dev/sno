@@ -69,7 +69,7 @@ private struct KPIRow: View {
                 number(Text(state.tasks.filter { $0.isOverdue(at: .now) }.count, format: .number), "Försenade", "flag")
             }
             number(Text(state.openTaskCount, format: .number), "Öppna uppgifter", "checklist")
-            number(Text("\(state.classHours(on: .now).formatted(.number.precision(.fractionLength(0...1)))) h"), state.countsLessons ? "Lektioner i dag" : "Bokat i dag", "clock")
+            number(Text("\(state.classHours(on: .now).formatted(.number.precision(.fractionLength(0...1)).locale(Swedish.locale))) h"), state.countsLessons ? "Lektioner i dag" : "Bokat i dag", "clock")
         }
     }
 

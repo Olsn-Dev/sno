@@ -1,69 +1,73 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.jpg">
-    <img src="docs/hero-light.jpg" alt="Snø, din læringspartner: studentlivet i ett fönster. Ett snömoln med mössa och svärd bredvid appens översikt.">
+    <img src="docs/hero-light.jpg" alt="Snø: student life in one window. A snow cloud with a beanie and a sword next to the app's dashboard.">
   </picture>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/macOS-26%2B-1A2340?style=flat-square" alt="macOS 26 eller senare">
+  <img src="https://img.shields.io/badge/macOS-26%2B-1A2340?style=flat-square" alt="macOS 26 or later">
   <img src="https://img.shields.io/badge/Apple_Silicon-arm64-1A2340?style=flat-square" alt="Apple Silicon">
   <img src="https://img.shields.io/badge/Swift-6-1A2340?style=flat-square" alt="Swift 6">
-  <img src="https://img.shields.io/badge/licens-PolyForm_NC-98C3EC?style=flat-square" alt="Licens: PolyForm Noncommercial">
+  <img src="https://img.shields.io/badge/license-PolyForm_NC-98C3EC?style=flat-square" alt="License: PolyForm Noncommercial">
 </p>
 
-**Snø** är en macOS-app som samlar schema, uppgifter, mejl och tentaplugg på ett ställe, med en studielärare som
-svarar utifrån ditt eget kursmaterial. Appen är på svenska och under tidig utveckling.
+**Snø** is a macOS app that brings your schedule, tasks, email and exam revision into one place, with a study tutor
+that answers from your own course material. The app speaks English and Swedish and is in early development.
 
-[Ladda ner](#ladda-ner) · [Bygg själv](#bygg-själv) · [Så hanteras dina uppgifter](docs/integritet.md)
+[Download](#download) · [Build it yourself](#build-it-yourself) · [How your data is handled](docs/privacy.md)
 
-![Översikten med kursframsteg, studiebelastning, fokustimer, veckans schema och dagens uppgifter. Demodata.](docs/dashboard.png)
+![The dashboard with study load, focus timer, the week's schedule and today's tasks. Demo data.](docs/dashboard.png)
 
-## Det här kan Snø
+## What Snø does
 
 | | |
 | --- | --- |
-| **Fokus** | Fokustimer med Pomodoro, 52/17, 90/20 eller egna tider, med fokustid per kurs. |
-| **Notiser** | Påminnelse kvällen före deadlines och tentor. |
-| **Säkerhetskopia** | Spara kurser, filer och uppgifter i en fil och återställ den senare. |
-| **Uppgifter** | Skriv "CAD ska in på torsdag" så tolkas datumet. Läs in kurser och uppgifter från en skärmbild, få förslag från schemat och synka med TickTick. |
-| **Kurser** | Varje kurs samlar sina uppgifter och filer. |
-| **Schema** | Ditt schema från Apple Kalender, bara läsning. Klicka på en aktivitet för att se mer. |
-| **Mejl** | Inkorgarna från Apples Mail, bara läsning. Reklam läggs för sig och läget Lugn visar bara det som verkar behöva dig. |
-| **Plugg** | Chatt om ditt kursmaterial med källor, tentaanalys, rättning steg för steg, övningstentor, flashcards och studieplan. |
-| **Snø** | Fråga maskoten från vilken sida som helst (⌘J). |
+| **Focus** | A focus timer with Pomodoro, 52/17, 90/20 or your own times, and focus time per course. |
+| **Notifications** | An optional reminder the evening before deadlines and exams. |
+| **Backup** | Save courses, files and tasks to one file and restore it later. |
+| **Tasks** | Type "CAD due Thursday" and the date is read. Import courses and tasks from a screenshot, get suggestions from your schedule and sync with TickTick. |
+| **Courses** | Each course collects its tasks and files. |
+| **Schedule** | Your schedule from Apple Calendar, read only. Click an event to see more. |
+| **Email** | The inboxes of Apple Mail, read only. Promotions are set aside, and Calm shows only what seems to need you. |
+| **Study** | Chat about your course material with sources, exam analysis, step by step grading, mock exams, flashcards and a study plan. |
+| **Snø** | Ask the mascot from any page (⌘J). |
 
-![Uppgiftssidan med försenade, dagens och kommande uppgifter. Demodata.](docs/tasks.png)
+![The tasks page with overdue, today's and upcoming tasks. Demo data.](docs/tasks.png)
 
-Canvas är byggt men avstängt ("kommer snart"). En egen mejlklient är en tanke för senare.
+A Canvas connection is built but switched off ("coming soon"). An email client of its own is an idea for later.
 
-## Ladda ner
+## Download
 
-1. Hämta `Sno-<version>.dmg` under [Releases](../../releases/latest), öppna den och dra **Sno** till Program.
-2. Appen är inte notariserad av Apple, så macOS stoppar den första gången. Öppna **Systeminställningar →
-   Integritet och säkerhet** och välj **Öppna ändå**.
+1. Get `Sno-<version>.dmg` under [Releases](../../releases/latest), open it and drag **Sno** to Applications.
+2. The app is not notarized by Apple, so macOS stops it the first time. Open **System Settings → Privacy &
+   Security** and choose **Open Anyway**.
 
-När en ny version finns syns en ikon vid namnet. **Uppdatera och starta om** hämtar den, kontrollerar att filen
-stämmer med den publicerade och byter ut appen.
+When there is a new version, an icon appears next to the name. **Update and restart** downloads it, checks that the
+file matches the published one and replaces the app.
 
-Kräver macOS 26 eller senare på Apple Silicon. Studieläraren kräver dessutom
-[Claude Code](https://code.claude.com), inloggad med ditt eget abonnemang.
+Requires macOS 26 or later on Apple Silicon. The study tutor also requires
+[Claude Code](https://code.claude.com), logged in with your own subscription.
 
-## Bra att veta
+## Language
 
-- Det du frågar studieläraren om skickas till Claude. Händelser och mejlrubriker skickas bara om du har sagt ja.
-- Appen körs **utan sandlåda**, eftersom den startar din egen installation av Claude Code. Den har samma åtkomst
-  till dina filer som andra vanliga appar. Claude startas utan verktyg.
-- Studieläraren kan ha fel. Kontrollera det som är viktigt.
-- Studieläraren startar den oförändrade Claude Code som du själv har loggat in i. Snø hanterar varken din
-  inloggning eller någon nyckel. Anthropics villkor begränsar hur andras appar får använda abonnemang, och det är
-  inte bekräftat att de tillåter att en app som denna sprids. Snø hör inte ihop med Anthropic.
+The app follows the language of your Mac. You can choose English or Swedish under **Settings → Theme and zoom**.
 
-Mer om vad som lagras och skickas: [docs/integritet.md](docs/integritet.md).
+## Good to know
 
-## Bygg själv
+- What you ask the study tutor is sent to Claude. Events and email subjects are only sent if you have said yes.
+- The app runs **without a sandbox**, because it starts your own installation of Claude Code. It has the same access
+  to your files as other ordinary apps. Claude is started without tools.
+- The study tutor can be wrong. Check what matters.
+- The study tutor starts the unmodified Claude Code that you have logged in to yourself. Snø handles neither your
+  login nor any key. Anthropic's terms limit how other people's apps may use a subscription, and it is not confirmed
+  that they allow an app like this to be distributed. Snø is not affiliated with Anthropic.
 
-Kräver Xcode 26 eller senare och [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+More about what is stored and sent: [docs/privacy.md](docs/privacy.md).
+
+## Build it yourself
+
+Requires Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```bash
 brew install xcodegen
@@ -72,29 +76,27 @@ xcodebuild -project Sno.xcodeproj -scheme Sno -destination 'platform=macOS,arch=
 open build/Build/Products/Debug/Sno.app
 ```
 
-Ett vanligt bygge heter **Snø-test** och har egna inställningar och data, så att det aldrig rör den installerade
-appen. Lägg till `-configuration Release` för att bygga den riktiga.
+An ordinary build is called **Snø-test** and has its own settings and data, so that it never touches the installed
+app. Add `-configuration Release` to build the real one.
 
-## Mappar
+## Folders
 
-| Mapp | Innehåll |
+| Folder | Contents |
 | --- | --- |
-| `App/` | Start, tillstånd, modeller och fönsterskal |
-| `Design/` | Tema, bakgrund och återanvändbara komponenter |
-| `Features/` | En mapp per sida |
-| `Integrations/` | Canvas, TickTick och Mail |
-| `Persistence/` | Lagring av kurser och uppgifter |
-| `StudyKit/` | Studieläraren och tolkningen av text och skärmbilder |
+| `App/` | Launch, state, models and the window shell |
+| `Design/` | Theme, background and reusable components |
+| `Features/` | One folder per page |
+| `Integrations/` | Canvas, TickTick and Mail |
+| `Persistence/` | Storage of courses and tasks |
+| `StudyKit/` | The study tutor and the reading of text and screenshots |
 | `Tests/` | Swift Testing |
+| `site/` | The landing page |
 
-Kod och kommentarer skrivs på engelska.
+## Contributing and license
 
-## Bidra och licens
+Suggestions and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Report security problems
+as described in [SECURITY.md](SECURITY.md).
 
-Förslag och pull requests är välkomna. Läs [CONTRIBUTING.md](CONTRIBUTING.md) först. Säkerhetsproblem rapporteras
-enligt [SECURITY.md](SECURITY.md).
-
-[PolyForm Noncommercial 1.0.0](LICENSE). Du får använda, ändra och dela Snø för icke-kommersiella ändamål, så som
-licensen definierar dem. Försäljning och annan kommersiell användning kräver en separat licens från Olsn-Dev.
-Licensen ger inte rätt att använda namnet Snø eller maskoten som varumärke. Licenstexten på engelska är den som
-gäller.
+[PolyForm Noncommercial 1.0.0](LICENSE). You may use, change and share Snø for noncommercial purposes, as the license
+defines them. Selling it and other commercial use require a separate license from Olsn-Dev. The license does not
+grant the right to use the name Snø or the mascot as a trademark.

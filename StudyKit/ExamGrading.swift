@@ -96,7 +96,7 @@ enum ExamGrading {
         guard let date = exam.title.firstMatch(of: /\d{4}-?\d{2}-?\d{2}/).map({ $0.0.filter(\.isNumber) }) else { return nil }
         return documents.first { document in
             let name = document.title.precomposedStringWithCanonicalMapping.lowercased()
-            return document.id != exam.id && (name.contains("facit") || name.contains("lösning"))
+            return document.id != exam.id && MaterialKind.namesAnswerKey(name)
                 && name.filter(\.isNumber).contains(date)
         }?.id
     }

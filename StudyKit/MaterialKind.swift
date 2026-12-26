@@ -14,12 +14,12 @@ enum MaterialKind: String, CaseIterable, Sendable {
 
     static func namesAnswerKey(_ title: String) -> Bool {
         let name = title.precomposedStringWithCanonicalMapping.lowercased()
-        return ["facit", "lösning", "losning", "solution"].contains { name.contains($0) }
+        return ["facit", "lösning", "losning", "solution", "answer key", "answers"].contains { name.contains($0) }
     }
 
     static func readsLikeExam(_ firstPage: String) -> Bool {
         let start = String(firstPage.prefix(600)).precomposedStringWithCanonicalMapping.lowercased()
-        return !namesAnswerKey(start) && ["tentamen", "tentaskrivning", "dugga i "].contains { start.contains($0) }
+        return !namesAnswerKey(start) && ["tentamen", "tentaskrivning", "dugga i ", "examination", "final exam", "midterm", "written exam"].contains { start.contains($0) }
     }
 
     /// A guess from the file name, for dropped files and files added before there were kinds.

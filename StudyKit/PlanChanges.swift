@@ -73,14 +73,15 @@ enum PlanText {
     }
 
     private static let weekdays = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"]
+    private static let englishWeekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
 
     static func read(_ text: String, topics: [String], now: Date = .now, calendar: Calendar = Swedish.calendar) -> Reading {
-        var sentence = text.lowercased()
+        var sentence = text.lowercased().replacingOccurrences(of: "’", with: "'")
         // A topic may itself hold "och", so the names are set aside before the sentence is split.
         for (index, topic) in topics.enumerated().sorted(by: { $0.element.count > $1.element.count }) {
             sentence = sentence.replacingOccurrences(of: topic.lowercased(), with: "§\(index)§")
         }
-        for separator in [" och ", ", ", ". ", " samt "] {
+        for separator in [" och ", " and ", ", ", ". ", " samt "] {
             sentence = sentence.replacingOccurrences(of: separator, with: "\n")
         }
         var reading = Reading()
@@ -88,33 +89,36 @@ enum PlanText {
         for clause in sentence.split(separator: "\n").map({ $0.trimmingCharacters(in: CharacterSet(charactersIn: " .!")) })
         where !clause.isEmpty {
             func has(_ pattern: String) -> Bool { clause.range(of: pattern, options: .regularExpression) != nil }
-            if has("^(jag har )?missat|börja om|lägg om planen") {
+            if has("^(jag har )?missat|börja om|lägg om planen|^(i )?(have )?missed|start over|fell behind|redo the plan") {
                 reading.commands.append(.restart)
                 resting = nil
-            } else if let match = clause.firstMatch(of: /flytta (.+?) till (.+)/),
+            } else if let match = clause.firstMatch(of: /(?:flytta|move) (.+?) (?:till|to) (.+)/),
                       let from = date(String(match.1), now: now, calendar: calendar),
                       let to = date(String(match.2), now: now, calendar: calendar) {
                 reading.commands.append(.move(from: from, to: to))
                 resting = nil
             } else if let topic = topics.indices.first(where: { clause.contains("§\($0)§") }),
-                      has("\\b(mer|mera|extra|mindre)\\b") {
-                reading.commands.append(.focus(topic: topics[topic], more: !has("\\bmindre\\b")))
+                      has("\\b(mer|mera|extra|mindre|more|less)\\b") {
+                reading.commands.append(.focus(topic: topics[topic], more: !has("\\b(mindre|less)\\b")))
                 resting = nil
             } else {
-                let rest = has("inget plugg|inte plugga|plugga inte|sluta plugga|ingen plugg|ledig|vila|pausa|orkar inte|kan inte")
+                let rest = has("inget plugg|inte plugga|plugga inte|sluta plugga|ingen plugg|ledig|vila|pausa|orkar inte|kan inte"
+                               + "|\\boff\\b|\\bfree\\b|\\brest\\b|no stud|(don't|do not|can't|cannot) (study|work)|stop studying|\\bskip\\b|\\bpause\\b")
                 // Any other "no" is left unread, rather than taken to mean the opposite.
-                if !rest, has("\\b(inte|inget|ingen|sluta|aldrig|slippa)\\b") {
+                if !rest, has("\\b(inte|inget|ingen|sluta|aldrig|slippa|no|not|never|stop|don't|can't)\\b") {
                     reading.unknown.append(clause)
                     continue
                 }
-                let study = !rest && has("plugga|plugg")
+                let study = !rest && has("plugga|plugg|\\bstudy(ing)?\\b")
                 // "och söndagar" goes on with what the words before it said.
-                let onlyDays = has("^(på )?(i )?\\p{L}*(dag|dagar|dagen|morgon)$")
+                let onlyDays = has("^(på |on )?(i )?\\p{L}*(dag|dagar|dagen|morgon|day|days|tomorrow)$")
                 guard let wanted = rest ? true : study ? false : onlyDays ? resting : nil else {
                     reading.unknown.append(clause)
                     continue
                 }
-                let plural = weekdays.indices.filter { clause.contains("\(weekdays[$0])ar") }
+                let plural = weekdays.indices.filter {
+                    clause.contains("\(weekdays[$0])ar") || clause.contains("\(englishWeekdays[$0])s")
+                }
                 if !plural.isEmpty {
                     reading.commands += plural.map { wanted ? .restWeekday($0 + 1) : .studyWeekday($0 + 1) }
                 } else if let day = date(clause, now: now, calendar: calendar) {
@@ -136,9 +140,9 @@ enum PlanText {
     /// The day that is meant. A weekday is the next one, today included.
     static func date(_ text: String, now: Date, calendar: Calendar) -> Date? {
         let today = calendar.startOfDay(for: now)
-        if let index = weekdays.firstIndex(where: { text.contains($0) }) {
+        if let index = weekdays.indices.first(where: { text.contains(weekdays[$0]) || text.contains(englishWeekdays[$0]) }) {
             var ahead = (index + 1 - calendar.component(.weekday, from: today) + 7) % 7
-            if text.contains("nästa") {
+            if text.contains("nästa") || text.contains("next") {
                 if ahead == 0 { ahead = 7 }
                 let end = calendar.dateInterval(of: .weekOfYear, for: now)!.end
                 if calendar.date(byAdding: .day, value: ahead, to: today)! < end { ahead += 7 }

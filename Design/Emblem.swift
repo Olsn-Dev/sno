@@ -20,23 +20,23 @@ struct Emblem: Codable, Equatable, Sendable {
 
     /// Words in a course name, and the symbol they point to. The first match wins.
     private static let words: [(String, [String])] = [
-        ("statistics", ["statistik", "sannolik"]),
+        ("statistics", ["statistik", "sannolik", "statistic", "probab"]),
         ("robot", ["regler", "robot", "automation", "styrteknik"]),
-        ("gears", ["hållfast", "mekanik", "maskin", "konstruktion", "material", "tillverk"]),
-        ("atom", ["fysik", "termo", "kvant", "energi"]),
-        ("code", ["program", "data", "kod", "mjukvar"]),
-        ("flask", ["kemi"]),
+        ("gears", ["hållfast", "mekanik", "maskin", "konstruktion", "material", "tillverk", "mechanic", "strength", "solid", "manufact"]),
+        ("atom", ["fysik", "termo", "kvant", "energi", "physics", "thermo", "quantum", "energy"]),
+        ("code", ["program", "data", "kod", "mjukvar", "software", "comput"]),
+        ("flask", ["kemi", "chemi"]),
         ("dna", ["biolog", "genetik"]),
-        ("blueprint", ["arkitekt", "bygg", "ritteknik", "cad"]),
+        ("blueprint", ["arkitekt", "bygg", "ritteknik", "cad", "architect", "drawing"]),
         ("rocket", ["produktutveck", "innovation", "projekt", "entreprenör"]),
-        ("pi", ["matemat", "analys", "algebra", "kalkyl", "geometri"]),
-        ("chart", ["ekonomi", "management", "marknad", "ledarskap"]),
-        ("scales", ["juridik", "rätt"]),
-        ("sprout", ["miljö", "hållbar", "ekologi"]),
-        ("stethoscope", ["medicin", "vård", "anatomi"]),
-        ("brain", ["psykolog", "kognit"]),
-        ("languages", ["engelska", "svenska", "språk", "kommunikation"]),
-        ("column", ["historia", "arkeolog"]),
+        ("pi", ["matemat", "analys", "algebra", "kalkyl", "geometri", "math", "calculus"]),
+        ("chart", ["ekonomi", "management", "marknad", "ledarskap", "econom", "market", "leadership"]),
+        ("scales", ["juridik", "rätt", "law"]),
+        ("sprout", ["miljö", "hållbar", "ekologi", "environment", "sustainab", "ecolog"]),
+        ("stethoscope", ["medicin", "vård", "anatomi", "medicine", "nursing", "anatomy"]),
+        ("brain", ["psykolog", "kognit", "psycholog", "cognit"]),
+        ("languages", ["engelska", "svenska", "språk", "kommunikation", "english", "swedish", "language", "communication"]),
+        ("column", ["historia", "arkeolog", "history", "archaeolog"]),
     ]
 
     /// The same for the same name every time, so that nothing has to be saved until the student chooses.

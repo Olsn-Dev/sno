@@ -29,7 +29,7 @@ enum CalendarRole: String, CaseIterable, Sendable {
     /// A first guess from the name, which the student can change.
     static func guess(for calendar: CalendarInfo) -> CalendarRole {
         let name = "\(calendar.title) \(calendar.account)".lowercased()
-        if calendar.isBirthdays || ["helgdag", "holiday", "födelsedag"].contains(where: name.contains) { return .hidden }
+        if calendar.isBirthdays || ["helgdag", "holiday", "födelsedag", "birthday"].contains(where: name.contains) { return .hidden }
         return ["timeedit", "schema"].contains(where: name.contains) ? .schedule : .shown
     }
 }

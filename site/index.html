@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snø: student life in one window</title>
+  <meta name="description" content="A macOS app for students: schedule, tasks, email and exam revision in one place, with a study tutor that answers from your own course material.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");</script>
+  <script src="main.js" defer onerror="document.documentElement.classList.remove('motion')"></script>
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <a class="brand" href="#top"><span class="mask" style="--src:url(assets/mascot-wave.png)"></span>Snø</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#film">Video</a>
+      <a href="#trust">Privacy</a>
+      <a class="pill" href="#download">Download</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="stage">
+        <div class="headline">
+          <h1>Let it settle.</h1>
+          <p>Schedule, tasks, mail and exam revision in one calm window on your Mac.</p>
+        </div>
+        <div class="scene">
+          <ul class="storm" aria-hidden="true">
+            <li style="--x:8;--y:12;--r:-9deg;--dy:114px">Lecture 08:15?</li><li style="--x:30;--y:3;--r:6deg;--dy:141px">exam_final_2 (3).pdf</li><li style="--x:70;--y:6;--r:-5deg;--dy:132px">Deadline Friday</li><li style="--x:91;--y:18;--r:8deg;--dy:96px">Re: group room</li>
+            <li style="--x:4;--y:48;--r:7deg;--dy:6px">Which room?</li><li style="--x:95;--y:52;--r:-8deg;--dy:-6px">notes (copy).docx</li><li style="--x:12;--y:82;--r:-6deg;--dy:-96px">Lab report due</li><li style="--x:38;--y:94;--r:5deg;--dy:-132px">12 unread</li>
+            <li style="--x:66;--y:90;--r:-7deg;--dy:-120px">Exam registration</li><li style="--x:88;--y:78;--r:6deg;--dy:-84px">TODO!!!</li><li style="--x:24;--y:38;--r:-4deg;--dy:36px">Which tab was it?</li><li style="--x:76;--y:40;--r:5deg;--dy:30px">Resit?</li>
+          </ul>
+          <picture class="window">
+            <source media="(prefers-color-scheme: dark)" srcset="assets/shots/dashboard-dark.webp">
+            <img src="assets/shots/dashboard-light.webp" width="1760" height="1150" alt="The Snø dashboard with study load, focus timer, the week's schedule and today's tasks. Demo data.">
+          </picture>
+        </div>
+        <p class="cue" aria-hidden="true">Scroll</p>
+      </div>
+    </section>
+
+    <section class="interlude reveal"><p>Your studies are scattered.<br><strong>They don't have to be.</strong></p></section>
+
+    <div id="features">
+      <section class="chapter reveal">
+        <div class="copy">
+          <span class="mask symbol" style="--src:url(assets/symbol-book.png)"></span>
+          <h2>See what's coming.</h2>
+          <p>Your schedule comes from Apple Calendar. Type “CAD due Thursday” and the date is read. Courses and tasks can be imported from a screenshot, and you can get a reminder the evening before.</p>
+        </div>
+        <picture class="shot">
+          <source media="(prefers-color-scheme: dark)" srcset="assets/shots/tasks-dark.webp">
+          <img loading="lazy" src="assets/shots/tasks-light.webp" width="1760" height="1150" alt="The tasks page with overdue, today's and upcoming tasks. Demo data.">
+        </picture>
+      </section>
+
+      <section class="chapter flip reveal">
+        <div class="copy">
+          <span class="mask symbol" style="--src:url(assets/symbol-atom.png)"></span>
+          <h2>Ask about your own course.</h2>
+          <p>Drop in lecture PDFs, notes and old exams. The tutor answers from your material, and every quoted passage is checked against the page before it is shown as a source.</p>
+        </div>
+        <figure class="chat">
+          <p class="q">Why does the column buckle before it yields?</p>
+          <p class="a">It is slender: the critical load falls with the square of the length.</p>
+          <p class="src">“… the critical load is inversely proportional to L² …”<br><small>Lecture 7, page 12</small></p>
+          <figcaption>Illustration of an answer with its source.</figcaption>
+        </figure>
+      </section>
+
+      <section class="chapter reveal">
+        <div class="copy">
+          <span class="mask symbol" style="--src:url(assets/symbol-pi.png)"></span>
+          <h2>Ready for the exam.</h2>
+          <p>See which topics tend to come back in old exams and get a plan up to exam day. Something changed? Say “Saturday off”, look at the new plan and approve it.</p>
+        </div>
+        <ol class="plan" aria-label="Example of a study plan">
+          <li><span>Mon</span>Buckling</li><li><span>Tue</span>Torsion</li><li><span>Wed</span>Beam bending</li>
+          <li><span>Thu</span>Mock exam</li><li class="off"><span>Sat</span>Off</li><li class="exam"><span>Mon</span>Exam</li>
+        </ol>
+      </section>
+    </div>
+
+    <section class="modes reveal">
+      <h2>Same material. More ways in.</h2>
+      <ul>
+        <li><span class="mask" style="--src:url(assets/mascot-read.png)"></span><h3>Flashcards</h3><p>Cards from your course, each with its source.</p></li>
+        <li><span class="mask" style="--src:url(assets/mascot-think.png)"></span><h3>Mock and oral exams</h3><p>New tasks in the style of old ones, or one question at a time.</p></li>
+        <li><span class="mask" style="--src:url(assets/mascot-cheer.png)"></span><h3>Step by step grading</h3><p>Photograph your solution and see where it first goes wrong.</p></li>
+        <li><span class="mask" style="--src:url(assets/mascot-sleep.png)"></span><h3>Calm</h3><p>The inbox shows only what seems to need you. A focus timer does the rest.</p></li>
+      </ul>
+    </section>
+
+    <section class="film reveal" id="film">
+      <h2>Watch it settle.</h2>
+      <div class="player">
+        <video controls preload="none" playsinline poster="assets/video/poster.jpg" width="1920" height="1080">
+          <source src="assets/video/sno-launch.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="assets/video/captions-en.vtt" default>
+        </video>
+        <p class="soon" hidden>The video is on its way.</p>
+      </div>
+    </section>
+
+    <section class="trust reveal" id="trust">
+      <h2>You decide.</h2>
+      <ul>
+        <li><h3>Saved on your Mac</h3><p>Snø has no server and collects nothing.</p></li>
+        <li><h3>Reads, doesn't change</h3><p>It cannot edit your calendar, and it sends, moves and deletes no mail.</p></li>
+        <li><h3>Asks first</h3><p>When you use the tutor, what it needs is sent to Claude. Events and email subjects only if you say yes.</p></li>
+      </ul>
+      <p class="note">The tutor can be wrong, so check what matters.</p>
+    </section>
+
+    <section class="download reveal" id="download">
+      <span class="mask big" style="--src:url(assets/mascot-calm.png)"></span>
+      <h2>Snø won't study for you.</h2>
+      <p>It clears the way, so you have time to understand.</p>
+      <a class="button" data-download hidden>Download for Mac</a>
+      <p class="button disabled" data-soon>Download coming soon</p>
+      <ul class="req">
+        <li>macOS 26 or later on Apple Silicon</li>
+        <li>English and Swedish</li>
+        <li>Not notarized by Apple: you approve it once in System Settings</li>
+        <li>The tutor needs Claude Code with your own subscription</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Snø is free for noncommercial use (PolyForm Noncommercial 1.0.0). It is not affiliated with Apple or Anthropic. Screens show made-up demo data.</p>
+  </footer>
+</body>
+</html>

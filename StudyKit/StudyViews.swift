@@ -32,7 +32,7 @@ struct OralView: View {
                                 AnswerText(text: turn.question)
                                 if let given = turn.answer, turn.verdict != nil {
                                     Text(verbatim: given).font(.app(12)).foregroundStyle(Paint.muted)
-                                    Text(verbatim: (turn.verdict ?? "").capitalized).font(.app(12, .bold))
+                                    Text(verbatim: turn.verdictLabel).font(.app(12, .bold))
                                     AnswerText(text: turn.feedback ?? "", size: 12)
                                 }
                             }

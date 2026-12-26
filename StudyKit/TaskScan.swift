@@ -4,13 +4,15 @@ import Foundation
 /// finds is only a proposal: the student checks titles and dates before anything is added.
 enum TaskScan {
     private static let noise = ["förfallodatum", "förfaller", "inlämningsdatum", "deadline", "due date", "due",
-                                "tillgänglig", "available", "poäng", "uppgifter", "kommande"]
+                                "tillgänglig", "available", "poäng", "uppgifter", "kommande",
+                                "points", "assignments", "upcoming"]
 
     static func tasks(in lines: [CourseScan.Line], now: Date = .now) -> [TaskText] {
         let sorted = lines.sorted { $0.y < $1.y }
         var found: [TaskText] = []
         /// A deadline a little way back is this year's, not next year's.
-        func read(_ text: String) -> TaskText { TaskText.read(text, now: now, pastDays: 90) }
+        func read(_ text: String) -> TaskText { // "Due" only labels the date in such a list, and is removed with the other labels.
+            TaskText.read(text, now: now, pastDays: 90, markHandIn: false) }
         for (index, line) in sorted.enumerated() {
             // "Available until" is not the deadline, so that part of the line is left out.
             let parts = line.text.split(separator: "|").map(String.init).filter {

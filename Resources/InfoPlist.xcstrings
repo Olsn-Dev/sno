@@ -1,0 +1,40 @@
+{
+  "sourceLanguage": "sv",
+  "version": "1.0",
+  "strings": {
+    "NSCalendarsFullAccessUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snø läser dina händelser för att visa schemat. Appen ändrar eller tar inte bort något."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snø reads your events to show your schedule. The app does not change or delete anything."
+          }
+        }
+      }
+    },
+    "NSAppleEventsUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snø läser dina inkorgar i Mail för att visa dem. Appen raderar, flyttar eller skickar ingenting."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snø reads your inboxes in Mail to show them. The app does not delete, move or send anything."
+          }
+        }
+      }
+    }
+  }
+}

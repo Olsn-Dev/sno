@@ -4,6 +4,7 @@ struct SettingsView: View {
     private static let zoomLevels = [0.8, 0.9, 1.0, 1.1, 1.2]
     @Environment(AppState.self) private var state
     @State private var confirmReset = false
+    @State private var language = AppLanguage.chosen() ?? AppLanguage.current
 
     var body: some View {
         @Bindable var state = state
@@ -28,6 +29,15 @@ struct SettingsView: View {
                         row("Zoom", "Mindre värde visar mer av tavlan") {
                             CapsulePicker(options: Self.zoomLevels, selection: $state.zoom) {
                                 Text($0, format: .percent.precision(.fractionLength(0)))
+                            }
+                        }
+                        row("Språk", "Gäller efter att Snø har startats om") {
+                            HStack {
+                                CapsulePicker(options: AppLanguage.allCases, selection: $language) { Text(verbatim: $0.name) }
+                                    .onChange(of: language) { AppLanguage.choose(language) }
+                                if language != AppLanguage.current {
+                                    PillButton(title: "Starta om", style: .dark) { Installer.relaunch(Bundle.main.bundleURL) }
+                                }
                             }
                         }
                         row("Kalenderns höjd", "Hela veckan i fönstret, eller större rader som du scrollar") {

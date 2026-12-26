@@ -9,10 +9,10 @@ enum LessonKind: String, CaseIterable, Sendable {
     private static let words: [(LessonKind, [String])] = [
         (.exam, ["tenta", "examination", "dugga", "exam"]),
         (.lab, ["laboration", "labb", "lab "]),
-        (.seminar, ["seminari"]),
+        (.seminar, ["seminari", "seminar"]),
         (.presentation, ["redovisning", "presentation", "opposition"]),
-        (.handIn, ["inlämning", "deadline"]),
-        (.exercise, ["räkneövning", "räknestuga", "övning", "lektion"]),
+        (.handIn, ["inlämning", "deadline", "hand in", "hand-in", "submission"]),
+        (.exercise, ["räkneövning", "räknestuga", "övning", "lektion", "exercise", "tutorial"]),
         (.lecture, ["föreläsning", "lecture", "fö "]),
     ]
 

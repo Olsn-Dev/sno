@@ -1,8 +1,10 @@
 import Foundation
 
-/// Fixed locale rules: Swedish, 24h, weeks start on Monday, Europe/Stockholm.
+/// Fixed rules in both languages: 24h, weeks start on Monday, Europe/Stockholm. Only the words for days and
+/// months follow the app's language.
 enum Swedish {
-    static let locale = Locale(identifier: "sv_SE")
+    // British rather than American English: a 24-hour clock, and the day before the month.
+    static let locale = Locale(identifier: AppLanguage.current == .english ? "en_GB" : "sv_SE")
     static let timeZone = TimeZone(identifier: "Europe/Stockholm")!
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .iso8601)

@@ -195,8 +195,8 @@ struct InboxView: View {
     private func composer(_ mail: MailThread) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                // Reply texts are mail content, not UI, so they are Swedish literals.
-                ForEach(["Tack!", "Det passar bra.", "Jag återkommer."], id: \.self) { chip in
+                // Reply texts are mail content, written in the language the app runs in.
+                ForEach([String(localized: "Tack!"), String(localized: "Det passar bra."), String(localized: "Jag återkommer.")], id: \.self) { chip in
                     Button { reply = chip } label: {
                         Text(verbatim: chip).font(.app(12, .medium))
                             .padding(.horizontal, 16).frame(height: 32)

@@ -4,7 +4,8 @@ extension LessonKind {
     /// The exam itself, and not a pass about one or a degree project.
     static func isExam(_ title: String) -> Bool {
         let title = title.lowercased()
-        let other = ["övning", "genomgång", "anmäl", "repetition", "visning", "förberedelse", "inför", "examensarbete"]
+        let other = ["övning", "genomgång", "anmäl", "repetition", "visning", "förberedelse", "inför", "examensarbete",
+                     "exercise", "review", "registration", "sign up", "preparation", "walkthrough", "thesis", "mock", "practice", "example", "revision"]
         return from(title) == .exam && !other.contains(where: title.contains)
     }
 }
