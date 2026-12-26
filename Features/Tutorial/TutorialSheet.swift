@@ -6,6 +6,7 @@ struct TutorialSheet: View {
         let pose: MascotPose
         let title: LocalizedStringKey
         let text: LocalizedStringKey
+        var connectsAI = false
     }
 
     private static let steps = [
@@ -15,6 +16,9 @@ struct TutorialSheet: View {
              text: "Lägg till en kurs med Ny kurs. Under Plugg drar du in PDF:er som gamla tentor och anteckningar, chattar om materialet, får dina lösningar rättade och tränar inför tentan."),
         Step(pose: .walking, title: "Kalender",
              text: "Koppla Apple Kalender under Inställningar, Integrationer. Appen bara läser. Välj en färg för varje kalender, eller dölj den."),
+        Step(pose: .determined, title: "Koppla en AI",
+             text: "Plugghjälpen och dina egna frågor till mig kräver Claude eller Gemini. Det räcker med en.",
+             connectsAI: true),
         Step(pose: .thinking, title: "Fråga mig",
              text: "Klicka på mig vid rubriken på vilken sida som helst, eller tryck ⌘J. Knapparna svarar direkt utan AI. Frågor du skriver själv skickas till den AI du valt i Inställningar."),
         Step(pose: .running, title: "Genvägar",
@@ -30,11 +34,12 @@ struct TutorialSheet: View {
         let step = Self.steps[index]
         let last = index == Self.steps.count - 1
         VStack(spacing: 14) {
-            Mascot(pose: step.pose, size: 130)
+            Mascot(pose: step.pose, size: step.connectsAI ? 80 : 130)
             Text(step.title).font(.app(24, .medium))
             Text(step.text).font(.app(14)).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(minHeight: 70, alignment: .top)
+                .frame(minHeight: step.connectsAI ? nil : 70, alignment: .top)
+            if step.connectsAI { AIGuide() }
             HStack(spacing: 6) {
                 ForEach(Self.steps.indices, id: \.self) { dot in
                     Circle().fill(dot == index ? Paint.accentInk : .line).frame(width: 7, height: 7)
@@ -56,6 +61,76 @@ struct TutorialSheet: View {
             }
         }
         .padding(8)
+    }
+}
+
+/// How to install and log in to each AI, with the commands to paste into Terminal.
+private struct AIGuide: View {
+    @State private var provider = AIProvider.claude
+    @State private var installed = false
+    @State private var copied: String?
+
+    private var install: String {
+        switch provider {
+        case .claude: "curl -fsSL https://claude.ai/install.sh | bash"
+        case .antigravity: "curl -fsSL https://antigravity.google/cli/install.sh | bash"
+        }
+    }
+
+    /// The whole path, since a new installation is not always found by name.
+    private var logIn: String {
+        switch provider {
+        case .claude: "~/.local/bin/claude auth login"
+        case .antigravity: "~/.local/bin/agy login"
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            CapsulePicker(options: AIProvider.allCases, selection: $provider) { Text(verbatim: $0.title) }
+                .frame(maxWidth: .infinity)
+            Text(provider == .claude
+                 ? "Kräver ett betalt Claude-abonnemang, till exempel Pro. Gratiskontot räcker inte."
+                 : "Kräver ett Google-konto. Hur mycket du kan fråga beror på din plan.")
+                .font(.app(12))
+            if installed {
+                Label("Programmet finns redan på din Mac. Logga in om du inte har gjort det.", systemImage: "checkmark.circle")
+                    .font(.app(12))
+            } else {
+                Text("1. Öppna Terminal, klistra in och tryck retur för att installera:").font(.app(12, .semibold))
+                command(install)
+            }
+            Text(installed ? "Logga in i Terminal:" : "2. Logga in. En webbsida öppnas:").font(.app(12, .semibold))
+            command(logIn)
+            Text("Välj sedan \(provider.title) under Inställningar och tryck Testa anslutningen.")
+                .font(.app(12)).foregroundStyle(Paint.muted)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .onAppear(perform: check)
+        .onChange(of: provider) { check() }
+        // Back from Terminal.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in check() }
+    }
+
+    private func check() {
+        installed = switch provider {
+        case .claude: (try? ClaudeCLI.locate()) != nil
+        case .antigravity: (try? AntigravityCLI.locate()) != nil
+        }
+    }
+
+    private func command(_ text: String) -> some View {
+        HStack(spacing: 8) {
+            Text(verbatim: text).font(.system(size: 11, design: .monospaced)).textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            CircleButton(icon: copied == text ? "checkmark" : "doc.on.doc", label: "Kopiera kommandot", size: 28) {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(text, forType: .string)
+                copied = text
+            }
+        }
+        .padding(10)
+        .background(Paint.inset, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 

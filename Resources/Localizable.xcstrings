@@ -273,6 +273,38 @@
         }
       }
     },
+    "1. Öppna Terminal, klistra in och tryck retur för att installera:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Open Terminal, paste and press Return to install:"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Öppna Terminal, klistra in och tryck retur för att installera:"
+          }
+        }
+      }
+    },
+    "2. Logga in. En webbsida öppnas:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Log in. A web page opens:"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Logga in. En webbsida öppnas:"
+          }
+        }
+      }
+    },
     "5-timmarsfönstret" : {
       "localizations" : {
         "en" : {
@@ -577,34 +609,34 @@
         }
       }
     },
-    "Antigravity CLI hittades inte." : {
+    "Antigravity CLI hittades inte. Guiden under Inställningar visar hur du installerar." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antigravity CLI was not found."
+            "value" : "Antigravity CLI was not found. The guide under Settings shows how to install it."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antigravity CLI hittades inte."
+            "value" : "Antigravity CLI hittades inte. Guiden under Inställningar visar hur du installerar."
           }
         }
       }
     },
-    "Antigravity är inte inloggad. Kör agy i Terminal och logga in." : {
+    "Antigravity är inte inloggad. Kör ~/.local/bin/agy login i Terminal." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antigravity is not logged in. Run agy in Terminal and log in."
+            "value" : "Antigravity is not logged in. Run ~/.local/bin/agy login in Terminal."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antigravity är inte inloggad. Kör agy i Terminal och logga in."
+            "value" : "Antigravity är inte inloggad. Kör ~/.local/bin/agy login i Terminal."
           }
         }
       }
@@ -1457,18 +1489,18 @@
         }
       }
     },
-    "Claude Code hittades inte." : {
+    "Claude Code hittades inte. Guiden under Inställningar visar hur du installerar." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude Code was not found."
+            "value" : "Claude Code was not found. The guide under Settings shows how to install it."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude Code hittades inte."
+            "value" : "Claude Code hittades inte. Guiden under Inställningar visar hur du installerar."
           }
         }
       }
@@ -4769,6 +4801,22 @@
         }
       }
     },
+    "Kopiera kommandot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy the command"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiera kommandot"
+          }
+        }
+      }
+    },
     "Koppla" : {
       "localizations" : {
         "en" : {
@@ -4829,6 +4877,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Koppla Mail under Inställningar."
+          }
+        }
+      }
+    },
+    "Koppla en AI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect an AI"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koppla en AI"
           }
         }
       }
@@ -4941,6 +5005,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kortkommandon"
+          }
+        }
+      }
+    },
+    "Kräver ett Google-konto. Hur mycket du kan fråga beror på din plan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs a Google account. How much you can ask depends on your plan."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kräver ett Google-konto. Hur mycket du kan fråga beror på din plan."
+          }
+        }
+      }
+    },
+    "Kräver ett betalt Claude-abonnemang, till exempel Pro. Gratiskontot räcker inte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs a paid Claude subscription, such as Pro. The free plan is not enough."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kräver ett betalt Claude-abonnemang, till exempel Pro. Gratiskontot räcker inte."
           }
         }
       }
@@ -5245,6 +5341,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ljung"
+          }
+        }
+      }
+    },
+    "Logga in i Terminal:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log in from Terminal:"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logga in i Terminal:"
           }
         }
       }
@@ -6497,6 +6609,22 @@
         }
       }
     },
+    "Plugghjälpen och dina egna frågor till mig kräver Claude eller Gemini. Det räcker med en." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The study tutor and the questions you write to me need Claude or Gemini. One is enough."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plugghjälpen och dina egna frågor till mig kräver Claude eller Gemini. Det räcker med en."
+          }
+        }
+      }
+    },
     "Polarnatt" : {
       "localizations" : {
         "en" : {
@@ -6573,6 +6701,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profil"
+          }
+        }
+      }
+    },
+    "Programmet finns redan på din Mac. Logga in om du inte har gjort det." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The program is already on your Mac. Log in if you have not."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmet finns redan på din Mac. Logga in om du inte har gjort det."
           }
         }
       }
@@ -9613,6 +9757,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Välj lista"
+          }
+        }
+      }
+    },
+    "Välj sedan %@ under Inställningar och tryck Testa anslutningen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Then pick %@ under Settings and press Test the connection."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj sedan %@ under Inställningar och tryck Testa anslutningen."
           }
         }
       }

@@ -15,7 +15,7 @@
 **Snø** is a macOS app that brings your schedule, tasks, email and exam revision into one place, with a study tutor
 that answers from your own course material. The app speaks English and Swedish and is in early development.
 
-[Download](#download) · [Build it yourself](#build-it-yourself) · [How your data is handled](docs/privacy.md)
+[Download](#download) · [Connect Claude or Gemini](#connect-claude-or-gemini) · [Build it yourself](#build-it-yourself) · [How your data is handled](docs/privacy.md)
 
 ![The dashboard with study load, focus timer, the week's schedule and today's tasks. Demo data.](docs/dashboard.png)
 
@@ -46,9 +46,50 @@ A Canvas connection is built but switched off ("coming soon"). An email client o
 When there is a new version, an icon appears next to the name. **Update and restart** downloads it, checks that the
 file matches the published one and replaces the app.
 
-Requires macOS 26 or later on Apple Silicon. The study tutor also requires
-[Claude Code](https://code.claude.com) or the [Antigravity CLI](https://antigravity.google), logged in with your own
-account. You pick which one under **Settings**.
+Requires macOS 26 or later on Apple Silicon.
+
+## Connect Claude or Gemini
+
+The study tutor and the questions you write to Snø need an AI. The rest of the app works without one. **One is
+enough**: Claude through Claude Code, or Gemini through the Antigravity CLI. Both use your own account.
+
+Open **Terminal** (press ⌘ Space and type *Terminal*), paste one command at a time and press Return.
+
+### Claude
+
+Needs a paid Claude subscription, such as Pro or Max. The free plan does not include Claude Code.
+
+1. Install [Claude Code](https://code.claude.com/docs/en/setup):
+
+   ```bash
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
+
+2. Log in with your Claude account. A browser window opens.
+
+   ```bash
+   ~/.local/bin/claude auth login
+   ```
+
+### Gemini
+
+Needs a Google account. How much you can ask depends on your plan.
+
+1. Install the [Antigravity CLI](https://antigravity.google/docs/cli-getting-started):
+
+   ```bash
+   curl -fsSL https://antigravity.google/cli/install.sh | bash
+   ```
+
+2. Sign in with your Google account. A browser window opens.
+
+   ```bash
+   ~/.local/bin/agy login
+   ```
+
+### Then, in Snø
+
+Open **Settings**, pick **Claude Code** or **Antigravity (Gemini)** and press **Test the connection**.
 
 ## Language
 
