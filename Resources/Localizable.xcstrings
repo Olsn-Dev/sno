@@ -481,6 +481,22 @@
         }
       }
     },
+    "Analysera tentorna (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyse the exams (%lld)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analysera tentorna (%lld)"
+          }
+        }
+      }
+    },
     "Analyserade tentor: %lld" : {
       "localizations" : {
         "en" : {
@@ -993,6 +1009,22 @@
         }
       }
     },
+    "Beredskapen räknar ämnen du inte testat som noll. Testade: %lld av %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readiness counts untested topics as zero. Tested: %lld of %lld."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beredskapen räknar ämnen du inte testat som noll. Testade: %lld av %lld."
+          }
+        }
+      }
+    },
     "Betyg" : {
       "localizations" : {
         "en" : {
@@ -1121,6 +1153,22 @@
         }
       }
     },
+    "Bokens namn, författare och upplaga" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Book title, author and edition"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bokens namn, författare och upplaga"
+          }
+        }
+      }
+    },
     "Bra" : {
       "localizations" : {
         "en" : {
@@ -1169,6 +1217,22 @@
         }
       }
     },
+    "Bygger på det du skrivit om boken, inte på boken själv. Kontrollera mot den." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bygger på det du skrivit om boken, inte på boken själv. Kontrollera mot den."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on what you typed about the book, not on the book itself. Check it against the book."
+          }
+        }
+      }
+    },
     "Byt symbol och färg" : {
       "localizations" : {
         "en" : {
@@ -1197,6 +1261,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Byta till Opus?"
+          }
+        }
+      }
+    },
+    "Börja dagens pass: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start today's session: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja dagens pass: %@"
+          }
+        }
+      }
+    },
+    "Börja med att planera" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start by planning"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja med att planera"
           }
         }
       }
@@ -1825,6 +1921,22 @@
         }
       }
     },
+    "Du är ikapp för i dag. Snyggt!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are caught up for today. Nice!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du är ikapp för i dag. Snyggt!"
+          }
+        }
+      }
+    },
     "Dölj lösningen" : {
       "localizations" : {
         "en" : {
@@ -2077,6 +2189,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flashcards"
+          }
+        }
+      }
+    },
+    "Flytta missade pass (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move missed sessions (%lld)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flytta missade pass (%lld)"
           }
         }
       }
@@ -2653,6 +2781,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Genrep: gör en övningstenta på tid"
+          }
+        }
+      }
+    },
+    "Genrep: rätta en gammal tenta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rehearsal: grade an old exam"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genrep: rätta en gammal tenta"
           }
         }
       }
@@ -3245,6 +3389,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inför tentan"
+          }
+        }
+      }
+    },
+    "Inför tentan: planera först, se sedan läget och ta nästa steg." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before the exam: plan first, then see where you stand and take the next step."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inför tentan: planera först, se sedan läget och ta nästa steg."
           }
         }
       }
@@ -4257,6 +4417,22 @@
         }
       }
     },
+    "Klar, använd planen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done, use the plan"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klar, använd planen"
+          }
+        }
+      }
+    },
     "Klara denna vecka" : {
       "localizations" : {
         "en" : {
@@ -4381,6 +4557,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klistra in eller skriv uppgiften …"
+          }
+        }
+      }
+    },
+    "Klistra in innehållsförteckningen för sidnummer (valfritt)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste the table of contents to get page numbers (optional)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klistra in innehållsförteckningen för sidnummer (valfritt)"
           }
         }
       }
@@ -5057,6 +5249,22 @@
         }
       }
     },
+    "Lägg till gamla tentor till vänster och analysera dem." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add old exams on the left and analyse them."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till gamla tentor till vänster och analysera dem."
+          }
+        }
+      }
+    },
     "Lägg till kursbok (PDF)" : {
       "localizations" : {
         "en" : {
@@ -5069,22 +5277,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lägg till kursbok (PDF)"
-          }
-        }
-      }
-    },
-    "Lägg till kursboken som PDF under Kursbok, så kan jag säga var i den det står. Innehållsförteckningen räcker." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add the course book as a PDF under Course book, and I can tell you where in it things are. The table of contents is enough."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lägg till kursboken som PDF under Kursbok, så kan jag säga var i den det står. Innehållsförteckningen räcker."
           }
         }
       }
@@ -5873,6 +6065,22 @@
         }
       }
     },
+    "Nästa steg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next step"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nästa steg"
+          }
+        }
+      }
+    },
     "Nästa vecka" : {
       "localizations" : {
         "en" : {
@@ -6337,6 +6545,22 @@
         }
       }
     },
+    "Repetera kort (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review cards (%lld)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetera kort (%lld)"
+          }
+        }
+      }
+    },
     "Rita begreppskarta" : {
       "localizations" : {
         "en" : {
@@ -6493,6 +6717,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schemat och dina händelser. Snø läser bara och ändrar ingenting."
+          }
+        }
+      }
+    },
+    "Se över dagarna och tryck på ”Klar”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look over the days and press “Done”."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se över dagarna och tryck på ”Klar”."
           }
         }
       }
@@ -6849,6 +7089,22 @@
         }
       }
     },
+    "Skriv bokens namn eller lägg till den som PDF under Kursbok, så hjälper jag dig hitta i den." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type the book title or add it as a PDF under Course book, and I will help you find your way in it."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv bokens namn eller lägg till den som PDF under Kursbok, så hjälper jag dig hitta i den."
+          }
+        }
+      }
+    },
     "Skriv din lösning, eller bifoga ett foto …" : {
       "localizations" : {
         "en" : {
@@ -7027,16 +7283,16 @@
     },
     "Snø kommer nu ihåg vilka flikar du hade öppna." : {
       "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snø kommer nu ihåg vilka flikar du hade öppna."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snø now remembers which tabs you had open."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø kommer nu ihåg vilka flikar du hade öppna."
           }
         }
       }
@@ -8177,6 +8433,22 @@
         }
       }
     },
+    "Testa dig på %@ med kort" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testa dig på %@ med kort"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test yourself on %@ with cards"
+          }
+        }
+      }
+    },
     "Testet skickar en kort fråga. Inga kursfiler skickas." : {
       "localizations" : {
         "en" : {
@@ -9217,6 +9489,22 @@
         }
       }
     },
+    "Välj tentadatum och hur mycket du vill plugga per dag." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the exam date and how much to study per day."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj tentadatum och hur mycket du vill plugga per dag."
+          }
+        }
+      }
+    },
     "Välj vad du vill spara. Utdrag ur en fil skickas till Claude när du frågar Snø om den." : {
       "localizations" : {
         "en" : {
@@ -9265,6 +9553,38 @@
         }
       }
     },
+    "avbockade dagar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days ticked off"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avbockade dagar"
+          }
+        }
+      }
+    },
+    "beredskap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "readiness"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "beredskap"
+          }
+        }
+      }
+    },
     "bokat\nden här veckan" : {
       "localizations" : {
         "en" : {
@@ -9277,6 +9597,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bokat\nden här veckan"
+          }
+        }
+      }
+    },
+    "dagar kvar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days left"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dagar kvar"
           }
         }
       }
@@ -9457,6 +9793,22 @@
         }
       }
     },
+    "missade pass" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "missed sessions"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "missade pass"
+          }
+        }
+      }
+    },
     "och %lld dagar till" : {
       "localizations" : {
         "en" : {
@@ -9517,6 +9869,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ändra"
+          }
+        }
+      }
+    },
+    "Ändra planen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the plan"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändra planen"
           }
         }
       }
@@ -9821,6 +10189,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öva på redovisningen: %@"
+          }
+        }
+      }
+    },
+    "Översikt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overview"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Översikt"
           }
         }
       }

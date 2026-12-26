@@ -298,18 +298,24 @@ extension StudyStore {
         }
     }
 
+    /// What each topic counts for on the old exams, and how well it goes.
+    func weightedTopics(for courseKey: String) -> [PlanTopic] {
+        let exams = analysedExams(for: courseKey)
+        let analysed = ExamAnalysis.topics(in: exams)
+        let events = study(courseKey).events
+        return topicNames(for: courseKey).map { name in
+            let topic = analysed.first { $0.name.lowercased() == name.lowercased() }
+            let weight = topic.map { Double($0.examCount) / Double(max(1, exams.count)) * ($0.averagePoints ?? 1) } ?? 1
+            return PlanTopic(name: name, weight: weight, mastery: Mastery.of(name, in: events))
+        }
+    }
+
     /// Built from the analysis and the study events, without Claude.
     func plan(for courseKey: String, exam: Date? = nil, now: Date = .now,
               adjustments: PlanAdjustments? = nil) -> [PlanDay] {
         let study = study(courseKey)
         guard let exam = exam ?? study.examDate else { return [] }
-        let exams = analysedExams(for: courseKey)
-        let analysed = ExamAnalysis.topics(in: exams)
-        let topics = topicNames(for: courseKey).map { name in
-            let topic = analysed.first { $0.name.lowercased() == name.lowercased() }
-            let weight = topic.map { Double($0.examCount) / Double(max(1, exams.count)) * ($0.averagePoints ?? 1) } ?? 1
-            return PlanTopic(name: name, weight: weight, mastery: Mastery.of(name, in: study.events))
-        }
+        let topics = weightedTopics(for: courseKey)
         return StudyPlan.make(topics: topics, from: now, exam: exam, minutesPerDay: study.minutesPerDay,
                               adjustments: adjustments ?? study.plan, calendar: Swedish.calendar)
     }

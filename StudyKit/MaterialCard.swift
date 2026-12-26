@@ -70,6 +70,7 @@ struct MaterialCard: View {
                 }
                 .padding(.top, 6)
                 ForEach(documents.filter { $0.kind == kind }) { row($0) }
+                if kind == .book { BookText(courseKey: courseKey, store: store) }
             }
         } else {
             MascotEmpty(pose: .surprised, text: "Studiedatabasen kunde inte öppnas.")
@@ -178,5 +179,29 @@ private struct PageTextSheet: View {
         .frame(width: 640, height: 560)
         .foregroundStyle(Paint.ink)
         .background(Paint.panel)
+    }
+}
+
+/// The course book by name, and its table of contents as pasted text. No file needed.
+private struct BookText: View {
+    let courseKey: String
+    let store: StudyStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            TextField("Bokens namn, författare och upplaga", text: field(\.bookName))
+                .snoField()
+            if !store.study(courseKey).bookName.isEmpty || !store.study(courseKey).bookContents.isEmpty {
+                TextField("Klistra in innehållsförteckningen för sidnummer (valfritt)", text: field(\.bookContents), axis: .vertical)
+                    .snoField()
+                    .lineLimit(2...6)
+            }
+        }
+        .font(.app(12))
+    }
+
+    private func field(_ path: WritableKeyPath<CourseStudy, String>) -> Binding<String> {
+        Binding(get: { store.study(courseKey)[keyPath: path] },
+                set: { value in store.update(courseKey) { $0[keyPath: path] = value } })
     }
 }

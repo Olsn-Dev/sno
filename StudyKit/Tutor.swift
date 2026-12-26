@@ -24,6 +24,8 @@ struct TutorAnswer: Equatable, Sendable {
     let citations: [Citation]
     /// Citations that did not pass the check. They are counted but never shown as sources.
     let rejected: Int
+    /// About a book Snø only has as typed text, so there are no pages to check the answer against.
+    var fromTypedBook = false
 }
 
 /// Decides what is sent to Claude and checks what comes back.

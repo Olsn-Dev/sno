@@ -7,6 +7,8 @@ struct TodayStudy: Identifiable, Equatable {
     let topics: [String]
     let isRehearsal: Bool
     var done = false
+    /// The course has a plan set up before the exam, so the sitting belongs there.
+    var beforeExam = false
 }
 
 /// A sitting started from today's plan. It is kept until it is ended or Snø quits.
@@ -57,7 +59,8 @@ extension StudyStore {
         guard let day = plan(for: courseKey, exam: exam, now: now).first,
               Swedish.calendar.isDate(day.date, inSameDayAs: now), !day.topics.isEmpty || day.isRehearsal else { return nil }
         let done = doneTopics(courseKey, now)
-        return TodayStudy(courseKey: courseKey, topics: done ?? day.topics, isRehearsal: day.isRehearsal, done: done != nil)
+        return TodayStudy(courseKey: courseKey, topics: done ?? day.topics, isRehearsal: day.isRehearsal, done: done != nil,
+                          beforeExam: study(courseKey).planReady)
     }
 
     func saveNote(_ courseKey: String, _ note: SessionNote) {
@@ -78,8 +81,9 @@ extension AppState {
 
     func beginStudy(_ today: TodayStudy, now: Date = .now) {
         selectedCourse = today.courseKey
-        studyMode = .course
-        setStudyTool(.chat, for: today.courseKey, mode: .course)
+        let mode: StudyMode = today.beforeExam ? .exam : .course
+        studyModes[today.courseKey] = String(describing: mode)
+        setStudyTool(.chat, for: today.courseKey, mode: mode)
         page = .study
         // A timer that already runs counts for this course from now on.
         if focus.isRunning { focusCourse = today.courseKey }

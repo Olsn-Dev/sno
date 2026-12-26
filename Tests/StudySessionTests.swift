@@ -126,7 +126,7 @@ import Testing
         // Opening the plan again keeps yesterday as it was.
         store.logPlan("a", exam: exam, now: tomorrow)
         #expect(store.missedDays("a", now: tomorrow).map(\.topics) == [["Buckling"]])
-        store.update("a") { $0.days[0].topics = ["Torsion"] }
+        store.update("a") { $0.days[$0.days.firstIndex { !$0.done }!].topics = ["Torsion"] }
         #expect(store.moveMissed("a", exam: exam, now: tomorrow))
         #expect(store.missedDays("a", now: tomorrow).isEmpty)
         #expect(store.plan(for: "a", exam: exam, now: tomorrow).first?.topics.contains("Torsion") == true)
@@ -175,5 +175,50 @@ import Testing
         #expect(store.missedDays("a", now: now.addingTimeInterval(86_400)).isEmpty)
         store.setDone("a", now, false)
         #expect(!store.isDone("a", now))
+    }
+
+    @Test func theNextStepBeforeAnExam() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try StudyStore(folder: folder)
+        for _ in 0..<2 {
+            store.saveNote("a", SessionNote(date: now.addingTimeInterval(-30 * 86_400), topics: ["Buckling"], feeling: .hard, text: ""))
+        }
+        let exam = now.addingTimeInterval(20 * 86_400)
+        let status = store.examStatus("a", exam: exam, now: now)
+        #expect(status.daysLeft == 20 && status.topics == 1 && status.testedTopics == 1 && status.readiness < 0.3)
+        guard case .today = store.nextSteps("a", exam: exam, now: now).first else { Issue.record("expected today's pass"); return }
+        #expect(store.nextSteps("a", exam: exam, now: now).last == .practise("Buckling"))
+        store.logPlan("a", exam: exam, now: now)
+        // Today's pass stays on top, with the missed one as the next thing to do.
+        #expect(store.nextSteps("a", exam: exam, now: now.addingTimeInterval(86_400)).dropFirst().first == .moveMissed(1))
+    }
+
+    @Test func aSittingOfAPlannedExamStaysBeforeTheExam() {
+        let state = AppState(store: .inMemory())
+        state.beginStudy(TodayStudy(courseKey: "a", topics: ["Buckling"], isRehearsal: false, beforeExam: true), now: now)
+        #expect(state.studyMode(for: "a") == .exam && state.studyTool(for: "a", mode: .exam) == .chat)
+    }
+
+    @Test func aBookGivenAsText() {
+        #expect(BookPages.typedNote(name: " ", contents: "") == nil)
+        #expect(BookPages.typedNote(name: "Cengel", contents: "")?.contains("never give page") == true)
+        #expect(BookPages.typedNote(name: "Cengel", contents: "4 Heat exchangers 141")?.contains("Heat exchangers 141") == true)
+    }
+
+    @Test func theToolsStayOnExamDayAndTickedDaysAreKept() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try StudyStore(folder: folder)
+        for _ in 0..<2 {
+            store.saveNote("a", SessionNote(date: now.addingTimeInterval(-10 * 86_400), topics: ["Buckling"], feeling: .hard, text: ""))
+        }
+        store.update("a") { $0.planReady = true }
+        #expect(store.isPlanned("a", exam: now, now: now))
+        #expect(!store.isPlanned("a", exam: now, now: now.addingTimeInterval(86_400)))
+        store.logPlan("a", exam: now.addingTimeInterval(20 * 86_400), now: now)
+        #expect(store.examStatus("a", exam: now.addingTimeInterval(20 * 86_400), now: now).doneDays == 1)
+        // With only the rehearsal left there is nowhere to move a missed pass.
+        #expect(store.moveTarget("a", exam: now, now: now) == nil)
     }
 }

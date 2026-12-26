@@ -1,17 +1,17 @@
 import SwiftUI
 
 enum CladeTab: String, CaseIterable {
-    case chat, exams, grade, practice, oral, cards, plan, map
+    case status, chat, exams, grade, practice, oral, cards, map
 
     var title: LocalizedStringKey {
         switch self {
+        case .status: "Översikt"
         case .chat: "Chatt"
         case .exams: "Tentor"
         case .grade: "Rätta"
         case .practice: "Öva"
         case .oral: "Muntligt"
         case .cards: "Kort"
-        case .plan: "Plan"
         case .map: "Karta"
         }
     }
@@ -31,7 +31,7 @@ enum StudyMode: CaseIterable {
     var tools: [CladeTab] {
         switch self {
         case .course: [.chat, .practice, .cards, .oral, .map]
-        case .exam: [.plan, .exams, .grade]
+        case .exam: [.status, .chat, .practice, .cards, .oral, .map, .exams, .grade]
         }
     }
 }
@@ -43,26 +43,58 @@ struct StudyTools: View {
     let mode: StudyMode
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
     @Environment(AppState.self) private var state
+    @State private var editing = false
 
     var body: some View {
+        if mode == .exam {
+            let study = store.study(courseKey)
+            let exam = state.examDate(for: courseKey, chosen: study.examDate)
+            let planned = !store.plan(for: courseKey, exam: exam).isEmpty
+            if let exam, store.isPlanned(courseKey, exam: exam) {
+                if editing {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text("Ändra planen").font(.app(18, .semibold))
+                            Spacer()
+                            PillButton(title: "Klar", icon: "checkmark", style: .dark) { editing = false }
+                        }
+                        PlanView(courseKey: courseKey, store: store)
+                    }
+                } else {
+                    tools(exam: exam)
+                }
+            } else {
+                ExamSetupView(courseKey: courseKey, store: store, canFinish: planned)
+            }
+        } else {
+            tools(exam: nil)
+        }
+    }
+
+    private func tools(exam: Date?) -> some View {
         let tab = state.studyTool(for: courseKey, mode: mode)
-        VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 12) {
             HStack {
                 CapsulePicker(options: mode.tools, selection: Binding(get: { tab }, set: { state.setStudyTool($0, for: courseKey, mode: mode) })) {
                     Text($0.title)
                 }
                 Spacer()
-                Text(ClaudeModel.forTask(.chat, preferred: preferred).name).font(.app(11)).foregroundStyle(Paint.muted)
+                if mode == .exam {
+                    CircleButton(icon: "calendar", label: "Ändra planen", size: 32) { editing = true }
+                } else {
+                    Text(ClaudeModel.forTask(.chat, preferred: preferred).name).font(.app(11)).foregroundStyle(Paint.muted)
+                }
             }
             Group {
                 switch tab {
+                case .status:
+                    if let exam { ExamOverviewView(courseKey: courseKey, store: store, exam: exam) }
                 case .chat: ChatView(courseKey: courseKey, store: store)
                 case .exams: ExamAnalysisView(courseKey: courseKey, store: store)
                 case .grade: GradeView(courseKey: courseKey, store: store)
                 case .practice: PracticeView(courseKey: courseKey, store: store)
                 case .oral: OralView(courseKey: courseKey, store: store)
-                case .cards: CardsView(courseKey: courseKey, store: store)
-                case .plan: PlanView(courseKey: courseKey, store: store)
+                case .cards: CardsView(courseKey: courseKey, store: store, startTopic: state.cardTopics[courseKey] ?? "")
                 case .map: ConceptMapView(courseKey: courseKey, store: store)
                 }
             }

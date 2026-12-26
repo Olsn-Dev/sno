@@ -172,7 +172,6 @@ struct PlanView: View {
         let topics = store.topicNames(for: courseKey)
         let found = state.scheduledExam(for: courseKey)
         let exam = state.examDate(for: courseKey, chosen: study.examDate)
-        FocusTimeLine(course: courseKey)
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 16) {
                 DateField(label: "Tentadatum", date: Binding(
@@ -201,33 +200,6 @@ struct PlanView: View {
                     if topics.isEmpty {
                         MascotEmpty(pose: .walking, text: "Analysera gamla tentor först, så vet planen vad som ger poäng.", size: 100)
                     } else {
-                        Inset {
-                            Text("Hur det går").font(.app(14, .semibold))
-                            let exams = store.analysedExams(for: courseKey)
-                            let analysed = ExamAnalysis.topics(in: exams)
-                            // What comes up most often is listed first.
-                            let ordered = analysed.map(\.name)
-                                + topics.filter { name in !analysed.contains { $0.id == name.lowercased() } }
-                            ForEach(ordered, id: \.self) { name in
-                                let found = analysed.first { $0.id == name.lowercased() }
-                                TopicBars(name: name, onExams: found.map { ($0.examCount, exams.count) },
-                                          mastery: Mastery.of(name, in: study.events))
-                            }
-                        }
-                        if !study.sessions.isEmpty {
-                            Inset {
-                                Text("Dina utvärderingar").font(.app(14, .semibold))
-                                ForEach(study.sessions.suffix(3).reversed()) { note in
-                                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                        Text(verbatim: Swedish.string(note.date, .dateTime.day().month(.abbreviated)))
-                                            .font(.app(12, .semibold)).frame(width: 60, alignment: .leading)
-                                        Text(note.feeling.title).font(.app(12, .medium)).frame(width: 50, alignment: .leading)
-                                        Text(verbatim: note.text.isEmpty ? note.topics.joined(separator: " · ") : note.text)
-                                            .font(.app(12)).foregroundStyle(Paint.muted)
-                                    }
-                                }
-                            }
-                        }
                         MissedDays(courseKey: courseKey, store: store, exam: exam)
                         let days = store.plan(for: courseKey, exam: exam)
                         Color.clear.frame(height: 0)

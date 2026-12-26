@@ -65,6 +65,8 @@ final class AppState {
         didSet { defaults.set(String(describing: mailFilter), forKey: "mailFilter") }
     }
     var studySession: StudySession?
+    /// Set by a next step, so that the cards open on that topic.
+    var cardTopics: [String: String] = [:]
     let store: CourseStore
     let mailClient: MailClient
     var mailConnected = false {

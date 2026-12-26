@@ -288,6 +288,11 @@ struct CourseStudy: Codable, Equatable, Sendable {
     var sessions: [SessionNote] = []
     /// What was planned day by day, and what was ticked off.
     var days: [StudyDayLog] = []
+    /// The student has set up the plan before the exam, so the tools are shown.
+    var planReady = false
+    /// The course book as text, for when there is no PDF of it.
+    var bookName = ""
+    var bookContents = ""
 
     struct Coverage: Codable, Equatable, Sendable {
         var sent: Int
@@ -315,6 +320,9 @@ struct CourseStudy: Codable, Equatable, Sendable {
         attempts = try values.decodeIfPresent([String: ExamAttempt].self, forKey: .attempts) ?? [:]
         sessions = (try? values.decodeIfPresent([SessionNote].self, forKey: .sessions)) ?? []
         days = (try? values.decodeIfPresent([StudyDayLog].self, forKey: .days)) ?? []
+        planReady = (try? values.decodeIfPresent(Bool.self, forKey: .planReady)) ?? false
+        bookName = (try? values.decodeIfPresent(String.self, forKey: .bookName)) ?? ""
+        bookContents = (try? values.decodeIfPresent(String.self, forKey: .bookContents)) ?? ""
     }
 
     func dueCards(at now: Date = .now) -> [Flashcard] {

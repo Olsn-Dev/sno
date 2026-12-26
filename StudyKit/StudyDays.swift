@@ -20,7 +20,8 @@ extension StudyStore {
         let today = calendar.startOfDay(for: now)
         let plan = plan(for: courseKey, exam: exam, now: now)
         guard !plan.isEmpty, let oldest = calendar.date(byAdding: .day, value: -Self.missedReach, to: today) else { return }
-        let kept = study(courseKey).days.filter { $0.date >= oldest && ($0.date < today || $0.done) }
+        // Ticked days are kept however old they are, since they are counted before the exam.
+        let kept = study(courseKey).days.filter { $0.done || $0.date >= oldest && $0.date < today }
         let coming = plan.filter { day in !day.topics.isEmpty && !kept.contains { $0.date == day.date } }
             .map { StudyDayLog(date: $0.date, topics: $0.topics) }
         let days = (kept + coming).sorted { $0.date < $1.date }
@@ -61,14 +62,17 @@ extension StudyStore {
         }
     }
 
+    /// The next pass that can take what was missed. Nil when only rest and rehearsal days are left.
+    func moveTarget(_ courseKey: String, exam: Date?, now: Date = .now) -> PlanDay? {
+        plan(for: courseKey, exam: exam, now: now).first { !$0.isRest && !$0.isRehearsal && !isDone(courseKey, $0.date) }
+    }
+
     /// Adds what was missed to the next pass that can take it. Returns false when there is none before the exam.
     /// It is a change of the plan like any other, so it can be undone.
     @discardableResult
     func moveMissed(_ courseKey: String, exam: Date?, now: Date = .now) -> Bool {
         let missed = missedDays(courseKey, now: now)
-        let plan = plan(for: courseKey, exam: exam, now: now)
-        guard !missed.isEmpty, let target = plan.first(where: { !$0.isRest && !$0.isRehearsal && !isDone(courseKey, $0.date) })
-        else { return false }
+        guard !missed.isEmpty, let target = moveTarget(courseKey, exam: exam, now: now) else { return false }
         var topics = target.topics
         for topic in missed.flatMap(\.topics) where !topics.contains(topic) { topics.append(topic) }
         var adjustments = study(courseKey).plan
@@ -104,8 +108,10 @@ struct MissedDays: View {
                         PillButton(title: "Jag gjorde det", icon: "checkmark") { store.setDone(courseKey, day.date, true) }
                     }
                 }
-                PillButton(title: "Flytta till nästa pass", icon: "arrow.turn.down.right", style: .dark) {
-                    store.moveMissed(courseKey, exam: exam)
+                if store.moveTarget(courseKey, exam: exam) != nil {
+                    PillButton(title: "Flytta till nästa pass", icon: "arrow.turn.down.right", style: .dark) {
+                        store.moveMissed(courseKey, exam: exam)
+                    }
                 }
             }
         }

@@ -36,17 +36,27 @@ extension StudyStore {
         let extra = tooBig && Tutor.ranked(all, for: asked).isEmpty ? await local.searchWords(asked) : ""
         var selection = Tutor.selection(from: all, for: asked, extra: extra)
         var note: String?
+        var fromTypedBook = false
         let books = Set(documents.filter { $0.kind == .book }.map(\.id))
         if BookPages.asksWhere(question) {
-            if books.isEmpty, BookPages.namesBook(question) {
-                turn.error = String(localized: "Lägg till kursboken som PDF under Kursbok, så kan jag säga var i den det står. Innehållsförteckningen räcker.")
+            let typed = BookPages.typedNote(name: study(courseKey).bookName, contents: study(courseKey).bookContents)
+            if books.isEmpty, let typed {
+                note = typed
+                fromTypedBook = true
+            } else if books.isEmpty, BookPages.namesBook(question) {
+                turn.error = String(localized: "Skriv bokens namn eller lägg till den som PDF under Kursbok, så hjälper jag dig hitta i den.")
                 if let index = chats[courseKey]?.firstIndex(where: { $0.id == id }) { chats[courseKey]?[index] = turn }
                 return
             }
             if !books.isEmpty {
                 let pages = all.filter { books.contains($0.documentID) }
                 let contents = BookPages.contents(of: pages)
-                if contents.isEmpty {
+                if contents.isEmpty, let typed, !study(courseKey).bookContents.isEmpty {
+                    // What the student pasted beats a PDF whose contents cannot be found.
+                    selection = ([], [])
+                    note = typed
+                    fromTypedBook = true
+                } else if contents.isEmpty {
                     selection = Tutor.selection(from: pages, for: asked, extra: extra)
                     note = BookPages.noContentsNote
                 } else {
@@ -72,6 +82,7 @@ extension StudyStore {
             }.value
             let reply = try await ClaudeCLI.locate().converse(blocks, system: Tutor.system, model: model)
             turn.answer = Tutor.answer(from: reply, pages: selection.text, documents: ids)
+            turn.answer?.fromTypedBook = fromTypedBook
             turn.sentPages = selection.text.count
             turn.totalPages = all.count
             turn.sentImages = images.count
@@ -176,7 +187,10 @@ struct ChatView: View {
     }
 
     @ViewBuilder private func reply(_ answer: TutorAnswer, _ turn: ChatTurn) -> some View {
-        if !answer.found {
+        if answer.fromTypedBook {
+            Label("Bygger på det du skrivit om boken, inte på boken själv. Kontrollera mot den.", systemImage: "book")
+                .font(.app(11, .medium)).foregroundStyle(Paint.warning)
+        } else if !answer.found {
             Group {
                 if turn.sentPages < turn.totalPages {
                     Label("Hittades inte på de \(turn.sentPages) av \(turn.totalPages) sidor som skickades.",
@@ -210,7 +224,7 @@ struct ChatView: View {
             }
             .buttonStyle(.plain)
         }
-        if answer.found, answer.citations.isEmpty {
+        if answer.found, answer.citations.isEmpty, !answer.fromTypedBook {
             Label("Ingen källa kunde bekräftas. Lita inte på svaret utan att kontrollera det.",
                   systemImage: "exclamationmark.triangle")
                 .font(.app(11, .medium)).foregroundStyle(Paint.warning)
@@ -223,7 +237,7 @@ struct ChatView: View {
     private func pose(_ turn: ChatTurn) -> MascotPose {
         if turn.error != nil { return .worried }
         guard let answer = turn.answer else { return .thinking }
-        return answer.found ? .calm : .worried
+        return answer.found || answer.fromTypedBook ? .calm : .worried
     }
 
     private func send() {
