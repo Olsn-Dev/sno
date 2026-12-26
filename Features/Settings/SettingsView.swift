@@ -61,7 +61,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Data").font(.app(20, .medium))
                     if state.hasOwnData {
-                        Toggle("Skicka kalenderhändelser och inlämningar till Claude när jag frågar Snø", isOn: Binding(
+                        Toggle("Skicka uppgifter, händelser och inlämningar till Claude när jag frågar Snø", isOn: Binding(
                             get: { state.calendarToClaude == true }, set: { state.calendarToClaude = $0 }))
                             .font(.app(13))
                     }
@@ -72,9 +72,8 @@ struct SettingsView: View {
                     }
                     Text("\(state.courses.count) kurser · \(state.tasks.count) uppgifter · \(state.events.count) händelser · \(state.mails.count) mejl")
                         .font(.app(12)).foregroundStyle(Paint.muted)
-                    HStack {
+                    if !state.isLive {
                         PillButton(title: "Återställ demodata", icon: "arrow.counterclockwise") { confirmReset = true }
-                        Text("Export kommer i milstolpe 6.").font(.app(12)).foregroundStyle(Paint.muted)
                     }
                 }
             }

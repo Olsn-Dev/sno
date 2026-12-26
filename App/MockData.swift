@@ -89,14 +89,4 @@ enum MockData {
             MailThread(sender: "Biblioteket", subject: "Dina lån går ut", messages: ["Två böcker ska lämnas tillbaka på onsdag."], date: at(-3, 10), school: true),
         ]
     }
-
-    static func services() -> [Service] {
-        [
-            Service(name: "Canvas (Studium)", subtitle: "Kurser, uppgifter och betyg", effect: "Hämtar deadlines och anslag", icon: "graduationcap", lastSynced: at(0, 7), health: 0.98),
-            Service(name: "TimeEdit", subtitle: "Schema via ICS-länk", effect: "Lägger lektioner i kalendern", icon: "calendar.badge.clock", lastSynced: at(0, 6, 20), health: 0.91),
-            Service(name: "Apple Kalender", subtitle: "Privata händelser", effect: "Läser och skapar händelser", icon: "calendar", lastSynced: at(0, 8, 20), health: 1),
-            Service(name: "Gmail", subtitle: "E-post", effect: "Visar och skickar mejl", icon: "envelope", lastSynced: at(-1, 21), health: 0.87),
-            Service(name: "TickTick", subtitle: "Att göra-listor", effect: "Synkar uppgifter åt båda håll", icon: "checklist", enabled: false, lastSynced: at(-6, 12), health: 0.4),
-        ]
-    }
 }

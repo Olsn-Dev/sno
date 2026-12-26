@@ -96,7 +96,9 @@ struct InboxView: View {
                     reader(selected).entrance(1)
                 } else {
                     Card {
-                        if !state.mailCalm {
+                        if state.isLive, !state.mailConnected {
+                            MascotEmpty(pose: .welcoming, text: "Koppla Mail under Inställningar, Integrationer.", size: 100)
+                        } else if !state.mailCalm {
                             MascotEmpty(pose: .calm, text: "Inga mejl här", size: 100)
                         } else if state.unsortedMail > 0 {
                             MascotEmpty(pose: .thinking, text: "Jag är inte klar än", size: 100)

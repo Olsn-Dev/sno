@@ -23,11 +23,17 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.olsn.sno
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        # So that the build being worked on is not taken for the app in daily use.
+        Debug:
+          APP_NAME: Snø-test
+        Release:
+          APP_NAME: Snø
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Snø
-        CFBundleName: Snø
+        CFBundleDisplayName: $(APP_NAME)
+        CFBundleName: $(APP_NAME)
         CFBundleDevelopmentRegion: sv
         CFBundleShortVersionString: "0.1.0"
         CFBundleVersion: "1"

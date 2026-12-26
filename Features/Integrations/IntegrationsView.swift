@@ -1,70 +1,12 @@
 import SwiftUI
 
 struct IntegrationsView: View {
-    @Environment(AppState.self) private var state
-
     var body: some View {
-        @Bindable var state = state
         VStack(alignment: .leading, spacing: 18) {
-            Text("Apple Kalender och Mail går att koppla. Övriga kort visar demodata.")
-                .font(.app(12)).foregroundStyle(Paint.muted)
             AppleCalendarCard().entrance(0)
             AppleMailCard().entrance(0)
+            TickTickCard().entrance(0)
             CanvasCard().entrance(0)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: 3), spacing: 18) {
-                // Calendar, TimeEdit and Canvas are covered by the real cards above.
-                ForEach(Array($state.services.filter { !["Apple Kalender", "TimeEdit", "Canvas (Studium)", "Gmail", "Microsoft 365", "Outlook"].contains($0.wrappedValue.name) }.enumerated()),
-                        id: \.element.id) { index, $service in
-                    card($service).entrance(index)
-                }
-            }
-        }
-    }
-
-    private func card(_ service: Binding<Service>) -> some View {
-        let item = service.wrappedValue
-        return Card {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 14) {
-                    Image(systemName: item.icon).font(.system(size: 20))
-                        .foregroundStyle(item.enabled ? Paint.accentOnStrong : .onStrong)
-                        .frame(width: 50, height: 50)
-                        .background(Paint.strong.opacity(item.enabled ? 1 : 0.35), in: RoundedRectangle(cornerRadius: 15))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.name).font(.app(15, .semibold))
-                        Text(item.subtitle).font(.app(12)).foregroundStyle(Paint.muted)
-                    }
-                    Spacer(minLength: 4)
-                    Toggle(isOn: service.enabled) { Text(item.name) }.labelsHidden().toggleStyle(.switch).tint(Paint.accentInk)
-                }
-                Label {
-                    item.enabled ? Text(item.effect) : Text("Pausad. Inget synkas förrän du slår på den.")
-                } icon: {
-                    Image(systemName: item.enabled ? "checkmark" : "pause")
-                }
-                .font(.app(12))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(12)
-                .background(Paint.inset, in: RoundedRectangle(cornerRadius: 15))
-                VStack(spacing: 6) {
-                    HStack {
-                        Text("Synkhälsa").foregroundStyle(Paint.muted)
-                        Spacer()
-                        Text(item.health, format: .percent.precision(.fractionLength(0))).bold()
-                    }
-                    .font(.app(12))
-                    ProgressView(value: item.health).tint(item.health > 0.9 ? Paint.ink : .accentInk)
-                }
-                Divider()
-                HStack {
-                    Text("Synkad \(Swedish.string(item.lastSynced, .dateTime.day().month(.abbreviated).hour().minute()))")
-                        .font(.app(11)).foregroundStyle(Paint.muted)
-                    Spacer()
-                    PillButton(title: "Synka nu") { service.wrappedValue.lastSynced = .now }
-                        .disabled(!item.enabled)
-                        .opacity(item.enabled ? 1 : 0.45)
-                }
-            }
         }
     }
 }
@@ -136,7 +78,7 @@ private struct AppleCalendarCard: View {
                     action
                 }
                 if state.usesRealCalendar {
-                    Text("Välj färg för varje kalender, eller dölj den.")
+                    Text("Välj färg för varje kalender, eller dölj den. Markera med Schema den som har dina lektioner, så räknas studietimmarna därifrån.")
                         .font(.app(11)).foregroundStyle(Paint.muted)
                     ForEach(state.calendars) { calendar in CalendarRow(calendar: calendar) }
                 } else if state.calendarClient.access() == .denied {
@@ -171,6 +113,10 @@ private struct CalendarRow: View {
             Text(verbatim: calendar.title).font(.app(13, .medium)).lineLimit(1)
             Text(verbatim: calendar.account).font(.app(11)).foregroundStyle(Paint.muted).lineLimit(1)
             Spacer()
+            PillButton(title: "Schema", icon: role == .schedule ? "checkmark" : nil, style: role == .schedule ? .dark : .light) {
+                Task { await state.setSchedule(role != .schedule, of: calendar) }
+            }
+            .accessibilityAddTraits(role == .schedule ? .isSelected : [])
             CalendarColorMenu(calendar: calendar)
             PillButton(title: "Dold", style: hidden ? .dark : .light) { Task { await state.setColor(nil, of: calendar) } }
         }

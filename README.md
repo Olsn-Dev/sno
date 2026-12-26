@@ -28,6 +28,14 @@ Tidig utveckling. Appen är på svenska.
   händelser skickas till Claude bara om du har sagt ja
 - Canvas (kommer snart): bara läsning, med din egen åtkomsttoken, kurser, inlämningar, betyg, anslag och kursfiler som du väljer.
   Bara för eget bruk: Canvas regler förbjuder att be andra skapa nycklar åt en app
+- Uppgifter som sparas på din Mac, med en symbol och färg per kurs som du kan byta
+- Skriv uppgiften som du säger den ("CAD ska in på torsdag"), så tolkas datumet
+- Lägg in kurser från en skärmbild av kurslistan. Bilden läses på datorn och sparas inte
+- Lägg in en kurs uppgifter från en skärmbild, och rätta titel och datum innan de sparas
+- Förslag på uppgifter utifrån ditt schema (labbar, övningar, tentor). Du väljer vilka som läggs till
+- TickTick (valfritt) med en personlig API-nyckel: hämtar uppgifter, lägger in nya och bockar av. Appen ändrar och
+  raderar inget annat. I delade listor visas bara det som är tilldelat dig. Nyckeln sparas i Nyckelhanteraren
+- Notiser i appen om försenade uppgifter, dagens händelser och mejl som behöver dig
 - Inkorgarna från Apples Mail-app (bara läsning). Appen raderar, flyttar, markerar och skickar ingenting. Är Mail
   stängt startas det dolt i bakgrunden, och
   ämnesrader skickas till Claude bara om du har sagt ja
@@ -37,7 +45,7 @@ Tidig utveckling. Appen är på svenska.
 - Småsysslor görs av Apples modell på datorn, som inte drar av din gräns. Den föreslår och letar, men bedömer aldrig
 - Övningstentor, muntlig träning i text, flashcards med repetition, studieplan och begreppskarta
 
-**Det här är fortfarande demodata:** uppgifter och notiser, inkorgen tills du har kopplat Mail, kalendern tills du har kopplat Apple Kalender, och kurserna tills Canvas-kopplingen öppnas.
+Appen visar bara dina egna uppgifter, händelser och mejl. Det du inte har kopplat står tomt.
 
 ## Teman
 
@@ -48,11 +56,8 @@ automatiskt, som följer utseendet i macOS.
 
 | Steg | Vad det ger |
 | --- | --- |
-| Kalender | Ditt schema från Apple Kalender |
-| Canvas | Kurser, uppgifter, anslag och betyg |
-| Uppgifter | TickTick, synkat åt båda hållen |
-| Mejl | Gmail och Microsoft 365 |
-| Småsysslor | Apples modell på datorn, till exempel för att sortera mejl |
+| Canvas | Kurser, inlämningar, anslag och betyg |
+| Egen mejlklient | Mejl utan Apples Mail-app |
 
 ## Bygga appen
 

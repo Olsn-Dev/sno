@@ -20,7 +20,7 @@ enum Page: CaseIterable {
     }
 }
 
-enum Overlay { case search, newTask, newCourse, clade, tutorial }
+enum Overlay { case search, newTask, newCourse, clade, tutorial, suggestions, courseImport, taskImport }
 
 @MainActor @Observable
 final class AppState {
@@ -29,7 +29,11 @@ final class AppState {
     /// The general Snø's conversation, kept until Snø quits.
     var assistant: [AssistantTurn] = []
     var courses: [Course]
-    var tasks = MockData.tasks()
+    var tasks = MockData.tasks() {
+        didSet { taskFile?.save(tasks) }
+    }
+    /// Where the student's tasks are kept. Nil in tests, which show the example tasks instead.
+    let taskFile: TaskFile?
     /// Demo or calendar events. Canvas deadlines are added when read, so a calendar refresh cannot drop them.
     private var baseEvents = MockData.events()
     var events: [EventItem] {
@@ -37,7 +41,6 @@ final class AppState {
         set { baseEvents = newValue }
     }
     var mails = MockData.mails()
-    var services = MockData.services()
     var selectedCourse: String?
     var showsIntegrations = false
     /// The two halves of the study page.
@@ -67,7 +70,9 @@ final class AppState {
         didSet { defaults.set(Array(handledMail), forKey: "handledMail") }
     }
     var mailSorting = false
-    var mailCalm = false
+    var mailCalm = false {
+        didSet { defaults.set(mailCalm, forKey: "mailCalm") }
+    }
     /// The student's choice of school or private, by account name. An account not listed is decided by its address.
     var schoolAccounts: [String: Bool] = [:] {
         didSet { defaults.set(schoolAccounts, forKey: "schoolAccounts") }
@@ -79,6 +84,51 @@ final class AppState {
     var canvasProblem: String?
     var canvasSyncing = false
     var materialCourses: Set<String> = []
+    /// False until the study material has been read, so that nothing is hidden on a guess.
+    var materialKnown = false
+    /// Demo courses that have had files. They stay, also if the files are removed.
+    var keptCourses: Set<String> = [] {
+        didSet { defaults.set(Array(keptCourses), forKey: "keptCourses") }
+    }
+    let tickTickServices: TickTickServices
+    var tickTickConnected = false {
+        didSet { defaults.set(tickTickConnected, forKey: "tickTickConnected") }
+    }
+    /// The TickTick lists, and the one new tasks are put in.
+    var tickTickLists: [TickList] = [] {
+        didSet { defaults.set(try? JSONEncoder().encode(tickTickLists), forKey: "tickTickLists") }
+    }
+    /// The student's own username in each list that is shared with others.
+    var tickTickShared: [String: String] = [:]
+    /// In shared lists: also the tasks that nobody has been given.
+    var tickTickUnassigned = false {
+        didSet { defaults.set(tickTickUnassigned, forKey: "tickTickUnassigned") }
+    }
+    /// What the last fetch held, in numbers only.
+    var tickTickSummary: String? {
+        didSet { defaults.set(tickTickSummary, forKey: "tickTickSummary") }
+    }
+    var tickTickList: String? {
+        didSet { defaults.set(tickTickList, forKey: "tickTickList") }
+    }
+    var tickTickProblem: String?
+    var tickTickSyncing = false
+    /// Goes up when a write to TickTick starts and ends. An answer fetched across one is out of date.
+    var tickTickChanges = 0
+    var tickTickRead: Date?
+    /// Tasks being checked off right now, so that a refresh in between cannot reopen them.
+    var tickTickCompleting: Set<String> = []
+    /// Symbols and colours the student has chosen, by course or source.
+    var badges: [String: Emblem] = [:] {
+        didSet { defaults.set(try? JSONEncoder().encode(badges), forKey: "badges") }
+    }
+    var seenNotices: Set<String> = [] {
+        didSet { defaults.set(Array(seenNotices), forKey: "seenNotices") }
+    }
+    /// True in the running app, which shows only the student's own data. Tests keep the examples.
+    var isLive: Bool { taskFile != nil }
+    /// Whether there is anything to say about submissions, grades and progress.
+    var hasCourseData: Bool { !isLive || canvas != nil }
     /// Synced courses the student has removed, which a new sync must not bring back.
     var dismissedCourses: Set<String> = [] {
         didSet { defaults.set(Array(dismissedCourses), forKey: "dismissedCourses") }
@@ -112,11 +162,14 @@ final class AppState {
 
     init(store: CourseStore? = nil, calendar: CalendarClient? = nil, defaults: UserDefaults? = nil,
          canvas canvasServices: CanvasServices? = nil, mail: MailClient? = nil,
-         mailModel: LocalModel? = nil) {
+         mailModel: LocalModel? = nil, taskFile: TaskFile? = nil,
+         tickTick: TickTickServices? = nil) {
         // Tests run inside the app and must not see the student's calendar or settings.
         let testing = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        tickTickServices = tickTick ?? (testing ? .none() : .live())
         calendarClient = calendar ?? (testing ? .none : .apple())
         mailClient = mail ?? (testing ? .none : .live())
+        self.taskFile = taskFile ?? (testing ? nil : .standard)
         self.mailModel = mailModel ?? (testing ? .none : .apple)
         self.canvasServices = canvasServices ?? (testing ? .none() : .live())
         self.defaults = defaults ?? (testing ? UserDefaults(suiteName: "SnoTests-\(UUID().uuidString)")! : .standard)
@@ -134,18 +187,37 @@ final class AppState {
         self.store = store
         courses = store.courses()
         dismissedCourses = Set(self.defaults.stringArray(forKey: "dismissedCourses") ?? [])
-        // Never demo events once the student has connected their own calendar.
-        if calendarConnected { events = [] }
+        // Never demo events in the app, or once the student has connected their own calendar.
+        if isLive || calendarConnected { events = [] }
         mailConnected = self.defaults.bool(forKey: "mailConnected")
+        mailCalm = mailConnected && self.defaults.bool(forKey: "mailCalm")
         mailToClaude = self.defaults.object(forKey: "mailToClaude") as? Bool
         schoolAccounts = self.defaults.dictionary(forKey: "schoolAccounts") as? [String: Bool] ?? [:]
         mailSorted = self.defaults.data(forKey: "mailSorted")
             .flatMap { try? JSONDecoder().decode([String: SortedMail].self, from: $0) } ?? [:]
         notAdSenders = Set(self.defaults.stringArray(forKey: "notAdSenders") ?? [])
         handledMail = Set(self.defaults.stringArray(forKey: "handledMail") ?? [])
-        if mailConnected { mails = [] }
+        if isLive || mailConnected { mails = [] }
+        badges = self.defaults.data(forKey: "badges")
+            .flatMap { try? JSONDecoder().decode([String: Emblem].self, from: $0) } ?? [:]
+        keptCourses = Set(self.defaults.stringArray(forKey: "keptCourses") ?? [])
+        seenNotices = Set(self.defaults.stringArray(forKey: "seenNotices") ?? [])
+        tickTickConnected = self.defaults.bool(forKey: "tickTickConnected")
+        tickTickLists = self.defaults.data(forKey: "tickTickLists")
+            .flatMap { try? JSONDecoder().decode([TickList].self, from: $0) } ?? []
+        tickTickList = self.defaults.string(forKey: "tickTickList")
+        tickTickUnassigned = self.defaults.object(forKey: "tickTickUnassigned") as? Bool ?? false
+        tickTickSummary = self.defaults.string(forKey: "tickTickSummary")
+        if let file = self.taskFile {
+            tasks = file.load()
+            // A yes given before the tasks were the student's own does not cover them. Snø asks again.
+            if !self.defaults.bool(forKey: "ownTasks") {
+                calendarToClaude = nil
+                self.defaults.set(true, forKey: "ownTasks")
+            }
+        }
         loadCanvasCache()
-        if canvas != nil { reloadCourses() }
+        reloadCourses()
     }
 
     #if DEBUG
@@ -204,18 +276,9 @@ final class AppState {
     }
 
     var openTaskCount: Int { tasks.filter { !$0.done }.count }
-    var unreadCount: Int { mails.filter { $0.unread && !$0.archived && !$0.isAd }.count }
-
-    func toggleTask(_ id: UUID) {
-        guard let index = tasks.firstIndex(where: { $0.id == id }) else { return }
-        tasks[index].done.toggle()
-        tasks[index].completedAt = tasks[index].done ? .now : nil
-    }
-
-    func addTask(_ title: String, due: Date = .now) {
-        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        tasks.append(TaskItem(title: trimmed, due: due))
+    /// In the calm view only what needs something counts.
+    var unreadCount: Int {
+        mails.filter { $0.unread && !$0.archived && !$0.isAd && (!mailCalm || MailFilter.isCalm($0)) }.count
     }
 
     /// Everything that touches the day, also events that started before it.
@@ -228,26 +291,32 @@ final class AppState {
     func classHours(on day: Date) -> Double {
         let start = Swedish.calendar.startOfDay(for: day)
         let end = Swedish.calendar.date(byAdding: .day, value: 1, to: start)!
-        return events(on: day).filter { $0.source == .timeEdit && !$0.allDay }
+        return events(on: day).filter { ($0.source == .timeEdit || !countsLessons) && !$0.allDay }
             .reduce(0) { $0 + max(0, min($1.end, end).timeIntervalSince(max($1.start, start))) / 3600 }
     }
+
+    /// Whether lessons can be told from the rest. Without a schedule calendar all booked time is counted.
+    var countsLessons: Bool { !isLive || calendars.contains { role(of: $0) == .schedule } }
 
     var deadlinesThisWeek: Int {
         let week = Swedish.calendar.dateInterval(of: .weekOfYear, for: .now)!
         return courses.flatMap(\.assignments).filter { week.contains($0.due) }.count
     }
 
+    var demoEvents: [EventItem] { isLive ? [] : MockData.events() }
+    var demoMails: [MailThread] { isLive ? [] : MockData.mails() }
+
     func reset() {
         store.restoreDemoCourses()
         reloadCourses()
-        tasks = MockData.tasks()
+        // The student's own tasks are not demo data.
+        if !isLive { tasks = MockData.tasks() }
         if calendarConnected {
             Task { await refreshCalendar() }
         } else {
-            events = MockData.events()
+            events = demoEvents
         }
-        if !mailConnected { mails = MockData.mails() }
+        if !mailConnected { mails = demoMails }
         assistant = []
-        services = MockData.services()
     }
 }

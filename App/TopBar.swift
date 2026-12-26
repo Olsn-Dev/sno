@@ -7,7 +7,8 @@ struct TopBar: View {
         HStack(spacing: 10) {
             HStack(spacing: 8) {
                 Mascot(size: 34)
-                Text(verbatim: "Snø").font(.app(19, .bold))
+                Text(verbatim: Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Snø")
+                    .font(.app(19, .bold))
                 if let release = state.update { UpdateButton(release: release) }
             }
             .padding(.leading, 12)
@@ -27,7 +28,7 @@ struct TopBar: View {
             CircleButton(icon: "magnifyingglass", label: "Sök") { state.overlay = .search }
             CircleButton(icon: "bell", label: "Notiser", selected: state.page == .notifications) { state.page = .notifications }
                 .overlay(alignment: .topTrailing) {
-                    Circle().fill(Paint.accent).frame(width: 9, height: 9).offset(x: -10, y: 10).allowsHitTesting(false)
+                    if state.hasUnseenNotices { Circle().fill(Paint.accent).frame(width: 9, height: 9).offset(x: -10, y: 10).allowsHitTesting(false) }
                 }
             CircleButton(icon: "person", label: "Profil", selected: state.page == .profile) { state.page = .profile }
         }

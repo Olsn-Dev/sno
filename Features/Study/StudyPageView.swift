@@ -17,8 +17,11 @@ struct StudyPageView: View {
                     HStack(spacing: 8) {
                         ForEach(state.courses) { item in
                             Button { state.selectedCourse = item.id } label: {
-                                Text(verbatim: item.name).font(.app(12, .medium))
-                                    .padding(.horizontal, 14).frame(height: 32)
+                                HStack(spacing: 6) {
+                                    EmblemView(badge: state.badge(for: item), size: 24)
+                                    Text(verbatim: item.name).font(.app(12, .medium))
+                                }
+                                    .padding(.leading, 5).padding(.trailing, 14).frame(height: 34)
                                     .foregroundStyle(item.id == course.id ? Paint.onStrong : .ink)
                                     .background(item.id == course.id ? Paint.strong : .inset, in: Capsule())
                                     .contentShape(Capsule())

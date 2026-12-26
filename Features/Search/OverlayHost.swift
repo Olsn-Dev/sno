@@ -17,6 +17,9 @@ struct OverlayHost: View {
                     case .newCourse: NewCourseSheet()
                     case .clade: AssistantPanel()
                     case .tutorial: TutorialSheet()
+                    case .suggestions: SuggestionsSheet()
+                    case .courseImport: CourseImportSheet()
+                    case .taskImport: TaskImportSheet()
                     }
                 }
                 .padding(20)
@@ -95,6 +98,7 @@ struct NewTaskSheet: View {
     @Environment(AppState.self) private var state
     @State private var title = ""
     @State private var due = Date.now
+    @State private var course: String?
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -105,6 +109,13 @@ struct NewTaskSheet: View {
                 .focused($focused)
                 .onSubmit(save)
             DateField(label: "Senast", date: $due, withTime: true)
+            if !state.courses.isEmpty {
+                Picker("Kurs", selection: $course) {
+                    Text("Ingen").tag(String?.none)
+                    ForEach(state.courses) { Text(verbatim: $0.name).tag(Optional($0.id)) }
+                }
+                .fixedSize()
+            }
             HStack {
                 Spacer()
                 PillButton(title: "Avbryt") { state.overlay = nil }
@@ -116,7 +127,7 @@ struct NewTaskSheet: View {
 
     private func save() {
         guard !title.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-        state.addTask(title, due: due)
+        state.addTask(title, due: due, allDay: false, course: course)
         state.overlay = nil
     }
 }

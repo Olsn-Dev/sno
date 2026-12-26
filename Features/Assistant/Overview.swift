@@ -43,9 +43,10 @@ enum Overview {
         let end = calendar.date(byAdding: .day, value: days, to: today)!
         var items: [OverviewItem] = []
 
-        for task in state.tasks where !task.done && task.due < end {
+        for task in state.tasks where !task.done && (task.due.map { $0 < end } ?? true) {
             items.append(OverviewItem(id: "t\(items.count)", kind: .task, title: task.title, detail: task.tag ?? "",
-                                      date: task.due, overdue: task.due < now))
+                                      date: task.due, overdue: task.isOverdue(at: now), allDay: task.isAllDay,
+                                      fromCalendar: state.isLive))
         }
         var deadlines: [(title: String, due: Date)] = []
         for course in state.courses {

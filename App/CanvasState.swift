@@ -95,21 +95,23 @@ extension AppState {
 
     /// Which courses have uploaded files. Those are never hidden.
     func setMaterialCourses(_ keys: Set<String>) {
-        guard keys != materialCourses else { return }
+        guard !materialKnown || keys != materialCourses else { return }
+        materialKnown = true
         materialCourses = keys
+        keptCourses.formUnion(keys.filter { $0.hasPrefix("demo:") })
         reloadCourses()
     }
 
-    /// The saved courses, with what Canvas says about them. With Canvas connected the made up demo content is
-    /// gone, and demo courses show only if the student has put files in them.
+    /// The saved courses, with what Canvas says about them. In the app, and with Canvas connected, the made up
+    /// demo content is gone, and demo courses show only if the student has put files in them.
     func reloadCourses() {
         let saved = store.courses()
-        guard let canvas else {
+        guard isLive || canvas != nil else {
             courses = saved
             return
         }
         courses = saved.compactMap { course in
-            if let found = canvas.courses.first(where: { $0.key == course.id }) {
+            if let found = canvas?.courses.first(where: { $0.key == course.id }) {
                 let assignments = found.assignments.compactMap { item -> Assignment? in
                     guard let due = item.due else { return nil }
                     return Assignment(title: item.title, due: due,
@@ -121,7 +123,8 @@ extension AppState {
                               progress: Double(done) / Double(max(1, found.assignments.count)),
                               assignments: assignments, announcements: found.announcements, grade: found.grade ?? "–")
             }
-            if course.id.hasPrefix("demo:"), !materialCourses.contains(course.id) { return nil }
+            if course.id.hasPrefix("demo:"), materialKnown,
+               !materialCourses.contains(course.id), !keptCourses.contains(course.id) { return nil }
             return Course(id: course.id, name: course.name, code: course.code, progress: 0,
                           assignments: [], announcements: [], grade: "–")
         }

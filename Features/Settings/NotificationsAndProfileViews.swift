@@ -4,26 +4,36 @@ struct NotificationsView: View {
     @Environment(AppState.self) private var state
 
     var body: some View {
+        let notices = state.notices()
         VStack(alignment: .leading, spacing: 18) {
-            PageHeader(title: Text("Notiser")) { EmptyView() }
+            PageHeader(title: Text("Notiser"), subtitle: Text("Uppgifter, händelser och mejl som behöver dig.")) { EmptyView() }
             Card {
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(state.courses) { course in
-                        ForEach(course.announcements, id: \.self) { text in
+                    if notices.isEmpty { MascotEmpty(pose: .cheering, text: "Inget nytt just nu.", size: 110) }
+                    ForEach(notices) { notice in
+                        Button { state.page = notice.page } label: {
                             HStack {
-                                Label(text, systemImage: "megaphone")
+                                if let badge = notice.badge {
+                                    EmblemView(badge: badge, size: 28)
+                                    Text(notice.title).lineLimit(1)
+                                } else {
+                                    Label(notice.title, systemImage: notice.icon).lineLimit(1)
+                                }
                                 Spacer()
-                                Text(course.name).foregroundStyle(Paint.muted)
+                                Text(notice.detail).foregroundStyle(Paint.muted).lineLimit(1)
                             }
                             .font(.app(13))
                             .padding(14)
                             .background(Paint.inset, in: RoundedRectangle(cornerRadius: 17))
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                     }
                 }
             }
             .entrance(0)
         }
+        .onChange(of: notices.map(\.id), initial: true) { state.markNoticesSeen() }
     }
 }
 

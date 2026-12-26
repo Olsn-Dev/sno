@@ -88,6 +88,16 @@ import Testing
         #expect(state.classHours(on: date(10, 12)) == 1)
     }
 
+    @Test func theStudentCanSayWhichCalendarIsTheSchedule() async {
+        let own = CalendarInfo(id: "m", title: "Kurs A", account: "iCloud")
+        let state = await connected([event("a", date(10, 9), date(10, 10), calendar: "m")], calendars: [own])
+        #expect(state.role(of: own) == .shown)
+        await state.setSchedule(true, of: own)
+        #expect(state.role(of: own) == .schedule && state.events.first?.source == .timeEdit)
+        await state.setSchedule(false, of: own)
+        #expect(state.role(of: own) == .shown && state.events.first?.source == .appleCalendar)
+    }
+
     @Test func theSameEventInTwoCalendarsKeepsTwoIds() async {
         let calendars = [CalendarInfo(id: "x", title: "Ett", account: ""), CalendarInfo(id: "y", title: "Två", account: "")]
         let state = await connected([event("same", date(10, 9), date(10, 10), calendar: "x"),

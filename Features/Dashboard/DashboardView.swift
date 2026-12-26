@@ -6,14 +6,19 @@ struct DashboardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             PageHeader(title: Text("Hej, \(state.userName)"),
-                       subtitle: Text("Deadlines i veckan: \(state.deadlinesThisWeek). Vi tar en i taget.")) {
+                       subtitle: state.hasCourseData
+                        ? Text("Deadlines i veckan: \(state.deadlinesThisWeek). Vi tar en i taget.")
+                        : Text("Uppgifter i dag: \(state.tasks.filter { !$0.done && $0.isDue(on: .now) }.count). Vi tar en i taget.")) {
                 PillButton(title: "Ny uppgift", icon: "plus", style: .dark) { state.overlay = .newTask }
             }
             KPIRow().entrance(0)
             HStack(alignment: .top, spacing: 18) {
                 Grid(horizontalSpacing: 18, verticalSpacing: 18) {
                     GridRow {
-                        CourseProgressCard().entrance(1)
+                        Group {
+                            if state.hasCourseData { CourseProgressCard() } else { MailNeedsCard() }
+                        }
+                        .entrance(1)
                         StudyLoadCard().entrance(2)
                         FocusTimerCard().entrance(3)
                     }
@@ -25,7 +30,10 @@ struct DashboardView: View {
                     .frame(height: 340)
                 }
                 VStack(spacing: 14) {
-                    StatusSplitCard().frame(height: 128)
+                    Group {
+                        if state.hasCourseData { StatusSplitCard() } else { NextEventsCard() }
+                    }
+                    .frame(height: 128)
                     TodayTasksCard()
                 }
                 .padding(16)
@@ -46,14 +54,22 @@ private struct KPIRow: View {
         let share = { (status: Assignment.Status) in Double(assignments.filter { $0.status == status }.count) / total }
         let done = Double(state.tasks.filter(\.done).count) / Double(max(1, state.tasks.count))
         HStack(alignment: .bottom, spacing: 12) {
-            pill("Att göra", share(.notStarted), width: 150) { Rectangle().fill(Paint.strong) }.foregroundStyle(Paint.onStrong)
-            pill("Inlämnat", share(.submitted), width: 140) { Rectangle().fill(Paint.accent) }.foregroundStyle(Paint.onAccent)
-            pill("Klara uppgifter", done, width: nil) { Hatch() }
-            pill("Betygsatt", share(.graded), width: 130) { Color.clear }
+            if state.hasCourseData {
+                pill("Att göra", share(.notStarted), width: 150) { Rectangle().fill(Paint.strong) }.foregroundStyle(Paint.onStrong)
+                pill("Inlämnat", share(.submitted), width: 140) { Rectangle().fill(Paint.accent) }.foregroundStyle(Paint.onAccent)
+            }
+            pill("Klara uppgifter", done, width: state.hasCourseData ? nil : 240) { Hatch() }
+            if state.hasCourseData {
+                pill("Betygsatt", share(.graded), width: 130) { Color.clear }
+            }
             Spacer(minLength: 16)
-            number(Text(state.deadlinesThisWeek, format: .number), "Deadlines i veckan", "flag")
+            if state.hasCourseData {
+                number(Text(state.deadlinesThisWeek, format: .number), "Deadlines i veckan", "flag")
+            } else {
+                number(Text(state.tasks.filter { $0.isOverdue(at: .now) }.count, format: .number), "Försenade", "flag")
+            }
             number(Text(state.openTaskCount, format: .number), "Öppna uppgifter", "checklist")
-            number(Text("\(state.classHours(on: .now).formatted(.number.precision(.fractionLength(0...1)))) h"), "Lektioner i dag", "clock")
+            number(Text("\(state.classHours(on: .now).formatted(.number.precision(.fractionLength(0...1)))) h"), state.countsLessons ? "Lektioner i dag" : "Bokat i dag", "clock")
         }
     }
 

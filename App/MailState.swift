@@ -97,7 +97,7 @@ extension AppState {
         notAdSenders = []
         handledMail = []
         mailToClaude = nil
-        mails = MockData.mails()
+        mails = demoMails
     }
 
     /// Without a click, Mail is read at most once a minute. If it is not running it is started hidden.

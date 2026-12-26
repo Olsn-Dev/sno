@@ -65,6 +65,12 @@ extension AppState {
         await refreshCalendar()
     }
 
+    /// Lessons are counted as study hours. Marking a hidden calendar also shows it.
+    func setSchedule(_ isSchedule: Bool, of calendar: CalendarInfo) async {
+        calendarRoles[calendar.id] = (isSchedule ? CalendarRole.schedule : .shown).rawValue
+        await refreshCalendar()
+    }
+
     /// Asks macOS for access. Only ever called from the student's own click.
     func connectCalendar() async {
         _ = await calendarClient.requestAccess()
@@ -76,7 +82,7 @@ extension AppState {
         calendarConnected = false
         calendars = []
         fetched = nil
-        events = MockData.events()
+        events = demoEvents
     }
 
     /// Reads the calendar again. `date` widens the range when another week is looked at.

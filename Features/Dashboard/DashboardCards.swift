@@ -40,7 +40,7 @@ struct StudyLoadCard: View {
                 }
                 HStack(spacing: 10) {
                     Text("\(hours.reduce(0, +).formatted(.number.precision(.fractionLength(0...1)))) h").font(.app(36, .light))
-                    Text("schemalagt\nden här veckan").font(.app(12)).foregroundStyle(Paint.muted)
+                    Text(state.countsLessons ? "schemalagt\nden här veckan" : "bokat\nden här veckan").font(.app(12)).foregroundStyle(Paint.muted)
                 }
                 HStack(alignment: .bottom) {
                     ForEach(week.indices, id: \.self) { index in
@@ -159,8 +159,17 @@ struct StatusSplitCard: View {
 struct TodayTasksCard: View {
     @Environment(AppState.self) private var state
 
+    private func when(_ task: TaskItem) -> String? {
+        guard let due = task.due else { return String(localized: "Inget datum") }
+        if !task.isDue(on: .now) { return String(localized: "Försenad") }
+        return task.isAllDay ? nil : Swedish.time(due)
+    }
+
     var body: some View {
-        let today = state.tasks.filter { Swedish.calendar.isDateInToday($0.due) }.sorted { $0.due < $1.due }
+        let today = state.tasks.filter { $0.isDue(on: .now) }.sorted(by: TaskItem.byDue)
+        // Also open tasks that are late or have no date, so that nothing from TickTick is out of sight.
+        let listed = state.tasks.filter { !$0.done && ($0.due == nil || $0.isOverdue(at: .now) && !$0.isDue(on: .now)) }
+            .sorted(by: TaskItem.byDue)
         Card(dark: true, padding: 20) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
@@ -171,17 +180,15 @@ struct TodayTasksCard: View {
                 .padding(.bottom, 8)
                 ScrollView {
                     VStack(spacing: 4) {
-                        if today.allSatisfy(\.done) {
+                        if listed.isEmpty, today.allSatisfy(\.done) {
                             MascotEmpty(pose: .cheering, text: "Allt klart för i dag!", size: 72, paint: .onStrong)
                         }
-                        ForEach(today) { task in
+                        ForEach(today + listed) { task in
                             HStack(spacing: 12) {
-                                Image(systemName: task.done ? "checkmark.circle" : "circle.dashed")
-                                    .frame(width: 40, height: 40)
-                                    .background(Paint.onStrong.opacity(0.09), in: Circle())
+                                EmblemView(badge: state.badge(for: task), size: 40)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(task.title).font(.app(13, .medium)).strikethrough(task.done).lineLimit(1)
-                                    Text(verbatim: [Swedish.time(task.due), task.tag].compactMap(\.self).joined(separator: " · "))
+                                    Text(verbatim: [when(task), task.tag].compactMap(\.self).joined(separator: " · "))
                                         .font(.app(11)).opacity(0.5)
                                 }
                                 Spacer(minLength: 4)
@@ -214,6 +221,7 @@ struct AccordionCard: View {
     private struct Row {
         let title: String
         let detail: String
+        var badge: Emblem?
     }
 
     private var upcoming: [Row] {
@@ -226,7 +234,16 @@ struct AccordionCard: View {
         open.sort { $0.item.due < $1.item.due }
         return open.map { entry in
             let day: String = Swedish.string(entry.item.due, .dateTime.day().month(.abbreviated))
-            return Row(title: entry.item.title, detail: "\(entry.course) · \(day)")
+            return Row(title: entry.item.title, detail: "\(entry.course) · \(day)",
+                       badge: state.courses.first { $0.name == entry.course }.map(state.badge(for:)))
+        }
+    }
+
+    private var upcomingTasks: [Row] {
+        state.tasks.filter { !$0.done }.sorted(by: TaskItem.byDue).map { task in
+            let day = task.due.map { Swedish.string($0, .dateTime.day().month(.abbreviated)) }
+            return Row(title: task.title, detail: [task.tag, day].compactMap(\.self).joined(separator: " · "),
+                       badge: state.badge(for: task))
         }
     }
 
@@ -235,12 +252,12 @@ struct AccordionCard: View {
             VStack(spacing: 6) {
                 header("Aktiva kurser", .courses)
                 if open == .courses {
-                    rows(state.courses.map { Row(title: $0.name, detail: $0.code) }, icon: "book.closed")
+                    rows(state.courses.map { Row(title: $0.name, detail: $0.code, badge: state.badge(for: $0)) }, icon: "book.closed")
                 }
                 Divider()
-                header("Kommande inlämningar", .deadlines)
+                header(state.hasCourseData ? "Kommande inlämningar" : "Kommande uppgifter", .deadlines)
                 if open == .deadlines {
-                    rows(upcoming, icon: "doc.text")
+                    rows(state.hasCourseData ? upcoming : upcomingTasks, icon: "doc.text")
                 }
                 Spacer(minLength: 0)
             }
@@ -268,10 +285,14 @@ struct AccordionCard: View {
             VStack(spacing: 8) {
                 ForEach(items.indices, id: \.self) { index in
                     HStack(spacing: 12) {
-                        Image(systemName: icon)
-                            .foregroundStyle(Paint.accentOnStrong)
-                            .frame(width: 40, height: 40)
-                            .background(Paint.strong, in: RoundedRectangle(cornerRadius: 13))
+                        if let badge = items[index].badge {
+                            EmblemView(badge: badge, size: 40)
+                        } else {
+                            Image(systemName: icon)
+                                .foregroundStyle(Paint.accentOnStrong)
+                                .frame(width: 40, height: 40)
+                                .background(Paint.strong, in: RoundedRectangle(cornerRadius: 13))
+                        }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(items[index].title).font(.app(13, .medium)).lineLimit(1)
                             Text(items[index].detail).font(.app(11)).foregroundStyle(Paint.muted).lineLimit(1)
@@ -314,5 +335,62 @@ struct MiniWeekCard: View {
                 }
             }
         }
+    }
+}
+
+/// Takes the place of course progress until there is something real to measure it by.
+struct MailNeedsCard: View {
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        let waiting = state.mails.filter { MailFilter.isCalm($0) }.sorted { $0.date > $1.date }
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("Väntar på dig").font(.app(19, .medium))
+                    Spacer()
+                    CircleButton(icon: "arrow.up.right", label: "Öppna inkorgen", size: 34) { state.page = .inbox }
+                }
+                if waiting.isEmpty {
+                    MascotEmpty(pose: state.mailConnected ? .sleeping : .welcoming,
+                                text: state.mailConnected ? "Inga mejl behöver dig." : "Koppla Mail under Inställningar.", size: 80)
+                        .frame(maxWidth: .infinity)
+                }
+                ForEach(waiting.prefix(4)) { mail in
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(mail.subject).font(.app(13, .semibold)).lineLimit(1)
+                        Text(mail.sender).font(.app(11)).foregroundStyle(Paint.muted).lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+        }
+    }
+}
+
+/// Takes the place of the submission statistics until Canvas can fill them.
+struct NextEventsCard: View {
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        let next = state.events.filter { $0.end > .now }.sorted { $0.start < $1.start }.prefix(2)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Närmast").font(.app(18, .medium))
+            if next.isEmpty {
+                Text(state.calendarConnected ? "Inget inbokat framöver." : "Koppla kalendern under Inställningar.")
+                    .font(.app(12)).foregroundStyle(Paint.muted)
+            }
+            ForEach(next) { event in
+                HStack {
+                    Text(event.title).font(.app(13, .medium)).lineLimit(1)
+                    Spacer(minLength: 6)
+                    Text(verbatim: Swedish.string(event.start, .dateTime.weekday(.abbreviated).hour().minute()))
+                        .font(.app(11)).foregroundStyle(Paint.muted)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 6)
     }
 }

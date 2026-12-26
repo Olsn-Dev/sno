@@ -32,9 +32,19 @@ struct RootView: View {
         .onChange(of: state.mailRead) { Task { await state.sortMail() } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await state.refreshMail() }
+            Task { await state.refreshTickTick() }
         }
-        .onChange(of: Set(study?.documents.map(\.courseKey) ?? []), initial: true) { _, keys in
-            state.setMaterialCourses(keys)
+        .onChange(of: study.map { Set($0.documents.map(\.courseKey)) }, initial: true) { _, keys in
+            if let keys { state.setMaterialCourses(keys) }
+        }
+        // Not `.task(id:)`, which would cancel the fetch at the next change of page.
+        .onChange(of: state.page, initial: true) { Task { await state.refreshTickTick() } }
+        .task {
+            // So that what is added in TickTick shows up while Snø is left open.
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(120))
+                Task { await state.refreshTickTick() }
+            }
         }
         .task {
             // Once an hour at the most, and the rest of the time from the last answer.

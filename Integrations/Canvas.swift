@@ -281,9 +281,9 @@ struct TokenVault: Sendable {
     var save: @Sendable (String) -> Bool
     var delete: @Sendable () -> Void
 
-    static func keychain(service: String = "dev.olsn.sno.canvas") -> TokenVault {
+    static func keychain(service: String = "dev.olsn.sno.canvas", account: String = "canvas-token") -> TokenVault {
         @Sendable func query() -> [CFString: Any] {
-            [kSecClass: kSecClassGenericPassword, kSecAttrService: service, kSecAttrAccount: "canvas-token"]
+            [kSecClass: kSecClassGenericPassword, kSecAttrService: service, kSecAttrAccount: account]
         }
         return TokenVault(load: {
             var found: CFTypeRef?

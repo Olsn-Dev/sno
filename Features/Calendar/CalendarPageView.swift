@@ -156,7 +156,7 @@ struct CalendarPageView: View {
                     Text(verbatim: calendar.title).font(.app(11)).lineLimit(1)
                 }
             }
-        } else {
+        } else if !state.isLive {
             ForEach(EventSource.allCases, id: \.self) { source in
                 let style = EventStyle.of(source)
                 HStack(spacing: 5) {

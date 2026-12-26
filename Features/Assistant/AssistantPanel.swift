@@ -20,8 +20,7 @@ struct AssistantPanel: View {
                 if !state.assistant.isEmpty { PillButton(title: "Rensa") { state.assistant = [] } }
                 PillButton(title: "Stäng") { state.overlay = nil }
             }
-            Label(state.hasOwnData || state.mailConnected ? "Det du har kopplat är ditt. Uppgifter är fortfarande demodata."
-                  : "Bygger på demodata tills du har kopplat kalendern eller Mail.", systemImage: "info.circle")
+            Label("Svaren bygger på dina uppgifter och det du har kopplat.", systemImage: "info.circle")
                 .font(.app(11)).foregroundStyle(Paint.warning)
             HStack(spacing: 6) {
                 ForEach(Overview.Question.allCases, id: \.self) { question in
@@ -56,7 +55,7 @@ struct AssistantPanel: View {
                 }
             } else if held != nil {
                 Inset {
-                    Text("Får dina händelser och inlämningar skickas till Claude när du ställer frågor?").font(.app(13, .medium))
+                    Text("Får dina uppgifter, händelser och inlämningar skickas till Claude när du ställer frågor?").font(.app(13, .medium))
                     Text("Titel, plats eller kurs och tid, inte betyg eller anslag. Du kan ändra dig i Inställningar.")
                         .font(.app(11)).foregroundStyle(Paint.muted)
                     HStack {

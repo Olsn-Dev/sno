@@ -19,20 +19,47 @@ struct Course: Identifiable {
     let grade: String
 }
 
-struct TaskItem: Identifiable {
-    let id = UUID()
+struct TaskItem: Identifiable, Codable {
+    var id = UUID()
     var title: String
-    var due: Date
+    var due: Date?
+    /// Optional so that task files written before it still load.
+    var allDay: Bool?
+    /// Set for tasks that live in TickTick.
+    var remote: RemoteTask?
     var tag: String?
+    /// The course the student says the task belongs to.
+    var course: String?
     var important = false
     var done = false
     var completedAt: Date?
+
+    var isAllDay: Bool { allDay == true }
+
+    /// A task for a whole day is late when the day is over, one with a time when the time has passed.
+    func isOverdue(at now: Date, calendar: Calendar = Swedish.calendar) -> Bool {
+        guard !done, let due else { return false }
+        return isAllDay ? due < calendar.startOfDay(for: now) : due < now
+    }
+
+    func isDue(on day: Date, calendar: Calendar = Swedish.calendar) -> Bool {
+        due.map { calendar.isDate($0, inSameDayAs: day) } ?? false
+    }
+
+    /// Dated tasks first, earliest at the top.
+    static func byDue(_ a: TaskItem, _ b: TaskItem) -> Bool { (a.due ?? .distantFuture) < (b.due ?? .distantFuture) }
+}
+
+struct RemoteTask: Codable, Hashable {
+    let id: String
+    let projectId: String
 }
 
 enum TaskSection: CaseIterable {
-    case overdue, today, tomorrow, later
+    case overdue, today, tomorrow, later, noDate
 
-    static func of(_ due: Date, now: Date, calendar: Calendar = Swedish.calendar) -> TaskSection {
+    static func of(_ due: Date?, now: Date, calendar: Calendar = Swedish.calendar) -> TaskSection {
+        guard let due else { return .noDate }
         let today = calendar.startOfDay(for: now)
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: today)!
         let dayAfter = calendar.date(byAdding: .day, value: 2, to: today)!
@@ -73,15 +100,4 @@ struct MailThread: Identifiable {
     var isAd = false
     /// Why the calm view shows it.
     var need: MailNeed?
-}
-
-struct Service: Identifiable {
-    let id = UUID()
-    let name: String
-    let subtitle: String
-    let effect: String
-    let icon: String
-    var enabled = true
-    var lastSynced: Date
-    var health: Double
 }

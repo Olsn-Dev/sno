@@ -10,6 +10,7 @@ struct CoursesView: View {
         let course = state.courses.first { $0.id == state.selectedCourse } ?? state.courses.first
         VStack(alignment: .leading, spacing: 18) {
             PageHeader(title: Text("Kurser"), subtitle: Text("Aktiva kurser: \(state.courses.count)")) {
+                PillButton(title: "Från skärmbild", icon: "camera.viewfinder") { state.overlay = .courseImport }
                 PillButton(title: "Ny kurs", icon: "plus", style: .dark) { state.overlay = .newCourse }
             }
             if !state.coursesArePersistent {
@@ -42,13 +43,15 @@ struct CoursesView: View {
                         ForEach(state.courses) { item in
                             Button { state.selectedCourse = item.id } label: {
                                 HStack(spacing: 12) {
-                                    Avatar(name: item.name, fill: item.id == course.id ? .accent : .strong)
+                                    EmblemView(badge: state.badge(for: item))
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(item.name).font(.app(14, .semibold))
                                         Text(item.code).font(.app(11)).foregroundStyle(Paint.muted)
                                     }
                                     Spacer()
-                                    Text(item.progress, format: .percent.precision(.fractionLength(0))).font(.app(12))
+                                    if state.hasCourseData {
+                                        Text(item.progress, format: .percent.precision(.fractionLength(0))).font(.app(12))
+                                    }
                                 }
                                 .padding(12)
                                 .background(item.id == course.id ? Paint.inset : .clear, in: RoundedRectangle(cornerRadius: 20))
@@ -71,13 +74,15 @@ struct CoursesView: View {
                 Card {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(verbatim: course.code).font(.app(12)).foregroundStyle(Paint.muted)
-                        HStack {
+                        HStack(spacing: 12) {
+                            EmblemButton(key: course.id, name: course.name, size: 46)
                             Text(course.name).font(.app(30, .light)).lineLimit(1)
                             Spacer()
                             CircleButton(icon: "trash", label: "Ta bort kursen", size: 34) { confirmDelete = true }
                         }
                     }
                 }
+                if state.hasCourseData {
                 Card {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Betyg").font(.app(12)).foregroundStyle(Paint.muted)
@@ -92,6 +97,7 @@ struct CoursesView: View {
                     }
                 }
                 .frame(width: 180)
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
             Card {
@@ -102,6 +108,10 @@ struct CoursesView: View {
                             .font(.app(12)).foregroundStyle(Paint.muted)
                     }
                     Spacer()
+                    PillButton(title: "Uppgifter från skärmbild", icon: "camera.viewfinder") {
+                        state.selectedCourse = course.id
+                        state.overlay = .taskImport
+                    }
                     PillButton(title: "Öppna Plugg", icon: "sparkles", style: .dark) {
                         state.selectedCourse = course.id
                         state.page = .study
@@ -109,6 +119,7 @@ struct CoursesView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
+            if state.hasCourseData {
             Card {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Uppgifter").font(.app(20, .medium))
@@ -143,6 +154,10 @@ struct CoursesView: View {
                             .background(Paint.inset, in: RoundedRectangle(cornerRadius: 17))
                     }
                 }
+            }
+            } else {
+                Text("Inlämningar, betyg och anslag kommer med Canvas-kopplingen.")
+                    .font(.app(12)).foregroundStyle(Paint.muted)
             }
         }
     }
