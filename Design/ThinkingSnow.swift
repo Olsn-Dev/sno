@@ -1,35 +1,53 @@
 import SwiftUI
 
-/// Snø thinking: snow falls while an answer is on its way. Still when motion is turned down.
+/// Snø thinking, under the sky of the student's rank, while an answer is on its way. Still when motion is turned down.
 struct ThinkingSnow: View {
     var text: LocalizedStringKey = "Snø tänker …"
     var showsMascot = true
+    @Environment(StudyStore.self) private var store: StudyStore?
     @Environment(\.motionDisabled) private var motionDisabled
-    @Environment(\.theme) private var theme
 
     var body: some View {
-        ZStack(alignment: .leading) {
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: motionDisabled)) { context in
-                let time = motionDisabled ? 0 : context.date.timeIntervalSinceReferenceDate
-                Canvas { canvas, size in
-                    for index in 0..<46 {
-                        // Fixed numbers per flake, so that each keeps its own path.
-                        let a = Double((index * 37) % 101) / 101, b = Double((index * 61) % 97) / 97
-                        let radius = 1.2 + b * 2.2
-                        let fall = (b * size.height + time * (10 + a * 22)).truncatingRemainder(dividingBy: size.height + 8) - 4
-                        let x = a * size.width + sin(time * (0.6 + b) + a * 7) * 6
-                        canvas.fill(Path(ellipseIn: CGRect(x: x, y: fall, width: radius * 2, height: radius * 2)),
-                                    with: .color(theme.accentInk.opacity(0.25 + b * 0.5)))
-                    }
+        let rank = Rank.of(store?.goalDays ?? 0)
+        HStack(spacing: 12) {
+            // Snø, or the rank's own figure where the mascot already stands beside.
+            ZStack {
+                Circle().fill(Color(white: 0.96))
+                if showsMascot {
+                    Mascot(pose: .thinking, size: 36).environment(\.theme, .nysno)
+                } else {
+                    RankFigure(rank: rank).padding(7)
+                }
+                Circle().strokeBorder(rank.tint, lineWidth: 2)
+            }
+            .frame(width: showsMascot ? 46 : 34, height: showsMascot ? 46 : 34)
+            Text(text).font(.app(12, .medium))
+            dots(rank)
+        }
+        .foregroundStyle(.white)
+        .shadow(color: .black.opacity(0.35), radius: 3)
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, minHeight: 70, maxHeight: 70, alignment: .leading)
+        // The sky has no edge: it fades out into whatever lies behind.
+        .background {
+            RankSky(rank: rank)
+                .mask { RoundedRectangle(cornerRadius: 30, style: .continuous).padding(9).blur(radius: 9) }
+        }
+    }
+
+    /// Three dots that light up one after the other.
+    private func dots(_ rank: Rank) -> some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: motionDisabled)) { context in
+            let time = motionDisabled ? 0 : context.date.timeIntervalSinceReferenceDate
+            HStack(spacing: 4) {
+                ForEach(0..<3, id: \.self) { index in
+                    let glow = (sin(time * 2.6 - Double(index) * 0.9) + 1) / 2
+                    Circle().fill(rank.tint).frame(width: 5, height: 5)
+                        .opacity(0.3 + glow * 0.7)
+                        .offset(y: -2 * glow)
                 }
             }
-            .accessibilityHidden(true)
-            HStack(spacing: 10) {
-                if showsMascot { Mascot(pose: .thinking, size: 46) }
-                Text(text).font(.app(12, .medium))
-            }
         }
-        .frame(maxWidth: .infinity, minHeight: 64, maxHeight: 64)
-        .clipped()
+        .accessibilityHidden(true)
     }
 }

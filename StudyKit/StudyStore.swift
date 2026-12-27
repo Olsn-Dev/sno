@@ -101,6 +101,9 @@ final class StudyStore {
     @ObservationIgnored var chatTasks: [String: Task<Void, Never>] = [:]
     var analysis: [String: AnalysisState] = [:]
     var busy: Set<String> = []
+    var usage: ClaudeUsage?
+    var usageProvider: AIProvider?
+    @ObservationIgnored var usageRead: Date?
     var drafts: [String: Draft] = [:]
     /// Apple's model on the Mac. Off unless the app turns it on, so that tests never depend on it.
     @ObservationIgnored var local = LocalModel.none

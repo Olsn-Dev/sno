@@ -52,7 +52,7 @@ struct FocusTimeLine: View {
     var body: some View {
         let time = state.focusEntries.time(for: course)
         if time.total >= 60 {
-            Label("Fokustid: \(Self.text(time.total)), varav \(Self.text(time.week)) den här veckan", systemImage: "timer")
+            Label("Pluggtid: \(Self.text(time.total)), varav \(Self.text(time.week)) den här veckan", systemImage: "timer")
                 .font(.app(12)).foregroundStyle(Paint.muted)
         }
     }

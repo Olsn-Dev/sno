@@ -26,18 +26,13 @@ struct TickTickCard: View {
                     HStack {
                         Text("Nya uppgifter hamnar i").font(.app(13))
                         Spacer()
-                        Picker("Nya uppgifter hamnar i", selection: Binding(get: { state.tickTickList },
+                        PillPicker(title: "Lista", selection: Binding(get: { state.tickTickList },
                                                                             set: {
                             state.tickTickList = $0
                             Task { await state.refreshTickTick(asked: true) }
-                        })) {
-                            Text("Välj lista").tag(String?.none)
-                            ForEach(state.tickTickLists.filter(\.isWritable)) { list in
-                                Text(verbatim: list.name).tag(Optional(list.id))
-                            }
-                        }
-                        .labelsHidden()
-                        .fixedSize()
+                        }), options: [String?.none] + state.tickTickLists.filter(\.isWritable).map { $0.id }, name: { id in
+                            state.tickTickLists.first { $0.id == id }?.name ?? String(localized: "Välj lista")
+                        })
                     }
                     if state.tickTickList == nil {
                         Text("Tills du har valt en lista sparas nya uppgifter bara i Snø.")

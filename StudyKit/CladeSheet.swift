@@ -60,7 +60,7 @@ struct StudyTools: View {
                     Text($0 == .practice ? "Träna" : $0.title)
                 }
                 Spacer()
-                Menu {
+                PillMenu(selected: CladeTab.more.contains(tab)) {
                     ForEach(CladeTab.more, id: \.self) { item in
                         if item != .status || exam != nil {
                             Button { show(item) } label: { Text(item.title) }
@@ -74,22 +74,8 @@ struct StudyTools: View {
                         }
                     }
                 } label: {
-                    HStack(spacing: 7) {
-                        Text(CladeTab.more.contains(tab) ? tab.title : "Mer")
-                        Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
-                    }
-                    .font(.app(13, .medium))
-                    .padding(.horizontal, 18)
-                    .frame(height: 38)
-                    .foregroundStyle(CladeTab.more.contains(tab) ? Paint.onStrong : .ink)
-                    .background(CladeTab.more.contains(tab) ? Paint.strong : .surface.opacity(0.85), in: Capsule())
-                    .overlay(Capsule().strokeBorder(CladeTab.more.contains(tab) ? .clear : Paint.line))
-                    .contentShape(Capsule())
+                    Text(CladeTab.more.contains(tab) ? tab.title : "Mer")
                 }
-                .menuStyle(.button)
-                .buttonStyle(.plain)
-                .menuIndicator(.hidden)
-                .fixedSize()
             }
             if group == .practice {
                 HStack(spacing: 8) {

@@ -42,6 +42,7 @@ struct OralView: View {
                         } else {
                             TextField("Ditt svar …", text: $answer, axis: .vertical)
                                 .snoField().lineLimit(2...6)
+                                .countsAsStudy(courseKey, on: answer)
                             PillButton(title: "Svara", icon: "paperplane", style: .dark, action: reply)
                                 .disabled(store.isBusy(courseKey, "oral"))
                         }
@@ -73,10 +74,11 @@ private struct TopicField: View {
         HStack {
             TextField("Område", text: $topic).snoField().frame(maxWidth: 360)
             if !topics.isEmpty {
-                Menu("Välj") {
+                PillMenu {
                     ForEach(topics, id: \.self) { name in Button(name) { topic = name } }
+                } label: {
+                    Text("Välj")
                 }
-                .fixedSize()
             }
         }
     }
@@ -133,11 +135,15 @@ struct CardsView: View {
                                     shown = nil
                                     let exam = state?.examDate(for: courseKey, chosen: study.examDate)
                                     store.review(courseKey: courseKey, card: card.id, grade, exam: exam)
+                                            state?.studied(courseKey)
                                 }
                             }
                         }
                     } else {
-                        PillButton(title: "Visa svaret", style: .dark) { shown = card.id }
+                        PillButton(title: "Visa svaret", style: .dark) {
+                            shown = card.id
+                            state?.studied(courseKey)
+                        }
                     }
                 }
             } else {

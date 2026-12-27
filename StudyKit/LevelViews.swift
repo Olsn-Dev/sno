@@ -260,6 +260,8 @@ struct LevelTestSheet: View {
         .overlay {
             if test?.passed == true { Celebration() }
         }
+        .countsAsStudy(courseKey, on: test?.answers)
+        .countsAsStudy(courseKey, on: test?.results?.count)
         .foregroundStyle(Paint.ink)
     }
 

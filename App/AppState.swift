@@ -301,6 +301,8 @@ final class AppState {
     @ObservationIgnored var focusFile: FocusFile?
     /// Work of the running clock that is already saved.
     @ObservationIgnored var focusLogged: TimeInterval = 0
+    /// When the student last did something in a course, for the study time.
+    @ObservationIgnored var lastStudied: Date?
     /// Reminders in macOS. Off until the student turns them on.
     var remindersOn = false {
         didSet { defaults.set(remindersOn, forKey: "remindersOn") }

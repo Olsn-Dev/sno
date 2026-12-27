@@ -4,6 +4,7 @@ import SwiftUI
 private struct FieldStyle: ViewModifier {
     var radius: CGFloat
     @FocusState private var focused: Bool
+    @Environment(\.theme) private var theme
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -12,8 +13,12 @@ private struct FieldStyle: ViewModifier {
             .focused($focused)
             .font(.app(13))
             .padding(.horizontal, 14).padding(.vertical, 10)
-            .background(Paint.inset, in: shape)
-            .overlay(shape.strokeBorder(focused ? Paint.accentInk : Paint.line, lineWidth: focused ? 1.5 : 1))
+            // The line that shows where one is typing has the colour of the text, which stands out in every theme.
+            .tint(theme.ink)
+            // A deeper ground while typing, so that the text and the line are easy to see.
+            .background(focused ? AnyShapeStyle(theme.isDark ? Color.black.opacity(0.32) : .white.opacity(0.9))
+                        : AnyShapeStyle(Paint.inset), in: shape)
+            .overlay(shape.strokeBorder(focused ? Paint.accentInk : Paint.line, lineWidth: focused ? 2 : 1))
     }
 }
 
@@ -131,7 +136,7 @@ struct DateField: View {
 
     private func timeMenu(_ unit: Calendar.Component, values: [Int]) -> some View {
         let current = calendar.component(unit, from: date)
-        return Menu(String(format: "%02d", current)) {
+        return PillMenu {
             ForEach(values, id: \.self) { value in
                 Button(String(format: "%02d", value)) {
                     let hour = unit == .hour ? value : calendar.component(.hour, from: date)
@@ -139,7 +144,8 @@ struct DateField: View {
                     date = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: date) ?? date
                 }
             }
+        } label: {
+            Text(verbatim: String(format: "%02d", current))
         }
-        .fixedSize()
     }
 }

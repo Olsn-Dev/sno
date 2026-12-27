@@ -125,8 +125,15 @@ struct MaterialCard: View {
                 }
             } label: {
                 Image(systemName: "folder")
+                    .font(.system(size: 11, weight: .medium))
+                    .frame(width: 30, height: 30)
+                    .background(Paint.surface.opacity(0.8), in: Circle())
+                    .overlay(Circle().strokeBorder(Paint.line))
+                    .contentShape(Circle())
             }
-            .menuStyle(.borderlessButton)
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
             .fixedSize()
             .help("Flytta till en annan rubrik")
             .accessibilityLabel("Flytta till en annan rubrik")

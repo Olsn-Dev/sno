@@ -18,6 +18,7 @@ struct GradeView: View {
         let exam = value.examID.flatMap { store.exam($0, in: courseKey) }
         VStack(alignment: .leading, spacing: 10) {
             CapsulePicker(options: [false, true], selection: draft.wholeExam) { Text($0 ? "Hela tentan" : "En uppgift") }
+                .countsAsStudy(courseKey, on: value)
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     examPicker(value)
@@ -38,7 +39,7 @@ struct GradeView: View {
     }
 
     @ViewBuilder private func examPicker(_ value: Draft) -> some View {
-        Picker("Tenta", selection: Binding(get: { value.examID }, set: { id in
+        PillPicker(title: "Tenta", selection: Binding(get: { value.examID }, set: { id in
             draft.wrappedValue.examID = id
             draft.wrappedValue.taskNumber = ""
             draft.wrappedValue.part = ""
@@ -48,11 +49,10 @@ struct GradeView: View {
             draft.wrappedValue.unread = []
             draft.wrappedValue.answerKey = examFiles.first { $0.id == id }
                 .flatMap { ExamGrading.suggestedKey(for: $0, among: store.documents(for: courseKey)) }
-        })) {
-            Text(value.wholeExam ? "Välj en tenta" : "Skriv in uppgiften själv").tag(UUID?.none)
-            ForEach(examFiles) { Text(verbatim: $0.title).tag(UUID?.some($0.id)) }
-        }
-        .frame(maxWidth: 460)
+        }), options: [UUID?.none] + examFiles.map { $0.id }, name: { id in
+            examFiles.first { $0.id == id }?.title
+                ?? (value.wholeExam ? String(localized: "Välj en tenta") : String(localized: "Skriv in uppgiften själv"))
+        }, width: 400)
         if let file = examFiles.first(where: { $0.id == value.examID }), file.awaitsImageText {
             Text("Snø läser fortfarande texten i tentans bilder.").font(.app(12))
         } else if let file = examFiles.first(where: { $0.id == value.examID }), !file.hasText {
@@ -77,17 +77,14 @@ struct GradeView: View {
     @ViewBuilder private func single(_ value: Draft, _ exam: AnalysedExam?) -> some View {
         if let exam {
             HStack(spacing: 12) {
-                Picker("Uppgift", selection: Binding(get: { value.taskNumber }, set: { number in
+                PillPicker(title: "Uppgift", selection: Binding(get: { value.taskNumber }, set: { number in
                     draft.wrappedValue.taskNumber = number
                     prefill(exam)
-                })) {
-                    Text("Välj").tag("")
-                    ForEach(store.taskNumbers(exam), id: \.self) { number in
-                        let task = exam.tasks.first { ExamGrading.number(of: $0) == number }
-                        Text(verbatim: "\(number). \(task?.title ?? "")").tag(number)
-                    }
-                }
-                .frame(maxWidth: 380)
+                }), options: [""] + store.taskNumbers(exam), name: { number in
+                    guard !number.isEmpty else { return String(localized: "Välj") }
+                    let task = exam.tasks.first { ExamGrading.number(of: $0) == number }
+                    return "\(number). \(task?.title ?? "")"
+                })
                 TextField("Deluppgift", text: Binding(get: { value.part }, set: {
                     draft.wrappedValue.part = $0
                     prefill(exam)
@@ -168,11 +165,9 @@ private struct AnswerKeyPicker: View {
     @Binding var selection: UUID?
 
     var body: some View {
-        Picker("Facit", selection: $selection) {
-            Text("Inget facit").tag(UUID?.none)
-            ForEach(documents) { Text(verbatim: $0.title).tag(UUID?.some($0.id)) }
-        }
-        .frame(maxWidth: 340)
+        PillPicker(title: "Facit", selection: $selection, options: [UUID?.none] + documents.map { $0.id }, name: { id in
+            documents.first { $0.id == id }?.title ?? String(localized: "Inget facit")
+        }, width: 240)
     }
 }
 

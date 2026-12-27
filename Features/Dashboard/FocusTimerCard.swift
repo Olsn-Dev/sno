@@ -8,9 +8,9 @@ struct FocusTimerCard: View {
         Card {
             VStack(spacing: 8) {
                 HStack {
-                    Text("Fokustimer").font(.app(19, .medium))
+                    Text("Fokustimer").font(.app(19, .medium)).lineLimit(1).fixedSize()
                     Spacer()
-                    Menu(state.focusMethod.name) {
+                    PillMenu {
                         ForEach(FocusMethod.allCases, id: \.self) { method in
                             Button(method.name) {
                                 state.focusMethod = method
@@ -18,9 +18,9 @@ struct FocusTimerCard: View {
                                 settingUp = method == .own
                             }
                         }
+                    } label: {
+                        Text(verbatim: state.focusMethod.name)
                     }
-                    .menuStyle(.borderlessButton)
-                    .fixedSize()
                 }
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     let phase = state.focusPlan.phase(at: state.focus.elapsed(at: context.date))
@@ -49,14 +49,15 @@ struct FocusTimerCard: View {
                                  label: state.focus.isRunning ? "Pausa" : "Starta", size: 40) { state.toggleFocus() }
                     CircleButton(icon: "arrow.counterclockwise", label: "Nollställ", size: 40) { state.resetFocus() }
                     Spacer()
-                    Menu(state.courses.first { $0.id == state.focusCourse }?.name ?? String(localized: "Ingen kurs")) {
+                    PillMenu {
                         Button("Ingen kurs") { state.focusCourse = nil }
                         ForEach(state.courses) { course in
                             Button(course.name) { state.focusCourse = course.id }
                         }
+                    } label: {
+                        let name = state.courses.first { $0.id == state.focusCourse }?.name ?? String(localized: "Ingen kurs")
+                        Text(verbatim: name.count > 12 ? name.prefix(11) + "…" : name)
                     }
-                    .menuStyle(.borderlessButton)
-                    .frame(maxWidth: 130, alignment: .trailing)
                     if state.focusMethod == .own {
                         CircleButton(icon: "slider.horizontal.3", label: "Ställ in tiderna", size: 40) { settingUp = true }
                             .popover(isPresented: $settingUp) { OwnTimes() }

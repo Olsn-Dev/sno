@@ -43,6 +43,8 @@ struct StudyLoadCard: View {
                     Text("\(Hours.text(hours.reduce(0, +), whole: wholeHours)) h").font(.app(36, .light))
                     Text(state.countsLessons ? "schemalagt\nden här veckan" : "bokat\nden här veckan").font(.app(12)).foregroundStyle(Paint.muted)
                 }
+                Label("Pluggat den här veckan: \(FocusTimeLine.text(state.studyWeek()))", systemImage: "timer")
+                    .font(.app(12, .medium))
                 HStack(alignment: .bottom) {
                     ForEach(week.indices, id: \.self) { index in
                         let today = Swedish.calendar.isDateInToday(week[index])

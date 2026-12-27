@@ -20,11 +20,9 @@ struct TaskImportSheet: View {
             Text("Uppgifter från skärmbild").font(.app(20, .medium))
             Text("Ta en bild av listan med uppgifter och datum (⌘⌃⇧4) och klistra in den. Kontrollera titlar och datum innan du lägger till.")
                 .font(.app(12)).foregroundStyle(Paint.muted)
-            Picker("Kurs", selection: $course) {
-                Text("Ingen").tag(String?.none)
-                ForEach(state.courses) { Text(verbatim: $0.name).tag(Optional($0.id)) }
-            }
-            .fixedSize()
+            PillPicker(title: "Kurs", selection: $course, options: [String?.none] + state.courses.map { $0.id }, name: { id in
+                state.courses.first { $0.id == id }?.name ?? String(localized: "Ingen")
+            })
             ImagePickRow(reading: reading, read: read)
             if !proposals.isEmpty {
                 ScrollView {

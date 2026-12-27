@@ -362,10 +362,15 @@ struct ChatView: View {
                     PillButton(title: "Skicka", icon: "paperplane", style: .dark, action: send)
                 }
             }
-            Text("Relevanta sidor ur ditt material skickas till \(state.aiProvider.name). Saknas svaret kan frågan sökas på webben. Kontrollera alltid viktiga svar.")
-                .font(.app(11)).foregroundStyle(Paint.muted)
+            HStack(alignment: .center, spacing: 8) {
+                Text("Relevanta sidor ur ditt material skickas till \(state.aiProvider.name). Saknas svaret kan frågan sökas på webben. Kontrollera alltid viktiga svar.")
+                    .font(.app(11)).foregroundStyle(Paint.muted)
+                Spacer(minLength: 4)
+                UsageChip(store: store, answered: turns.count { $0.answer != nil })
+            }
         }
         .onAppear { focused = true }
+        .countsAsStudy(courseKey, on: question)
         .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)) }
         .sheet(isPresented: $testing) { LevelTestSheet(courseKey: courseKey, store: store) }
         .confirmationDialog("Börja en ny chatt? Den här tas bort.", isPresented: $confirmClear) {
@@ -388,12 +393,13 @@ struct ChatView: View {
             }
             .disabled(waiting)
             if guided {
-                Menu(resistance.title) {
+                PillMenu {
                     ForEach(Resistance.allCases) { choice in
                         Button(choice.title) { resistance = choice }
                     }
+                } label: {
+                    Text(verbatim: resistance.title)
                 }
-                .fixedSize()
                 .help("Hur mycket hjälp du får")
                 PillButton(title: "Ledtråd", icon: "lightbulb") { send("/ledtråd") }.disabled(waiting)
                 PillButton(title: "Hur går det?") { send("/status") }.disabled(waiting)
@@ -440,11 +446,12 @@ struct ChatView: View {
                 } else if let error = turn.error {
                     Text(verbatim: error).font(.app(13)).foregroundStyle(Paint.warning)
                 } else {
-                    ThinkingSnow(text: turn.guided ? "Snø tänker …" : "Läser materialet …", showsMascot: false).frame(width: 240)
+                    ThinkingSnow(text: turn.guided ? "Snø tänker …" : "Läser materialet …", showsMascot: false).frame(width: 270)
                 }
             }
-            .padding(12)
-            .background(Paint.inset, in: RoundedRectangle(cornerRadius: 16))
+            // While Snø thinks there is no box, so that the sky can fade into the chat.
+            .padding(turn.answer == nil && turn.error == nil ? 0 : 12)
+            .background(turn.answer == nil && turn.error == nil ? Paint.clear : .inset, in: RoundedRectangle(cornerRadius: 16))
             Spacer(minLength: 40)
         }
     }
@@ -529,6 +536,7 @@ struct ChatView: View {
 
     private func send(_ text: String) {
         guard !waiting else { return }
+        state.studied(courseKey)
         if guided {
             if let chosen = GuideState.command(in: text).resistance { resistance = chosen }
             let topic = topic

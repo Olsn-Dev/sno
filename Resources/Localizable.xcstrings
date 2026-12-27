@@ -3169,22 +3169,6 @@
         }
       }
     },
-    "Fokustid: %@, varav %@ den här veckan" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Focus time: %1$@, %2$@ of it this week"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fokustid: %1$@, varav %2$@ den här veckan"
-          }
-        }
-      }
-    },
     "Fokustimer" : {
       "localizations" : {
         "en" : {
@@ -12413,6 +12397,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Banan öppnas vid nästa nivå, och rubrikerna i kursmaterialet går att fälla ihop."
+          }
+        }
+      }
+    },
+    "Så mycket av din gräns hos %@ är använd" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much of your %@ limit is used"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Så mycket av din gräns hos %@ är använd"
+          }
+        }
+      }
+    },
+    "Använt av gränsen: %lld %%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used of the limit: %lld%%"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Använt av gränsen: %lld %%"
+          }
+        }
+      }
+    },
+    "Pluggat den här veckan: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Studied this week: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pluggat den här veckan: %@"
+          }
+        }
+      }
+    },
+    "Pluggtid: %@, varav %@ den här veckan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Study time: %1$@, of which %2$@ this week"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pluggtid: %@, varav %@ den här veckan"
+          }
+        }
+      }
+    },
+    "Lista" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista"
+          }
+        }
+      }
+    },
+    "Snø räknar pluggtiden själv, och du ser i chatten hur mycket av din gräns som är använd." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø keeps the study time by itself, and the chat shows how much of your limit is used."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø räknar pluggtiden själv, och du ser i chatten hur mycket av din gräns som är använd."
+          }
+        }
+      }
+    },
+    "Nya rullmenyer, tydligare skrivfält och en tänkanimation som följer din rang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New drop-down menus, clearer text fields and a thinking animation that follows your rank."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nya rullmenyer, tydligare skrivfält och en tänkanimation som följer din rang."
           }
         }
       }

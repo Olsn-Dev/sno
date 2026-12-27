@@ -81,15 +81,11 @@ struct CladeSettingsCard: View {
     }
 
     @ViewBuilder private var antigravityModels: some View {
-        Picker("Modell", selection: $geminiModel) {
-            Text("Antigravitys standard").tag("")
-            ForEach(geminiModels) { Text(verbatim: $0.name).tag($0.id) }
-            // A saved choice that is no longer offered is still shown.
-            if !geminiModel.isEmpty, !geminiModels.contains(where: { $0.id == geminiModel }) {
-                Text(verbatim: geminiModel).tag(geminiModel)
-            }
-        }
-        .fixedSize()
+        // A saved choice that is no longer offered is still shown.
+        let saved = geminiModel.isEmpty || geminiModels.contains { $0.id == geminiModel } ? [] : [geminiModel]
+        PillPicker(title: "Modell", selection: $geminiModel, options: [""] + geminiModels.map { $0.id } + saved, name: { id in
+            id.isEmpty ? String(localized: "Antigravitys standard") : geminiModels.first { $0.id == id }?.name ?? id
+        })
         Label("Det du frågar Snø skickas till Google, även bilder på sidor och lösningar.",
               systemImage: "info.circle")
             .font(.app(11)).foregroundStyle(Paint.warning)

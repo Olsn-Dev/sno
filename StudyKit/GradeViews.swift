@@ -149,6 +149,7 @@ private struct PracticeTaskView: View {
             Text("\(task.topic) · \(task.points.formatted()) p").font(.app(12, .bold))
             AnswerText(text: task.text)
             SolutionInput(text: draft.solution, files: draft.files)
+                .countsAsStudy(courseKey, on: draft.wrappedValue)
             HStack(spacing: 10) {
                 PillButton(title: "Rätta", icon: "checkmark.seal", style: .dark) {
                     let value = draft.wrappedValue

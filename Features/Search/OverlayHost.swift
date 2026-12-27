@@ -122,11 +122,9 @@ struct NewTaskSheet: View {
                 .onSubmit(save)
             DateField(label: "Senast", date: $due, withTime: true)
             if !state.courses.isEmpty {
-                Picker("Kurs", selection: $course) {
-                    Text("Ingen").tag(String?.none)
-                    ForEach(state.courses) { Text(verbatim: $0.name).tag(Optional($0.id)) }
-                }
-                .fixedSize()
+                PillPicker(title: "Kurs", selection: $course, options: [String?.none] + state.courses.map { $0.id }, name: { id in
+                state.courses.first { $0.id == id }?.name ?? String(localized: "Ingen")
+            })
             }
             HStack {
                 Spacer()
