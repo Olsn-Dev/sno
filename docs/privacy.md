@@ -11,6 +11,10 @@ subjects are sent. A conversation already started in the study tutor is sent alo
 | To | What | When |
 | --- | --- | --- |
 | Claude (Anthropic) | The question, relevant pages of the course material, and for grading your solution and photos | When you use the study tutor |
+| Claude | More pages of the material | When the first ones were not enough, at most two more rounds |
+| Claude, and its web search | The question and the course's name, nothing from the material | When the material does not have the answer and web search is on in Settings |
+| Claude | What you write in guided mode, earlier turns of that round and pages about the topic | While guided mode is on |
+| Claude | The topic, pages about it and your answers | When you take a level's test |
 | Claude | The table of contents of the course book (or the book name and contents you typed), and the topics of today's session | When you ask about pages or chapters, or ask a question during a study session |
 | Claude | Each old exam in full, once | When you analyse old exams |
 | Claude | Selected pages, topics and quotes from old exams, and your answers | Mock exams, oral training, flashcards and concept map. If there is little material, all pages may be sent |
@@ -27,6 +31,13 @@ there.
 Antigravity saves every conversation, so Snø has it save into a temporary folder that is removed after the answer. If
 Snø or your Mac is shut down while an answer is being written, that folder stays among your Mac's temporary files until
 macOS clears them. What Google keeps is governed by your Antigravity account's terms.
+
+## Web search
+
+It is the only tool the AI is ever given, and only for one separate request that holds the question and the course's
+name. It can be turned off under Settings. Claude is started with its search tool alone. Antigravity is started with
+its search tool, and every other call is denied and stops the program. What the search finds may be wrong, and the
+answer is marked as coming from the web.
 
 ## What the app only reads
 

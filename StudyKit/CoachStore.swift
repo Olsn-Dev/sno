@@ -276,6 +276,64 @@ extension StudyStore {
         }
     }
 
+    /// The levels of the path: the order saved when the plan was approved, then topics that came later.
+    func levels(for courseKey: String) -> [String] {
+        let names = topicNames(for: courseKey)
+        let saved = study(courseKey).levels.filter { level in names.contains { $0.lowercased() == level.lowercased() } }
+        return saved + names.filter { name in !saved.contains { $0.lowercased() == name.lowercased() } }
+    }
+
+    /// The path follows the plan as it was approved: topics in the order they first come up.
+    func saveLevels(_ courseKey: String, exam: Date?) {
+        var order: [String] = []
+        for topic in plan(for: courseKey, exam: exam).flatMap(\.topics) + topicNames(for: courseKey)
+        where !order.contains(topic) { order.append(topic) }
+        update(courseKey) { $0.levels = order }
+    }
+
+    func isPassed(_ courseKey: String, _ topic: String) -> Bool {
+        study(courseKey).passed[topic.lowercased()] != nil
+    }
+
+    /// Pages about a level's topic, picked as in the chat, so that the course book has its place.
+    func levelMaterial(_ courseKey: String, about topic: String) async -> String {
+        let all = allPages(documents(for: courseKey))
+        let tooBig = all.reduce(0) { $0 + $1.text.count } > Guide.materialLimit
+        let extra = tooBig ? await local.searchWords(topic) : ""
+        return Tutor.chatSelection(from: all, question: topic, extra: extra, limit: Guide.materialLimit).text
+            .map { "<page file=\"\($0.title)\" page=\"\($0.number)\">\n\($0.text)\n</page>" }
+            .joined(separator: "\n")
+    }
+
+    func startTest(courseKey: String, topic: String, model: ClaudeModel) async {
+        tests[courseKey] = LevelTest(topic: topic, questions: [])
+        await perform(courseKey, "level") {
+            let material = await levelMaterial(courseKey, about: topic)
+            let prompt = LevelTest.questionPrompt(topic: topic, material: material)
+            guard let questions = LevelTest.questions(from: try await ask([.text(prompt)], LevelTest.system, model))
+            else { throw CoachError.unconfirmed }
+            tests[courseKey] = LevelTest(topic: topic, questions: questions)
+        }
+    }
+
+    func gradeTest(courseKey: String, answers: [String], model: ClaudeModel) async {
+        await perform(courseKey, "level") {
+            guard var test = tests[courseKey], test.results == nil, answers.count == test.questions.count else { return }
+            let material = await levelMaterial(courseKey, about: test.topic)
+            let prompt = LevelTest.gradingPrompt(topic: test.topic, questions: test.questions, answers: answers,
+                                                 material: material)
+            let reply = try await ask([.text(prompt)], LevelTest.system, model)
+            guard let results = LevelTest.results(from: reply, count: test.questions.count) else { throw CoachError.unconfirmed }
+            test.results = results
+            tests[courseKey] = test
+            update(courseKey) {
+                for result in results { $0.record(topic: test.topic, score: result.score) }
+                if test.passed { $0.passed[test.topic.lowercased()] = .now }
+                $0.tested = .now
+            }
+        }
+    }
+
     func review(courseKey: String, card id: UUID, _ grade: Flashcard.Grade) {
         update(courseKey) {
             guard let index = $0.cards.firstIndex(where: { $0.id == id }) else { return }

@@ -24,6 +24,8 @@ struct AntigravityCLI: Sendable {
 
     static let modelKey = "antigravityModel"
     static let agent = "sno-text"
+    /// Antigravity's own web search, the one tool that may be let through.
+    static let webTool = "search_web"
 
     /// Empty for Antigravity's own default.
     static var preferredModel: String { UserDefaults.standard.string(forKey: modelKey) ?? "" }
@@ -44,22 +46,28 @@ struct AntigravityCLI: Sendable {
     static let data = ".gemini-data"
 
     /// The agent, the hook and the deny rules. Nothing in the student's own Antigravity settings is changed.
-    static func files(system: String) -> [String: String] {
+    static func files(system: String, web: Bool = false) -> [String: String] {
         let definition = """
             ---
             name: \(agent)
             description: Text answers for Snø.
             mainAgent: true
             subagent: false
-            excludeDefaultComponents: true
+            excludeDefaultComponents: true\(web ? "\ntools: [\(webTool)]" : "")
             ---
             \(system)
 
             """
-        let hook = #"""
-            {"sno-no-tools":{"PreToolUse":[{"matcher":"*","hooks":[{"type":"command","command":"cat >/dev/null; echo '{\"decision\":\"deny\",\"reason\":\"No tools in Snø\"}'"}]}]}}
-            """#
-        // These do not cover web search. The hook and the stop do.
+        // For a web search the call is let through only when the tool's own name, which comes last in the call, is
+        // exactly the search tool's. Anything else, also a changed format, is denied.
+        let deny = #"echo '{"decision":"deny","reason":"No tools in Snø"}'"#
+        let command = web
+            ? #"if grep -qF '"name":"search_web"},"transcriptPath":"'; then echo '{"decision":"allow"}'; else \#(deny); fi"#
+            : "cat >/dev/null; \(deny)"
+        let hooks: [String: Any] = ["sno-no-tools": ["PreToolUse": [["matcher": "*", "hooks": [["type": "command", "command": command]]]]]]
+        let hook = (try? JSONSerialization.data(withJSONObject: hooks, options: [.sortedKeys, .withoutEscapingSlashes]))
+            .map { String(decoding: $0, as: UTF8.self) } ?? ""
+        // These do not cover web search. The hook and the stop do, and the agent is only given that tool when asked to.
         let settings = #"{"toolPermission":"strict","permissions":{"deny":["read_file(*)","write_file(*)","read_url(*)","execute_url(*)","download_url(*)","command(*)","mcp(*)"]}}"#
         return [".agents/agents/\(agent)/agent.md": definition, ".agents/hooks.json": hook,
                 "\(data)/antigravity-cli/settings.json": settings]
@@ -71,10 +79,10 @@ struct AntigravityCLI: Sendable {
         ["acp", "--agent", agent, "--gemini-dir", folder.appending(path: data).path]
     }
 
-    func converse(_ blocks: [ClaudeCLI.Block], system: String, model: String) async throws -> String {
-        let folder = try CLIProcess.folder(with: Self.files(system: system))
+    func converse(_ blocks: [ClaudeCLI.Block], system: String, model: String, web: Bool = false) async throws -> String {
+        let folder = try CLIProcess.folder(with: Self.files(system: system, web: web))
         defer { try? FileManager.default.removeItem(at: folder) }
-        let session = OSAllocatedUnfairLock(initialState: ACPSession(folder: folder.path, model: model, blocks: blocks))
+        let session = OSAllocatedUnfairLock(initialState: ACPSession(folder: folder.path, model: model, blocks: blocks, web: web))
         try await CLIProcess.talk(executable, Self.arguments(folder: folder), in: folder,
                                   opening: try ACPSession.opening()) { event in
             // Sent out of the lock as data, which may cross threads.

@@ -21,7 +21,10 @@ extension StudyStore {
         let plan = plan(for: courseKey, exam: exam, now: now)
         guard !plan.isEmpty, let oldest = calendar.date(byAdding: .day, value: -Self.missedReach, to: today) else { return }
         // Ticked days are kept however old they are, since they are counted before the exam.
-        let kept = study(courseKey).days.filter { $0.done || $0.date >= oldest && $0.date < today }
+        let held = heldTopics(courseKey, now: now) != nil
+        let kept = study(courseKey).days.filter {
+            $0.done || $0.date >= oldest && $0.date < today || held && $0.date == today
+        }
         let coming = plan.filter { day in !day.topics.isEmpty && !kept.contains { $0.date == day.date } }
             .map { StudyDayLog(date: $0.date, topics: $0.topics) }
         let days = (kept + coming).sorted { $0.date < $1.date }

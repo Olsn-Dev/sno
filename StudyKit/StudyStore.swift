@@ -103,6 +103,16 @@ final class StudyStore {
     /// Reads one file at a time, so that a long scan never competes with another.
     @ObservationIgnored private(set) var imageReading: Task<Void, Never>?
     var stopRequested: Set<String> = []
+    /// The courses where guided learning is on.
+    var guides: [String: GuideState] = [:]
+    /// The level test under way in a course.
+    var tests: [String: LevelTest] = [:]
+    @ObservationIgnored var searchWeb: @Sendable (String, String, ClaudeModel) async throws -> WebAnswer = { prompt, system, model in
+        try await AI.searchWeb(prompt, system: system, model: model)
+    }
+    @ObservationIgnored var webSearchAllowed: @MainActor () -> Bool = {
+        UserDefaults.standard.object(forKey: "webSearch") as? Bool ?? true
+    }
     /// Courses whose saved progress could not be read. It is left untouched.
     @ObservationIgnored private var unreadable: Set<String> = []
     var problems: [String: String] = [:]

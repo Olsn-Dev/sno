@@ -1,0 +1,227 @@
+import SwiftUI
+
+/// The plan as a path with one level for each topic and the rehearsal at the end. Every level is open.
+struct LevelMapView: View {
+    let courseKey: String
+    let store: StudyStore
+    let exam: Date
+    @Environment(AppState.self) private var state
+    /// The level whose card is shown. The rehearsal has no topic.
+    @State private var opened: Level?
+
+    private struct Level: Identifiable, Equatable {
+        var id: String { topic ?? "" }
+        let number: Int
+        let topic: String?
+    }
+
+    private static let step: CGFloat = 96
+    /// How far to the side each level lies, as a share of the swing. It repeats.
+    private static let sway: [CGFloat] = [0, 0.7, 1, 0.7, 0, -0.7, -1, -0.7]
+
+    var body: some View {
+        let topics = store.levels(for: courseKey)
+        let today = store.today(courseKey, exam: exam)
+        let levels = topics.enumerated().map { Level(number: $0.offset + 1, topic: $0.element) }
+            + [Level(number: topics.count + 1, topic: nil)]
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Klarade nivåer: \(topics.count { store.isPassed(courseKey, $0) }) av \(topics.count)")
+                .font(.app(12)).foregroundStyle(Paint.muted)
+            GeometryReader { geometry in
+                let middle = geometry.size.width / 2
+                let swing = min(170, max(0, middle - 130))
+                let points = levels.indices.map { index in
+                    CGPoint(x: middle + Self.sway[index % Self.sway.count] * swing, y: Self.step * CGFloat(index) + 46)
+                }
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        ZStack(alignment: .topLeading) {
+                            trail(points).stroke(Paint.ink.opacity(0.18),
+                                                 style: StrokeStyle(lineWidth: 6, lineCap: .round, dash: [1, 14]))
+                            ForEach(Array(levels.enumerated()), id: \.element.id) { index, level in
+                                node(level, today: today, waits: level.id == todays(levels, today))
+                                    .position(points[index])
+                                    .id(level.id)
+                            }
+                        }
+                        .frame(width: geometry.size.width, height: Self.step * CGFloat(levels.count) + 10)
+                    }
+                    .scrollIndicators(.never)
+                    .onAppear {
+                        if let next = todays(levels, today) { proxy.scrollTo(next, anchor: .center) }
+                    }
+                }
+            }
+        }
+        .task(id: courseKey) {
+            store.logPlan(courseKey, exam: exam)
+            if store.study(courseKey).levels.isEmpty { store.saveLevels(courseKey, exam: exam) }
+        }
+    }
+
+    private func todays(_ levels: [Level], _ today: TodayStudy?) -> String? {
+        guard let today, !today.done else { return nil }
+        if today.isRehearsal { return levels.last?.id }
+        return levels.first { level in level.topic.map { today.topics.contains($0) && !store.isPassed(courseKey, $0) } == true }?.id
+    }
+
+    private func trail(_ points: [CGPoint]) -> Path {
+        Path { path in
+            guard let first = points.first else { return }
+            path.move(to: first)
+            for (from, to) in zip(points, points.dropFirst()) {
+                let half = (from.y + to.y) / 2
+                path.addCurve(to: to, control1: CGPoint(x: from.x, y: half), control2: CGPoint(x: to.x, y: half))
+            }
+        }
+    }
+
+    private func node(_ level: Level, today: TodayStudy?, waits: Bool) -> some View {
+        let passed = level.topic.map { store.isPassed(courseKey, $0) } ?? false
+        let isToday = today.map { !$0.done && (level.topic.map($0.topics.contains) ?? $0.isRehearsal) } ?? false
+        let name = level.topic ?? String(localized: "Genrep")
+        return Button { opened = level } label: {
+            VStack(spacing: 4) {
+                ZStack {
+                    Circle().fill(passed ? Paint.accent : isToday ? Paint.strong : Paint.surface)
+                    Circle().strokeBorder(isToday ? Paint.accent : Paint.line, lineWidth: isToday ? 4 : 1)
+                    Group {
+                        if passed {
+                            Image(systemName: "checkmark")
+                        } else if level.topic == nil {
+                            Image(systemName: "flag.checkered")
+                        } else if isToday {
+                            Image(systemName: "star.fill")
+                        } else {
+                            Text(level.number, format: .number)
+                        }
+                    }
+                    .font(.app(17, .semibold))
+                    .foregroundStyle(passed ? Paint.onAccent : isToday ? Paint.onStrong : .ink)
+                }
+                .frame(width: 58, height: 58)
+                Text(verbatim: name).font(.app(11, .medium)).lineLimit(2).multilineTextAlignment(.center)
+                    .frame(width: 170)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .topTrailing) {
+            // Snø waits at the first of today's levels.
+            if waits { Mascot(pose: .waving, size: 40).offset(x: -18, y: -12) }
+        }
+        .accessibilityLabel(passed ? Text("\(name), klarad") : isToday ? Text("\(name), i dag") : Text(verbatim: name))
+        .popover(isPresented: Binding(get: { opened == level }, set: { if !$0 { opened = nil } }), arrowEdge: .trailing) {
+            card(level, passed: passed, today: today)
+        }
+    }
+
+    private func card(_ level: Level, passed: Bool, today: TodayStudy?) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(verbatim: level.topic ?? String(localized: "Genrep")).font(.app(15, .semibold))
+            if let topic = level.topic {
+                if passed {
+                    Text("Du har klarat slutprovet.").font(.app(12))
+                } else if let mastery = Mastery.of(topic, in: store.study(courseKey).events) {
+                    Text("Säkerhet hittills: \(mastery.formatted(.percent.precision(.fractionLength(0))))").font(.app(12))
+                } else {
+                    Text("Inte testad än.").font(.app(12))
+                }
+                PillButton(title: passed ? "Repetera" : "Starta", icon: "play.fill", style: .dark) {
+                    opened = nil
+                    store.guides[courseKey] = nil
+                    state.beginLevel(topic, course: courseKey)
+                }
+            } else {
+                Text("Gör en gammal tenta på tid och få den rättad.").font(.app(12))
+                PillButton(title: "Starta", icon: "play.fill", style: .dark) {
+                    opened = nil
+                    if let today, today.isRehearsal { state.beginStudy(today) }
+                    state.setStudyTool(.grade, for: courseKey, mode: .exam)
+                }
+            }
+        }
+        .padding(16)
+        .frame(width: 260, alignment: .leading)
+        .foregroundStyle(Paint.ink)
+        .background(Paint.panel)
+    }
+}
+
+/// Five questions on the level's topic. Four right out of five clears it.
+struct LevelTestSheet: View {
+    let courseKey: String
+    let store: StudyStore
+    @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
+    @Environment(\.dismiss) private var dismiss
+
+    private var answers: [String] { store.tests[courseKey]?.answers ?? [] }
+
+    private func answer(_ index: Int) -> Binding<String> {
+        Binding(get: { answers.indices.contains(index) ? answers[index] : "" },
+                set: {
+                    guard answers.indices.contains(index) else { return }
+                    store.tests[courseKey]?.answers[index] = $0
+                })
+    }
+
+    var body: some View {
+        let test = store.tests[courseKey]
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Slutprov: \(test?.topic ?? "")").font(.app(18, .semibold)).lineLimit(1)
+                Spacer()
+                PillButton(title: "Stäng") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+            if let score = test?.score, let test {
+                HStack(spacing: 12) {
+                    Mascot(pose: test.passed ? .cheering : .determined, size: 64)
+                    VStack(alignment: .leading) {
+                        Text(test.passed ? "Nivån är klarad!" : "Inte riktigt än.").font(.app(16, .semibold))
+                        Text("Resultat: \(score.formatted(.percent.precision(.fractionLength(0)))). För att klara nivån krävs 80 %.")
+                            .font(.app(12)).foregroundStyle(Paint.muted)
+                    }
+                }
+            }
+            if store.isBusy(courseKey, "level") {
+                ThinkingSnow(text: test?.questions.isEmpty == false ? "Rättar …" : "Snø skriver frågorna …")
+            } else if let problem = store.problem(courseKey, "level") {
+                Label(problem, systemImage: "exclamationmark.triangle").font(.app(12)).foregroundStyle(Paint.warning)
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(Array((test?.questions ?? []).enumerated()), id: \.offset) { index, question in
+                        Inset {
+                            Text("Fråga \(index + 1) av \(LevelTest.questionCount)").font(.app(11, .bold))
+                            AnswerText(text: question)
+                            if let results = test?.results, results.indices.contains(index) {
+                                Text(verbatim: answers[index]).font(.app(12)).foregroundStyle(Paint.muted)
+                                Text(verbatim: results[index].label).font(.app(12, .bold))
+                                AnswerText(text: results[index].feedback, size: 12)
+                            } else if answers.indices.contains(index) {
+                                TextField("Ditt svar …", text: answer(index), axis: .vertical)
+                                    .snoField().lineLimit(2...5)
+                            }
+                        }
+                    }
+                }
+            }
+            if let test, test.results == nil, !test.questions.isEmpty {
+                PillButton(title: "Lämna in", icon: "paperplane", style: .dark) {
+                    let answers = answers
+                    Task { await store.gradeTest(courseKey: courseKey, answers: answers, model: model) }
+                }
+                .disabled(store.isBusy(courseKey, "level"))
+            } else if let test, !store.isBusy(courseKey, "level") {
+                PillButton(title: "Nytt prov", icon: "arrow.clockwise") {
+                    Task { await store.startTest(courseKey: courseKey, topic: test.topic, model: model) }
+                }
+            }
+        }
+        .padding(24)
+        .frame(width: 620, height: 640)
+        .foregroundStyle(Paint.ink)
+    }
+
+    private var model: ClaudeModel { .forTask(.oral, preferred: preferred) }
+}

@@ -1,6 +1,774 @@
 {
   "sourceLanguage" : "sv",
   "strings" : {
+    "En studiekarta med en nivå för varje ämne. Klara slutprovet för att klara nivån." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A study path with a level for each topic. Pass the test to clear the level."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En studiekarta med en nivå för varje ämne. Klara slutprovet för att klara nivån."
+          }
+        }
+      }
+    },
+    "Guidat läge i chatten: Snø frågar och du räknar dig fram." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guided mode in the chat: Snø asks and you work it out."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guidat läge i chatten: Snø frågar och du räknar dig fram."
+          }
+        }
+      }
+    },
+    "Chatten hittar rätt sidor bättre, och kan söka på webben när svaret saknas i materialet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The chat finds the right pages better, and can search the web when the material lacks the answer."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chatten hittar rätt sidor bättre, och kan söka på webben när svaret saknas i materialet."
+          }
+        }
+      }
+    },
+    "Avbryt ett pass utan att något bockas av, avrunda timmar och rapportera fel från Inställningar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel a sitting without ticking anything off, round hours, and report bugs from Settings."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbryt ett pass utan att något bockas av, avrunda timmar och rapportera fel från Inställningar."
+          }
+        }
+      }
+    },
+    "Källa %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Källa %lld"
+          }
+        }
+      }
+    },
+    "Nivå" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivå"
+          }
+        }
+      }
+    },
+    "%@, i dag" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, today"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, i dag"
+          }
+        }
+      }
+    },
+    "%@, klarad" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, cleared"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, klarad"
+          }
+        }
+      }
+    },
+    "Allmänkunskap, inte ur ditt material. Kontrollera svaret." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General knowledge, not from your material. Check the answer."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allmänkunskap, inte ur ditt material. Kontrollera svaret."
+          }
+        }
+      }
+    },
+    "Avbryt passet utan att bocka av något i planen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel the sitting without ticking anything off in the plan"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbryt passet utan att bocka av något i planen"
+          }
+        }
+      }
+    },
+    "Avrunda timmar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Round hours"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avrunda timmar"
+          }
+        }
+      }
+    },
+    "Bana" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bana"
+          }
+        }
+      }
+    },
+    "Bara frågan och kursens namn skickas till sökningen, inget ur materialet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the question and the course name are sent to the search, nothing from the material."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bara frågan och kursens namn skickas till sökningen, inget ur materialet."
+          }
+        }
+      }
+    },
+    "Ditt svar, eller /ledtråd …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answer, or /ledtråd …"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt svar, eller /ledtråd …"
+          }
+        }
+      }
+    },
+    "Du har klarat slutprovet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have passed the test."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har klarat slutprovet."
+          }
+        }
+      }
+    },
+    "Du verkar redo: ta slutprovet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You seem ready: take the test"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du verkar redo: ta slutprovet"
+          }
+        }
+      }
+    },
+    "Finns inte i ditt material. Det här är hämtat från webben." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in your material. This is from the web."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finns inte i ditt material. Det här är hämtat från webben."
+          }
+        }
+      }
+    },
+    "Gemini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini"
+          }
+        }
+      }
+    },
+    "Genrep" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rehearsal"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genrep"
+          }
+        }
+      }
+    },
+    "Guidat läge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guided mode"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guidat läge"
+          }
+        }
+      }
+    },
+    "Guidat läge på" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guided mode on"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guidat läge på"
+          }
+        }
+      }
+    },
+    "Gör en gammal tenta på tid och få den rättad." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do an old exam against the clock and have it graded."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gör en gammal tenta på tid och få den rättad."
+          }
+        }
+      }
+    },
+    "Hur går det?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How am I doing?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur går det?"
+          }
+        }
+      }
+    },
+    "Hur mycket hjälp du får" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much help you get"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur mycket hjälp du får"
+          }
+        }
+      }
+    },
+    "Inte riktigt än." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not quite yet."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte riktigt än."
+          }
+        }
+      }
+    },
+    "Inte testad än." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not tested yet."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte testad än."
+          }
+        }
+      }
+    },
+    "Klarade nivåer: %lld av %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levels cleared: %1$lld of %2$lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klarade nivåer: %lld av %lld"
+          }
+        }
+      }
+    },
+    "Ledtråd" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hint"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ledtråd"
+          }
+        }
+      }
+    },
+    "Lämna in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hand in"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lämna in"
+          }
+        }
+      }
+    },
+    "Mjukt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gentle"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mjukt"
+          }
+        }
+      }
+    },
+    "Nivån är klarad!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level cleared!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivån är klarad!"
+          }
+        }
+      }
+    },
+    "Normalt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normalt"
+          }
+        }
+      }
+    },
+    "Nu kör vi!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's go!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu kör vi!"
+          }
+        }
+      }
+    },
+    "Nytt prov" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New test"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nytt prov"
+          }
+        }
+      }
+    },
+    "Rapportera ett fel eller en idé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a bug or an idea"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapportera ett fel eller en idé"
+          }
+        }
+      }
+    },
+    "Relevanta sidor ur ditt material skickas till %@. Saknas svaret kan frågan sökas på webben. Kontrollera alltid viktiga svar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relevant pages of your material are sent to %@. If the answer is missing, the question may be searched on the web. Always check important answers."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relevanta sidor ur ditt material skickas till %@. Saknas svaret kan frågan sökas på webben. Kontrollera alltid viktiga svar."
+          }
+        }
+      }
+    },
+    "Repetera" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetera"
+          }
+        }
+      }
+    },
+    "Resultat: %@. För att klara nivån krävs 80 %%." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Result: %@. Clearing the level takes 80%%."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resultat: %@. För att klara nivån krävs 80 %%."
+          }
+        }
+      }
+    },
+    "Rättar …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grading …"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rättar …"
+          }
+        }
+      }
+    },
+    "Slutprov: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slutprov: %@"
+          }
+        }
+      }
+    },
+    "Snø skriver frågorna …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø is writing the questions …"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø skriver frågorna …"
+          }
+        }
+      }
+    },
+    "Strängt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strict"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strängt"
+          }
+        }
+      }
+    },
+    "Säkerhet hittills: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidence so far: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säkerhet hittills: %@"
+          }
+        }
+      }
+    },
+    "Sök på webben när svaret inte finns i materialet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search the web when the answer is not in the material"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sök på webben när svaret inte finns i materialet"
+          }
+        }
+      }
+    },
+    "Ta slutprovet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take the test"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta slutprovet"
+          }
+        }
+      }
+    },
+    "Visa 4 h i stället för 3,8 h" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show 4 h instead of 3.8 h"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa 4 h i stället för 3,8 h"
+          }
+        }
+      }
+    },
+    "Webbsökningen gick inte att göra den här gången." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The web search could not be done this time."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webbsökningen gick inte att göra den här gången."
+          }
+        }
+      }
+    },
+    "Öppnar ett nytt ärende på GitHub. Det kräver ett GitHub-konto." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens a new issue on GitHub. It takes a GitHub account."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppnar ett nytt ärende på GitHub. Det kräver ett GitHub-konto."
+          }
+        }
+      }
+    },
     "Inskannade PDF-sidor läses nu av på datorn, så att de går att söka i." : {
       "localizations" : {
         "en" : {

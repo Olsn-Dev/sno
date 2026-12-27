@@ -13,9 +13,26 @@ struct Release: Equatable, Sendable {
 enum Updates {
     static let repository = "Olsn-Dev/sno"
 
+    /// A new issue with the two versions filled in, and nothing else.
+    static var newIssue: URL {
+        let system = ProcessInfo.processInfo.operatingSystemVersion
+        var parts = URLComponents(string: "https://github.com/\(repository)/issues/new")!
+        parts.queryItems = [URLQueryItem(name: "body", value: """
+
+
+        ---
+        Snø \(currentVersion), macOS \(system.majorVersion).\(system.minorVersion).\(system.patchVersion)
+        """)]
+        return parts.url!
+    }
+
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "En studiekarta med en nivå för varje ämne. Klara slutprovet för att klara nivån."),
+            String(localized: "Guidat läge i chatten: Snø frågar och du räknar dig fram."),
+            String(localized: "Chatten hittar rätt sidor bättre, och kan söka på webben när svaret saknas i materialet."),
+            String(localized: "Avbryt ett pass utan att något bockas av, avrunda timmar och rapportera fel från Inställningar."),
             String(localized: "Inskannade PDF-sidor läses nu av på datorn, så att de går att söka i."),
             String(localized: "Guiden visar hur du installerar och loggar in i Claude eller Gemini."),
             String(localized: "Välj Claude eller Gemini (Antigravity) under Inställningar."),

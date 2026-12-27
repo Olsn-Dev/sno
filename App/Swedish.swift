@@ -32,3 +32,12 @@ enum Swedish {
         return (0..<7).map { calendar.date(byAdding: .day, value: $0, to: start)! }
     }
 }
+
+/// Hours as shown on the pages: with one decimal, or whole when the student has asked for that.
+enum Hours {
+    static let key = "wholeHours"
+
+    static func text(_ hours: Double, whole: Bool = UserDefaults.standard.bool(forKey: key)) -> String {
+        hours.formatted(.number.precision(.fractionLength(0...(whole ? 0 : 1))).locale(Swedish.locale))
+    }
+}

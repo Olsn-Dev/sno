@@ -1,10 +1,11 @@
 import SwiftUI
 
 enum CladeTab: String, CaseIterable {
-    case status, chat, exams, grade, practice, oral, cards, map
+    case path, status, chat, exams, grade, practice, oral, cards, map
 
     var title: LocalizedStringKey {
         switch self {
+        case .path: "Bana"
         case .status: "Översikt"
         case .chat: "Chatt"
         case .exams: "Tentor"
@@ -31,7 +32,7 @@ enum StudyMode: CaseIterable {
     var tools: [CladeTab] {
         switch self {
         case .course: [.chat, .practice, .cards, .oral, .map]
-        case .exam: [.status, .chat, .practice, .cards, .oral, .map, .exams, .grade]
+        case .exam: [.path, .status, .chat, .practice, .cards, .oral, .map, .exams, .grade]
         }
     }
 }
@@ -87,6 +88,8 @@ struct StudyTools: View {
             }
             Group {
                 switch tab {
+                case .path:
+                    if let exam { LevelMapView(courseKey: courseKey, store: store, exam: exam) }
                 case .status:
                     if let exam { ExamOverviewView(courseKey: courseKey, store: store, exam: exam) }
                 case .chat: ChatView(courseKey: courseKey, store: store)

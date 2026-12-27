@@ -293,6 +293,12 @@ struct CourseStudy: Codable, Equatable, Sendable {
     /// The course book as text, for when there is no PDF of it.
     var bookName = ""
     var bookContents = ""
+    /// The topics of the path, in the order they were planned.
+    var levels: [String] = []
+    /// When each level's test was passed, by the topic in lower case.
+    var passed: [String: Date] = [:]
+    /// When a level's test was last graded. That day keeps its topics, whatever the result does to the plan.
+    var tested: Date?
 
     struct Coverage: Codable, Equatable, Sendable {
         var sent: Int
@@ -323,6 +329,9 @@ struct CourseStudy: Codable, Equatable, Sendable {
         planReady = (try? values.decodeIfPresent(Bool.self, forKey: .planReady)) ?? false
         bookName = (try? values.decodeIfPresent(String.self, forKey: .bookName)) ?? ""
         bookContents = (try? values.decodeIfPresent(String.self, forKey: .bookContents)) ?? ""
+        levels = (try? values.decodeIfPresent([String].self, forKey: .levels)) ?? []
+        passed = (try? values.decodeIfPresent([String: Date].self, forKey: .passed)) ?? [:]
+        tested = (try? values.decodeIfPresent(Date.self, forKey: .tested)) ?? nil
     }
 
     func dueCards(at now: Date = .now) -> [Flashcard] {

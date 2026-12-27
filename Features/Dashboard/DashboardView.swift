@@ -22,12 +22,12 @@ struct DashboardView: View {
                         StudyLoadCard().entrance(2)
                         FocusTimerCard().entrance(3)
                     }
-                    .frame(height: 330)
+                    .frame(minHeight: 236, maxHeight: .infinity)
                     GridRow {
                         AccordionCard().entrance(4)
                         MiniWeekCard().entrance(5).gridCellColumns(2)
                     }
-                    .frame(height: 340)
+                    .frame(minHeight: 236, maxHeight: .infinity)
                 }
                 VStack(spacing: 14) {
                     Group {
@@ -37,7 +37,7 @@ struct DashboardView: View {
                     TodayTasksCard()
                 }
                 .padding(16)
-                .frame(width: 370, height: 688)
+                .frame(minWidth: 280, idealWidth: 370, maxWidth: 370, maxHeight: .infinity)
                 .frost()
                 .entrance(6)
             }
@@ -47,6 +47,7 @@ struct DashboardView: View {
 
 private struct KPIRow: View {
     @Environment(AppState.self) private var state
+    @AppStorage(Hours.key) private var wholeHours = false
 
     var body: some View {
         let assignments = state.courses.flatMap(\.assignments)
@@ -69,7 +70,7 @@ private struct KPIRow: View {
                 number(Text(state.tasks.filter { $0.isOverdue(at: .now) }.count, format: .number), "Försenade", "flag")
             }
             number(Text(state.openTaskCount, format: .number), "Öppna uppgifter", "checklist")
-            number(Text("\(state.classHours(on: .now).formatted(.number.precision(.fractionLength(0...1)).locale(Swedish.locale))) h"), state.countsLessons ? "Lektioner i dag" : "Bokat i dag", "clock")
+            number(Text("\(Hours.text(state.classHours(on: .now), whole: wholeHours)) h"), state.countsLessons ? "Lektioner i dag" : "Bokat i dag", "clock")
         }
     }
 

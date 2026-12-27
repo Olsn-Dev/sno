@@ -4,6 +4,7 @@ struct SettingsView: View {
     private static let zoomLevels = [0.8, 0.9, 1.0, 1.1, 1.2]
     @Environment(AppState.self) private var state
     @State private var confirmReset = false
+    @AppStorage(Hours.key) private var wholeHours = false
     @State private var language = AppLanguage.chosen() ?? AppLanguage.current
 
     var body: some View {
@@ -43,6 +44,7 @@ struct SettingsView: View {
                         row("Kalenderns höjd", "Hela veckan i fönstret, eller större rader som du scrollar") {
                             CapsulePicker(options: CalendarHeight.allCases, selection: $state.calendarHeight) { Text($0.name) }
                         }
+                        row("Avrunda timmar", "Visa 4 h i stället för 3,8 h") { toggle("Avrunda timmar", $wholeHours) }
                         row("Bakgrundsljus", "Sken och norrsken på himlen") { toggle("Bakgrundsljus", $state.aura) }
                         row("Minska rörelse", "Hoppa över animationerna. Systeminställningen gäller alltid.") {
                             toggle("Minska rörelse", $state.reducedMotion)
@@ -58,6 +60,10 @@ struct SettingsView: View {
                         shortcut("Esc", "Stäng rutan")
                         shortcut("⌘↩", "Skicka mejl")
                         PillButton(title: "Visa guiden", icon: "questionmark.circle") { state.overlay = .tutorial }
+                        Link(destination: Updates.newIssue) {
+                            Label("Rapportera ett fel eller en idé", systemImage: "exclamationmark.bubble").font(.app(13, .medium))
+                        }
+                        .help("Öppnar ett nytt ärende på GitHub. Det kräver ett GitHub-konto.")
                     }
                 }
                 .frame(width: 420)

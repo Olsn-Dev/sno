@@ -37,14 +37,18 @@ struct StudyPageView: View {
                 }
                 .scrollIndicators(.never)
                 if let session = state.studySession, session.courseKey == course.id {
-                    SessionBar(session: session, onCards: { testing = session }, onEnd: { ending = session })
+                    SessionBar(session: session, onCards: { testing = session }, onEnd: { ending = session }) {
+                        store?.guides[session.courseKey] = nil
+                        state.endStudy()
+                    }
                 }
                 HStack(alignment: .top, spacing: 18) {
                     ScrollView {
                         MaterialCard(courseKey: course.id)
                     }
                     .scrollIndicators(.never)
-                    .frame(width: 360)
+                    // Narrower in a small window, so that the tools keep room.
+                    .containerRelativeFrame(.horizontal) { width, _ in min(360, max(250, width * 0.27)) }
                     Card {
                         if let store {
                             StudyTools(courseKey: course.id, store: store, mode: state.studyMode)
@@ -63,9 +67,14 @@ struct StudyPageView: View {
         // The cards open once the first sheet is gone, since two cannot be up at once.
         .sheet(item: $ending, onDismiss: { testing = wantsCards; wantsCards = nil }) { session in
             if let store {
-                ReflectionSheet(session: session, store: store) { toCards in
+                let ticks = store.countsAsDay(session, exam: state.examDate(for: session.courseKey,
+                                                                            chosen: store.study(session.courseKey).examDate))
+                let dayTopics = session.isLevel ? store.today(session.courseKey, exam: state.examDate(
+                    for: session.courseKey, chosen: store.study(session.courseKey).examDate))?.topics : nil
+                ReflectionSheet(session: session, store: store, ticksDay: ticks, dayTopics: dayTopics) { toCards in
                     // Also without an evaluation the sitting happened.
-                    store.setDone(session.courseKey, session.startedAt, true, topics: session.topics)
+                    if ticks { store.setDone(session.courseKey, session.startedAt, true, topics: dayTopics ?? session.topics) }
+                    store.guides[session.courseKey] = nil
                     if toCards { wantsCards = session }
                     state.endStudy()
                     ending = nil

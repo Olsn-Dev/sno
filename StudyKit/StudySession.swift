@@ -22,6 +22,8 @@ struct StudySession: Equatable, Identifiable {
     let startedAt: Date
     /// Nil until the student has chosen how to study.
     var timed: Bool?
+    /// Started from a level on the path, and not from today's plan.
+    var isLevel = false
 }
 
 /// How a sitting felt, in the student's own words. Saved with its course.
@@ -59,16 +61,38 @@ extension StudyStore {
         guard let day = plan(for: courseKey, exam: exam, now: now).first,
               Swedish.calendar.isDate(day.date, inSameDayAs: now), !day.topics.isEmpty || day.isRehearsal else { return nil }
         let done = doneTopics(courseKey, now)
-        return TodayStudy(courseKey: courseKey, topics: done ?? day.topics, isRehearsal: day.isRehearsal, done: done != nil,
+        return TodayStudy(courseKey: courseKey, topics: done ?? heldTopics(courseKey, now: now) ?? day.topics, isRehearsal: day.isRehearsal, done: done != nil,
                           beforeExam: study(courseKey).planReady)
     }
 
-    func saveNote(_ courseKey: String, _ note: SessionNote) {
+    /// Today's topics as they were before a level test changed the plan. Nil when no test was taken today,
+    /// or when the student has since set the day by hand.
+    func heldTopics(_ courseKey: String, now: Date = .now) -> [String]? {
+        let study = study(courseKey)
+        let day = Swedish.calendar.startOfDay(for: now)
+        guard let tested = study.tested, Swedish.calendar.isDate(tested, inSameDayAs: now), study.plan.fixed[day] == nil,
+              let logged = study.days.first(where: { $0.date == day }), !logged.topics.isEmpty else { return nil }
+        return logged.topics
+    }
+
+    /// A level only ticks off the day when everything planned for it is in the sitting or passed today.
+    func countsAsDay(_ session: StudySession, exam: Date?, now: Date = .now) -> Bool {
+        guard session.isLevel else { return true }
+        let planned = today(session.courseKey, exam: exam, now: now)?.topics ?? []
+        let passed = study(session.courseKey).passed
+        return !planned.isEmpty && planned.allSatisfy { topic in
+            session.topics.contains(topic)
+                || passed[topic.lowercased()].map { Swedish.calendar.isDate($0, inSameDayAs: now) } == true
+        }
+    }
+
+    /// `dayTopics` is what is ticked off, when the day held more than the sitting did.
+    func saveNote(_ courseKey: String, _ note: SessionNote, ticksDay: Bool = true, dayTopics: [String]? = nil) {
         update(courseKey) {
             $0.sessions = Array(($0.sessions + [note]).suffix(100))
             for topic in note.topics { $0.record(topic: topic, score: note.feeling.score) }
         }
-        setDone(courseKey, note.date, true, topics: note.topics)
+        if ticksDay { setDone(courseKey, note.date, true, topics: dayTopics ?? note.topics) }
     }
 }
 
@@ -88,10 +112,25 @@ extension AppState {
         // A timer that already runs counts for this course from now on.
         if focus.isRunning { focusCourse = today.courseKey }
         // Coming back to today's sitting keeps it. One from another day is over.
-        if let session = studySession, session.courseKey == today.courseKey,
+        if let session = studySession, session.courseKey == today.courseKey, !session.isLevel,
            Swedish.calendar.isDate(session.startedAt, inSameDayAs: now) { return }
         studySession = StudySession(courseKey: today.courseKey, topics: today.topics, isRehearsal: today.isRehearsal,
                                     topic: today.topics.first ?? "", startedAt: now)
+    }
+
+    /// Opens the chat before the exam for one level of the path.
+    func beginLevel(_ topic: String, course: String, now: Date = .now) {
+        selectedCourse = course
+        studyModes[course] = String(describing: StudyMode.exam)
+        setStudyTool(.chat, for: course, mode: .exam)
+        page = .study
+        if focus.isRunning { focusCourse = course }
+        if let session = studySession, session.courseKey == course, session.topics.contains(topic) {
+            studySession?.topic = topic
+            return
+        }
+        studySession = StudySession(courseKey: course, topics: [topic], isRehearsal: false, topic: topic,
+                                    startedAt: now, isLevel: true)
     }
 
     /// Starts the focus timer for a course. A timer that already runs is left as it is and only changes course.
@@ -110,12 +149,15 @@ struct SessionBar: View {
     let session: StudySession
     let onCards: () -> Void
     let onEnd: () -> Void
+    /// Leaves without evaluating and without ticking anything off.
+    let onCancel: () -> Void
     @Environment(AppState.self) private var state
 
     var body: some View {
         Inset {
             HStack(spacing: 8) {
-                Text(session.isRehearsal ? "Genrep: gör en övningstenta på tid" : "Dagens pass").font(.app(14, .semibold))
+                Text(session.isRehearsal ? "Genrep: gör en övningstenta på tid" : session.isLevel ? "Nivå" : "Dagens pass")
+                    .font(.app(14, .semibold))
                 ForEach(session.topics, id: \.self) { topic in
                     Button { state.studySession?.topic = topic } label: {
                         Text(verbatim: topic).font(.app(12, .medium)).lineLimit(1)
@@ -128,6 +170,8 @@ struct SessionBar: View {
                 }
                 Spacer(minLength: 8)
                 PillButton(title: "Flashcards", icon: "rectangle.on.rectangle", action: onCards)
+                PillButton(title: "Avbryt", icon: "xmark", action: onCancel)
+                    .help("Avbryt passet utan att bocka av något i planen")
                 PillButton(title: "Avsluta passet", icon: "checkmark", style: .dark, action: onEnd)
             }
             if session.timed == nil && !state.focus.isRunning {
@@ -170,6 +214,8 @@ struct SessionBar: View {
 struct ReflectionSheet: View {
     let session: StudySession
     let store: StudyStore
+    var ticksDay = true
+    var dayTopics: [String]?
     /// Called with true when the student wants to go on to the cards.
     let done: (Bool) -> Void
     @State private var feeling: SessionNote.Feeling?
@@ -221,7 +267,8 @@ struct ReflectionSheet: View {
     private func save() {
         guard let feeling else { return }
         store.saveNote(session.courseKey, SessionNote(date: session.startedAt, topics: session.topics, feeling: feeling,
-                                                      text: text.trimmingCharacters(in: .whitespacesAndNewlines)))
+                                                      text: text.trimmingCharacters(in: .whitespacesAndNewlines)),
+                       ticksDay: ticksDay, dayTopics: dayTopics)
     }
 }
 

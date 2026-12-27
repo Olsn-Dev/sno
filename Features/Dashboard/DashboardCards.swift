@@ -26,6 +26,7 @@ struct CourseProgressCard: View {
 
 struct StudyLoadCard: View {
     @Environment(AppState.self) private var state
+    @AppStorage(Hours.key) private var wholeHours = false
 
     var body: some View {
         let week = Swedish.week(of: .now)
@@ -39,7 +40,7 @@ struct StudyLoadCard: View {
                     CircleButton(icon: "arrow.up.right", label: "Öppna kalendern", size: 34) { state.page = .calendar }
                 }
                 HStack(spacing: 10) {
-                    Text("\(hours.reduce(0, +).formatted(.number.precision(.fractionLength(0...1)).locale(Swedish.locale))) h").font(.app(36, .light))
+                    Text("\(Hours.text(hours.reduce(0, +), whole: wholeHours)) h").font(.app(36, .light))
                     Text(state.countsLessons ? "schemalagt\nden här veckan" : "bokat\nden här veckan").font(.app(12)).foregroundStyle(Paint.muted)
                 }
                 HStack(alignment: .bottom) {

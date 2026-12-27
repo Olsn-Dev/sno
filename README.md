@@ -30,7 +30,7 @@ that answers from your own course material. The app speaks English and Swedish a
 | **Courses** | Each course collects its tasks and files. |
 | **Schedule** | Your schedule from Apple Calendar, read only. Click an event to see more. |
 | **Email** | The inboxes of Apple Mail, read only. Promotions are set aside, and Calm shows only what seems to need you. |
-| **Study** | Chat about your course material with sources, exam analysis, step by step grading, mock exams, flashcards and a study plan. |
+| **Study** | Chat about your course material with sources, guided learning where Snø asks and you work it out, a study path with a level for each topic, exam analysis, step by step grading, mock exams and flashcards. |
 | **Snø** | Ask the mascot from any page (⌘J). |
 
 ![The tasks page with overdue, today's and upcoming tasks. Demo data.](docs/tasks.png)
@@ -101,7 +101,8 @@ The app follows the language of your Mac. You can choose English or Swedish unde
   sent if you have said yes.
 - The app runs **without a sandbox**, because it starts your own installation of Claude Code or Antigravity. It has
   the same access to your files as other ordinary apps. Claude is started without tools. Antigravity cannot be
-  started without them, so Snø denies every tool call and stops the program if one is attempted.
+  started without them, so Snø denies every tool call and stops the program if one is attempted. The one exception is
+  web search, for a separate request with only your question and the course name. It can be turned off.
 - The study tutor can be wrong. Check what matters.
 - The study tutor starts the unmodified Claude Code that you have logged in to yourself. Snø handles neither your
   login nor any key. Anthropic's terms limit how other people's apps may use a subscription, and it is not confirmed

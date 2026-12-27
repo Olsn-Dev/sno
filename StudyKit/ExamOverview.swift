@@ -182,6 +182,7 @@ struct ExamSetupView: View {
     /// Nil until there is a plan to approve.
     let canFinish: Bool
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
+    @Environment(AppState.self) private var state
 
     var body: some View {
         let analysed = store.analysedExams(for: courseKey).count
@@ -208,6 +209,8 @@ struct ExamSetupView: View {
             step(2, done: canFinish, "Välj tentadatum och hur mycket du vill plugga per dag.")
             step(3, done: false, "Se över dagarna och tryck på ”Klar”.")
             PillButton(title: "Klar, använd planen", icon: "checkmark", style: .dark) {
+                store.saveLevels(courseKey, exam: state.examDate(for: courseKey, chosen: store.study(courseKey).examDate))
+                state.setStudyTool(.path, for: courseKey, mode: .exam)
                 store.update(courseKey) { $0.planReady = true }
             }
             .disabled(!canFinish)

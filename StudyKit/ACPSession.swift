@@ -15,12 +15,15 @@ struct ACPSession: Sendable {
     /// Empty for Antigravity's own default.
     let model: String
     let blocks: [ClaudeCLI.Block]
+    /// Whether searching the web is allowed. No other tool ever is.
+    var web = false
     private var sessionID = ""
     private var text = ""
     /// Set only when the whole answer has arrived.
     private(set) var answer: String?
 
-    init(folder: String, model: String, blocks: [ClaudeCLI.Block]) {
+    init(folder: String, model: String, blocks: [ClaudeCLI.Block], web: Bool = false) {
+        self.web = web
         self.folder = folder
         self.model = model
         self.blocks = blocks
@@ -36,7 +39,9 @@ struct ACPSession: Sendable {
             // A request from `agy` wants a permission, a file or a terminal. Snø gives none of them.
             guard method == "session/update", message["id"] == nil else { throw AntigravityCLI.Failure.unsafeSession }
             let update = (message["params"] as? [String: Any])?["update"] as? [String: Any]
-            guard let kind = update?["sessionUpdate"] as? String, Self.harmless.contains(kind) else {
+            let search = web && update?["name"] as? String == AntigravityCLI.webTool
+                && ["tool_call", "tool_call_update"].contains(update?["sessionUpdate"] as? String)
+            guard let kind = update?["sessionUpdate"] as? String, Self.harmless.contains(kind) || search else {
                 throw AntigravityCLI.Failure.unsafeSession
             }
             if kind == "agent_message_chunk", let part = (update?["content"] as? [String: Any])?["text"] as? String {
