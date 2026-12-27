@@ -80,7 +80,7 @@ struct RootView: View {
                 ScrollView {
                     pageView
                         // The week view fills the window. In a very small window it scrolls instead.
-                        .frame(height: state.page == .study || state.page == .dashboard
+                        .frame(height: state.page == .courses || state.page == .dashboard
                                || state.page == .calendar && state.calendarHeight == .fit
                                ? max(viewport.size.height - 6, state.page == .dashboard ? 680 : 540) : nil, alignment: .top)
                         .padding(.bottom, 6)
@@ -102,7 +102,6 @@ struct RootView: View {
         switch state.page {
         case .dashboard: DashboardView()
         case .courses: CoursesView()
-        case .study: StudyPageView()
         case .inbox: InboxView()
         case .calendar: CalendarPageView()
         case .tasks: TasksView()

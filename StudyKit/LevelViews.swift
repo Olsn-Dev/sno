@@ -6,6 +6,8 @@ struct LevelMapView: View {
     let store: StudyStore
     let exam: Date
     @Environment(AppState.self) private var state
+    /// Read so that the map is redrawn when the setting changes.
+    @AppStorage(StudyStore.refreshKey) private var refreshes = true
     /// The level whose card is shown. The rehearsal has no topic.
     @State private var opened: Level?
 
@@ -80,13 +82,16 @@ struct LevelMapView: View {
         let passed = level.topic.map { store.isPassed(courseKey, $0) } ?? false
         let isToday = today.map { !$0.done && (level.topic.map($0.topics.contains) ?? $0.isRehearsal) } ?? false
         let name = level.topic ?? String(localized: "Genrep")
+        let faded = refreshes && level.topic.map { store.needsRefresh(courseKey, $0) } == true
         return Button { opened = level } label: {
             VStack(spacing: 4) {
                 ZStack {
-                    Circle().fill(passed ? Paint.accent : isToday ? Paint.strong : Paint.surface)
+                    Circle().fill(passed ? Paint.accent.opacity(faded ? 0.35 : 1) : isToday ? Paint.strong : Paint.surface)
                     Circle().strokeBorder(isToday ? Paint.accent : Paint.line, lineWidth: isToday ? 4 : 1)
                     Group {
-                        if passed {
+                        if faded {
+                            Image(systemName: "arrow.clockwise").foregroundStyle(Paint.ink)
+                        } else if passed {
                             Image(systemName: "checkmark")
                         } else if level.topic == nil {
                             Image(systemName: "flag.checkered")
@@ -110,7 +115,7 @@ struct LevelMapView: View {
             // Snø waits at the first of today's levels.
             if waits { Mascot(pose: .waving, size: 40).offset(x: -18, y: -12) }
         }
-        .accessibilityLabel(passed ? Text("\(name), klarad") : isToday ? Text("\(name), i dag") : Text(verbatim: name))
+        .accessibilityLabel(faded ? Text("\(name), dags att friska upp") : passed ? Text("\(name), klarad") : isToday ? Text("\(name), i dag") : Text(verbatim: name))
         .popover(isPresented: Binding(get: { opened == level }, set: { if !$0 { opened = nil } }), arrowEdge: .trailing) {
             card(level, passed: passed, today: today)
         }
@@ -120,7 +125,9 @@ struct LevelMapView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(verbatim: level.topic ?? String(localized: "Genrep")).font(.app(15, .semibold))
             if let topic = level.topic {
-                if passed {
+                if refreshes, store.needsRefresh(courseKey, topic) {
+                    Text("Det var ett tag sedan. Gör slutprovet igen för att friska upp.").font(.app(12))
+                } else if passed {
                     Text("Du har klarat slutprovet.").font(.app(12))
                 } else if let mastery = Mastery.of(topic, in: store.study(courseKey).events) {
                     Text("Säkerhet hittills: \(mastery.formatted(.percent.precision(.fractionLength(0))))").font(.app(12))
@@ -137,7 +144,7 @@ struct LevelMapView: View {
                 PillButton(title: "Starta", icon: "play.fill", style: .dark) {
                     opened = nil
                     if let today, today.isRehearsal { state.beginStudy(today) }
-                    state.setStudyTool(.grade, for: courseKey, mode: .exam)
+                    state.setStudyTool(.grade, for: courseKey)
                 }
             }
         }
@@ -197,10 +204,22 @@ struct LevelTestSheet: View {
                             if let results = test?.results, results.indices.contains(index) {
                                 Text(verbatim: answers[index]).font(.app(12)).foregroundStyle(Paint.muted)
                                 Text(verbatim: results[index].label).font(.app(12, .bold))
+                                if test?.sure[index] == .sure, results[index].score == 0 {
+                                    Label("Du var säker men hade fel. Den repeteras först.", systemImage: "exclamationmark.circle")
+                                        .font(.app(11, .medium)).foregroundStyle(Paint.warning)
+                                }
                                 AnswerText(text: results[index].feedback, size: 12)
                             } else if answers.indices.contains(index) {
                                 TextField("Ditt svar …", text: answer(index), axis: .vertical)
                                     .snoField().lineLimit(2...5)
+                                HStack(spacing: 8) {
+                                    Text("Hur säker är du?").font(.app(11)).foregroundStyle(Paint.muted)
+                                    ForEach(LevelTest.Confidence.allCases, id: \.self) { how in
+                                        PillButton(title: how.title, style: test?.sure[index] == how ? .dark : .light) {
+                                            store.tests[courseKey]?.sure[index] = how
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

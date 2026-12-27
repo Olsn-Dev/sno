@@ -10,8 +10,8 @@ struct MaterialPage: Equatable, Sendable {
     var isExam = false
 }
 
-struct Citation: Equatable, Sendable, Identifiable {
-    let id = UUID()
+struct Citation: Equatable, Codable, Sendable, Identifiable {
+    var id = UUID()
     let documentID: UUID
     let title: String
     let page: Int
@@ -19,11 +19,11 @@ struct Citation: Equatable, Sendable, Identifiable {
 }
 
 /// Where an answer comes from. Anything but the material is marked for the student.
-enum AnswerSource: String, Equatable, Sendable {
+enum AnswerSource: String, Equatable, Codable, Sendable {
     case material, general, web
 }
 
-struct TutorAnswer: Equatable, Sendable {
+struct TutorAnswer: Equatable, Codable, Sendable {
     let text: String
     /// False when Claude says the material does not contain the answer.
     let found: Bool

@@ -92,7 +92,13 @@ enum ImportError: Error, Equatable {
 final class StudyStore {
     private(set) var documents: [StudyDocument] = []
     /// One conversation per course.
-    var chats: [String: [ChatTurn]] = [:]
+    var chats: [String: [ChatTurn]] = [:] {
+        didSet {
+            for key in Set(chats.keys).union(oldValue.keys) where chats[key] != oldValue[key] { saveChat(key) }
+        }
+    }
+    @ObservationIgnored var unreadableChats: Set<String> = []
+    @ObservationIgnored var chatTasks: [String: Task<Void, Never>] = [:]
     var analysis: [String: AnalysisState] = [:]
     var busy: Set<String> = []
     var drafts: [String: Draft] = [:]
@@ -104,7 +110,11 @@ final class StudyStore {
     @ObservationIgnored private(set) var imageReading: Task<Void, Never>?
     var stopRequested: Set<String> = []
     /// The courses where guided learning is on.
-    var guides: [String: GuideState] = [:]
+    var guides: [String: GuideState] = [:] {
+        didSet {
+            for key in Set(guides.keys).union(oldValue.keys) where guides[key] != oldValue[key] { saveChat(key) }
+        }
+    }
     /// The level test under way in a course.
     var tests: [String: LevelTest] = [:]
     @ObservationIgnored var searchWeb: @Sendable (String, String, ClaudeModel) async throws -> WebAnswer = { prompt, system, model in
@@ -122,16 +132,17 @@ final class StudyStore {
     private var studies: [String: CourseStudy] = [:]
     private let container: ModelContainer
     private let files: URL
-    private var context: ModelContext { container.mainContext }
+    var context: ModelContext { container.mainContext }
 
     init(folder: URL) throws {
         files = folder.appending(path: "Files", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
         container = try ModelContainer(
             for: StudyDocumentRecord.self, StudyPageRecord.self, ExamTaskRecord.self,
-                CourseStudyRecord.self,
+                CourseStudyRecord.self, ChatRecord.self,
             configurations: ModelConfiguration(url: folder.appending(path: "Study.store")))
         reload()
+        loadChats()
         for record in (try? context.fetch(FetchDescriptor<CourseStudyRecord>())) ?? [] {
             if let study = try? JSONDecoder().decode(CourseStudy.self, from: record.data) {
                 studies[record.courseKey] = study
@@ -337,7 +348,9 @@ final class StudyStore {
 
     func deleteAll(courseKey: String) {
         documents(for: courseKey).forEach { delete($0.id) }
-        chats[courseKey] = nil
+        unreadableChats.remove(courseKey)
+        try? context.delete(model: ChatRecord.self, where: #Predicate { $0.courseKey == courseKey })
+        clearChat(courseKey)
         analysis[courseKey] = nil
         studies[courseKey] = nil
         try? context.delete(model: CourseStudyRecord.self, where: #Predicate { $0.courseKey == courseKey })

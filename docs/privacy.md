@@ -7,6 +7,7 @@ Snø has no server and collects nothing. What you put in is saved on your Mac.
 Where the table says Claude, it goes to the AI you have picked under Settings: Claude (Anthropic) or Gemini through
 Antigravity (Google). Picking another one clears the chat with Snø and asks again before events, tasks or email
 subjects are sent. A conversation already started in the study tutor is sent along with your next question in it.
+The chat of each course is saved on your Mac, in Snø's own folder, until you start a new one or remove the course.
 
 | To | What | When |
 | --- | --- | --- |

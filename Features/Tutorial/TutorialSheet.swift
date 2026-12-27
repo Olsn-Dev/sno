@@ -13,7 +13,7 @@ struct TutorialSheet: View {
         Step(pose: .waving, title: "Hej, jag är Snø!",
              text: "Här samlar du studierna i ett fönster. Koppla dina konton under Inställningar, Integrationer. Tills dess visas exempel."),
         Step(pose: .reading, title: "Kurser",
-             text: "Lägg till en kurs med Ny kurs. Under Plugg drar du in PDF:er som gamla tentor och anteckningar, chattar om materialet, får dina lösningar rättade och tränar inför tentan."),
+             text: "Lägg till en kurs med Ny kurs, så leder jag dig vidare. Sedan kan du chatta om materialet, få dina lösningar rättade och träna inför tentan."),
         Step(pose: .walking, title: "Kalender",
              text: "Koppla Apple Kalender under Inställningar, Integrationer. Appen bara läser. Välj en färg för varje kalender, eller dölj den."),
         Step(pose: .determined, title: "Koppla en AI",
@@ -22,7 +22,7 @@ struct TutorialSheet: View {
         Step(pose: .thinking, title: "Fråga mig",
              text: "Klicka på mig vid rubriken på vilken sida som helst, eller tryck ⌘J. Knapparna svarar direkt utan AI. Frågor du skriver själv skickas till den AI du valt i Inställningar."),
         Step(pose: .running, title: "Genvägar",
-             text: "N skapar en ny uppgift, ⌘K söker, 1–9 byter sida och Esc stänger rutor."),
+             text: "⌘F söker, ⌘N skapar en ny uppgift, ⇧⌘N en ny kurs, ⌘1–5 byter sida och Esc stänger rutor. Resten hittar du i menyraden."),
         Step(pose: .cheering, title: "Klart!",
              text: "Mina AI-svar går via din egen inloggning i Claude Code eller Antigravity och räknas mot din gräns. Under Inställningar väljer du vilken, ser hur mycket som är använt, ändrar tema och zoom och öppnar guiden igen."),
     ]

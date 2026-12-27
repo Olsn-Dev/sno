@@ -44,6 +44,7 @@ extension StudyStore {
             update(courseKey) {
                 $0.gradings.insert(result, at: 0)
                 $0.record(topic: result.topic, score: result.score)
+                $0.remember(result, task: content.text)
             }
         }
     }
@@ -141,6 +142,7 @@ extension StudyStore {
                     $0.attempts[examID.uuidString, default: ExamAttempt()].results[number] =
                         .init(grading: result, fingerprint: fingerprint(images, key: answerKey))
                     $0.record(topic: result.topic, score: result.score)
+                    $0.remember(result, task: content.text)
                 }
             }
         }

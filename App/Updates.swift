@@ -29,6 +29,9 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Snø leder dig när du lägger till en kurs, och allt om kursen finns nu i en flik."),
+            String(localized: "Kurschatten sparas, du kan stoppa ett svar och standardkortkommandon som ⌘F fungerar."),
+            String(localized: "Det du svarar fel på blir kort, och klarade nivåer kommer tillbaka efter två veckor."),
             String(localized: "En studiekarta med en nivå för varje ämne. Klara slutprovet för att klara nivån."),
             String(localized: "Guidat läge i chatten: Snø frågar och du räknar dig fram."),
             String(localized: "Chatten hittar rätt sidor bättre, och kan söka på webben när svaret saknas i materialet."),

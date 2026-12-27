@@ -9,6 +9,7 @@ struct DashboardView: View {
                        subtitle: state.hasCourseData
                         ? Text("Deadlines i veckan: \(state.deadlinesThisWeek). Vi tar en i taget.")
                         : Text("Uppgifter i dag: \(state.tasks.filter { !$0.done && $0.isDue(on: .now) }.count). Vi tar en i taget.")) {
+                ReviewButton()
                 PillButton(title: "Ny uppgift", icon: "plus", style: .dark) { state.overlay = .newTask }
             }
             KPIRow().entrance(0)
@@ -40,6 +41,27 @@ struct DashboardView: View {
                 .frame(minWidth: 280, idealWidth: 370, maxWidth: 370, maxHeight: .infinity)
                 .frost()
                 .entrance(6)
+            }
+        }
+    }
+}
+
+/// The cards waiting today, over all courses. It opens the course with the most of them.
+private struct ReviewButton: View {
+    @Environment(AppState.self) private var state
+    @Environment(StudyStore.self) private var store: StudyStore?
+
+    var body: some View {
+        if let store {
+            let due = state.courses.map { (course: $0.id, count: store.study($0.id).dueCards().count) }
+            let total = due.reduce(0) { $0 + $1.count }
+            if total > 0, let most = due.max(by: { $0.count < $1.count }) {
+                PillButton(title: "Repetera kort (\(total))", icon: "rectangle.on.rectangle") {
+                    state.selectedCourse = most.course
+                    state.cardTopics[most.course] = nil
+                    state.setStudyTool(.cards, for: most.course)
+                    state.page = .courses
+                }
             }
         }
     }

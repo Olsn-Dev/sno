@@ -27,10 +27,9 @@ that answers from your own course material. The app speaks English and Swedish a
 | **Notifications** | An optional reminder the evening before deadlines and exams. |
 | **Backup** | Save courses, files and tasks to one file and restore it later. |
 | **Tasks** | Type "CAD due Thursday" and the date is read. Import courses and tasks from a screenshot, get suggestions from your schedule and sync with TickTick. |
-| **Courses** | Each course collects its tasks and files. |
 | **Schedule** | Your schedule from Apple Calendar, read only. Click an event to see more. |
 | **Email** | The inboxes of Apple Mail, read only. Promotions are set aside, and Calm shows only what seems to need you. |
-| **Study** | Chat about your course material with sources, guided learning where Snø asks and you work it out, a study path with a level for each topic, exam analysis, step by step grading, mock exams and flashcards. |
+| **Courses** | Each course collects its tasks and files, and Snø leads you through setting it up. Chat about your course material with sources, guided learning where Snø asks and you work it out, a study path with a level for each topic, exam analysis, step by step grading, mock exams and flashcards, also made from what you got wrong. |
 | **Snø** | Ask the mascot from any page (⌘J). |
 
 ![The tasks page with overdue, today's and upcoming tasks. Demo data.](docs/tasks.png)

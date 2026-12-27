@@ -1,15 +1,14 @@
 import SwiftUI
 
 enum Page: CaseIterable {
-    case dashboard, courses, study, inbox, calendar, tasks, settings, notifications, profile
+    case dashboard, courses, inbox, calendar, tasks, settings, notifications, profile
 
-    static let tabs: [Page] = [.dashboard, .courses, .study, .inbox, .calendar, .tasks]
+    static let tabs: [Page] = [.dashboard, .courses, .inbox, .calendar, .tasks]
 
     var title: LocalizedStringKey {
         switch self {
         case .dashboard: "Dashboard"
         case .courses: "Kurser"
-        case .study: "Plugg"
         case .inbox: "Inkorg"
         case .calendar: "Kalender"
         case .tasks: "Uppgifter"
@@ -51,9 +50,6 @@ final class AppState {
     var showsIntegrations = false
     /// The two halves of the study page.
     /// The tabs the student had open, so that they are open again next time. See `OpenTabs.swift`.
-    var studyModes: [String: String] = [:] {
-        didSet { defaults.set(studyModes, forKey: "studyModes") }
-    }
     var studyTools: [String: String] = [:] {
         didSet { defaults.set(studyTools, forKey: "studyTools") }
     }
@@ -318,6 +314,14 @@ final class AppState {
         didSet { defaults.set(tutorialSeen, forKey: "tutorialSeen") }
     }
     var scale: Double { zoom * 0.8 }
+
+    static let zoomLevels = [0.8, 0.9, 1.0, 1.1, 1.2]
+
+    /// One step larger or smaller among the sizes in Settings.
+    func stepZoom(_ step: Int) {
+        let index = Self.zoomLevels.firstIndex { $0 >= zoom - 0.001 } ?? Self.zoomLevels.count - 1
+        zoom = Self.zoomLevels[min(max(index + step, 0), Self.zoomLevels.count - 1)]
+    }
     var aura = false {
         didSet { defaults.set(aura, forKey: "aura") }
     }
@@ -337,7 +341,6 @@ final class AppState {
         case .inbox: mailCalm ? .sleeping : unreadCount > 0 ? .surprised : .welcoming
         case .calendar: .walking
         case .tasks: openTaskCount > 0 ? .determined : .cheering
-        case .study: .determined
         case .settings: .thinking
         case .notifications: .surprised
         case .profile: .calm

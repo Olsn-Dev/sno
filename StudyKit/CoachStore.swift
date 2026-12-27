@@ -113,6 +113,7 @@ extension StudyStore {
             update(courseKey) {
                 $0.gradings.insert(result, at: 0)
                 $0.record(topic: result.topic, score: result.score)
+                $0.remember(result, task: task)
             }
         }
     }
@@ -207,6 +208,7 @@ extension StudyStore {
                 $0.practice[index].answer = answer
                 $0.practice[index].grading = result
                 $0.record(topic: task.topic, score: result.score)
+                $0.remember(result, task: task.text)
             }
         }
     }
@@ -230,12 +232,14 @@ extension StudyStore {
             guard let score = reply.score else { throw CoachError.unconfirmed }
             session.turns[session.turns.count - 1].verdict = reply.verdict
             session.turns[session.turns.count - 1].feedback = reply.feedback
+            let asked = session.turns[session.turns.count - 1].question
             if session.turns.count < OralSession.questionLimit, let question = reply.question {
                 session.turns.append(OralTurn(question: question))
             }
             update(courseKey) {
                 $0.oral = session
                 $0.record(topic: session.topic, score: score)
+                if score < 1 { $0.remember(mistake: asked, answer: reply.feedback ?? "", topic: session.topic) }
             }
         }
     }
@@ -295,6 +299,21 @@ extension StudyStore {
         study(courseKey).passed[topic.lowercased()] != nil
     }
 
+    /// Days until a cleared level is worth doing again.
+    static let levelLasts = 14
+
+    /// The level was cleared long enough ago to need refreshing. The setting can turn this off.
+    func needsRefresh(_ courseKey: String, _ topic: String, now: Date = .now) -> Bool {
+        guard UserDefaults.standard.object(forKey: Self.refreshKey) as? Bool ?? true,
+              let passed = study(courseKey).passed[topic.lowercased()] else { return false }
+        let calendar = Swedish.calendar
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: passed),
+                                           to: calendar.startOfDay(for: now)).day ?? 0
+        return days >= Self.levelLasts
+    }
+
+    static let refreshKey = "refreshLevels"
+
     /// Pages about a level's topic, picked as in the chat, so that the course book has its place.
     func levelMaterial(_ courseKey: String, about topic: String) async -> String {
         let all = allPages(documents(for: courseKey))
@@ -321,23 +340,29 @@ extension StudyStore {
             guard var test = tests[courseKey], test.results == nil, answers.count == test.questions.count else { return }
             let material = await levelMaterial(courseKey, about: test.topic)
             let prompt = LevelTest.gradingPrompt(topic: test.topic, questions: test.questions, answers: answers,
-                                                 material: material)
+                                                 sure: test.sure, material: material)
             let reply = try await ask([.text(prompt)], LevelTest.system, model)
             guard let results = LevelTest.results(from: reply, count: test.questions.count) else { throw CoachError.unconfirmed }
             test.results = results
             tests[courseKey] = test
             update(courseKey) {
-                for result in results { $0.record(topic: test.topic, score: result.score) }
+                for (index, result) in results.enumerated() {
+                    $0.record(topic: test.topic, score: result.score)
+                    if result.score < 1 {
+                        $0.remember(mistake: test.questions[index], answer: result.feedback, topic: test.topic,
+                                    sure: test.sure[index] == .sure && result.score == 0)
+                    }
+                }
                 if test.passed { $0.passed[test.topic.lowercased()] = .now }
                 $0.tested = .now
             }
         }
     }
 
-    func review(courseKey: String, card id: UUID, _ grade: Flashcard.Grade) {
+    func review(courseKey: String, card id: UUID, _ grade: Flashcard.Grade, exam: Date? = nil) {
         update(courseKey) {
             guard let index = $0.cards.firstIndex(where: { $0.id == id }) else { return }
-            $0.cards[index] = $0.cards[index].reviewed(grade, on: .now)
+            $0.cards[index] = $0.cards[index].reviewed(grade, on: .now, exam: exam ?? $0.examDate)
             $0.record(topic: $0.cards[index].topic, score: grade == .good ? 1 : grade == .hard ? 0.5 : 0)
         }
     }

@@ -2,7 +2,7 @@ import Foundation
 
 extension Page {
     /// The pages Snø opens on again. Settings and the like are visits, not places to come back to.
-    static let remembered: [Page] = [.dashboard, .courses, .study, .inbox, .calendar, .tasks]
+    static let remembered: [Page] = [.dashboard, .courses, .inbox, .calendar, .tasks]
 }
 
 extension AppState {
@@ -12,28 +12,20 @@ extension AppState {
     }
 
     /// Each course remembers which half of the study page was open.
-    var studyMode: StudyMode {
-        get { studyMode(for: shownCourse) }
-        set { studyModes[shownCourse] = String(describing: newValue) }
+    func studyTool(for course: String) -> CladeTab {
+        studyTools[course].flatMap(CladeTab.init) ?? .path
     }
 
-    func studyMode(for course: String) -> StudyMode {
-        StudyMode.allCases.first { String(describing: $0) == studyModes[course] } ?? .course
-    }
-
-    func studyTool(for course: String, mode: StudyMode) -> CladeTab {
-        studyTools["\(course)|\(mode)"].flatMap(CladeTab.init).flatMap { mode.tools.contains($0) ? $0 : nil } ?? mode.tools[0]
-    }
-
-    func setStudyTool(_ tool: CladeTab, for course: String, mode: StudyMode) {
-        studyTools["\(course)|\(mode)"] = tool.rawValue
+    func setStudyTool(_ tool: CladeTab, for course: String) {
+        studyTools[course] = tool.rawValue
     }
 
     func restoreTabs() {
         if let name = defaults.string(forKey: "lastPage"),
            let last = Page.remembered.first(where: { String(describing: $0) == name }) { page = last }
+        // Studying used to have a page of its own.
+        if defaults.string(forKey: "lastPage") == "study" { page = .courses }
         selectedCourse = defaults.string(forKey: "selectedCourse")
-        studyModes = defaults.dictionary(forKey: "studyModes") as? [String: String] ?? [:]
         studyTools = defaults.dictionary(forKey: "studyTools") as? [String: String] ?? [:]
         dashboardSection = defaults.string(forKey: "dashboardSection")
         let filter = defaults.string(forKey: "mailFilter")

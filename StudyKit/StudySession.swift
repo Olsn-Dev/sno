@@ -7,8 +7,6 @@ struct TodayStudy: Identifiable, Equatable {
     let topics: [String]
     let isRehearsal: Bool
     var done = false
-    /// The course has a plan set up before the exam, so the sitting belongs there.
-    var beforeExam = false
 }
 
 /// A sitting started from today's plan. It is kept until it is ended or Snø quits.
@@ -61,8 +59,7 @@ extension StudyStore {
         guard let day = plan(for: courseKey, exam: exam, now: now).first,
               Swedish.calendar.isDate(day.date, inSameDayAs: now), !day.topics.isEmpty || day.isRehearsal else { return nil }
         let done = doneTopics(courseKey, now)
-        return TodayStudy(courseKey: courseKey, topics: done ?? heldTopics(courseKey, now: now) ?? day.topics, isRehearsal: day.isRehearsal, done: done != nil,
-                          beforeExam: study(courseKey).planReady)
+        return TodayStudy(courseKey: courseKey, topics: done ?? heldTopics(courseKey, now: now) ?? day.topics, isRehearsal: day.isRehearsal, done: done != nil)
     }
 
     /// Today's topics as they were before a level test changed the plan. Nil when no test was taken today,
@@ -105,10 +102,8 @@ extension AppState {
 
     func beginStudy(_ today: TodayStudy, now: Date = .now) {
         selectedCourse = today.courseKey
-        let mode: StudyMode = today.beforeExam ? .exam : .course
-        studyModes[today.courseKey] = String(describing: mode)
-        setStudyTool(.chat, for: today.courseKey, mode: mode)
-        page = .study
+        setStudyTool(.chat, for: today.courseKey)
+        page = .courses
         // A timer that already runs counts for this course from now on.
         if focus.isRunning { focusCourse = today.courseKey }
         // Coming back to today's sitting keeps it. One from another day is over.
@@ -121,9 +116,8 @@ extension AppState {
     /// Opens the chat before the exam for one level of the path.
     func beginLevel(_ topic: String, course: String, now: Date = .now) {
         selectedCourse = course
-        studyModes[course] = String(describing: StudyMode.exam)
-        setStudyTool(.chat, for: course, mode: .exam)
-        page = .study
+        setStudyTool(.chat, for: course)
+        page = .courses
         if focus.isRunning { focusCourse = course }
         if let session = studySession, session.courseKey == course, session.topics.contains(topic) {
             studySession?.topic = topic

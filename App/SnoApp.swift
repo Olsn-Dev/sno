@@ -31,9 +31,30 @@ struct SnoApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1440, height: 940)
         .commands {
+            CommandGroup(replacing: .appSettings) {
+                Button("Inställningar …") { state.page = .settings }.keyboardShortcut(",")
+            }
+            CommandGroup(replacing: .newItem) {
+                Button("Ny uppgift") { state.overlay = .newTask }.keyboardShortcut("n")
+                Button("Ny kurs") { state.overlay = .newCourse }.keyboardShortcut("n", modifiers: [.command, .shift])
+            }
+            CommandGroup(after: .textEditing) {
+                Button("Sök") { state.overlay = .search }.keyboardShortcut("f")
+                // Kept for those who learnt it.
+                Button("Snabbsök") { state.overlay = .search }.keyboardShortcut("k")
+            }
             CommandGroup(after: .toolbar) {
-                Button("Sök") { state.overlay = .search }.keyboardShortcut("k")
                 Button("Fråga Snø") { state.overlay = .clade }.keyboardShortcut("j")
+                Divider()
+                Button("Zooma in") { state.stepZoom(1) }.keyboardShortcut("+")
+                Button("Zooma ut") { state.stepZoom(-1) }.keyboardShortcut("-")
+                Button("Normal storlek") { state.zoom = 1 }.keyboardShortcut("0")
+            }
+            CommandMenu("Gå till") {
+                ForEach(Array(Page.tabs.enumerated()), id: \.element) { index, page in
+                    Button(page.title) { state.page = page }
+                        .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")))
+                }
             }
         }
     }

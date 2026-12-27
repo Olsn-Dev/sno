@@ -2,6 +2,39 @@ import Foundation
 
 /// Runs an installed AI program in an empty folder, with nothing from Snø's own environment.
 enum CLIProcess {
+    /// The program of one request, so that a stopped question also ends it.
+    private final class Running: @unchecked Sendable {
+        private let lock = NSLock()
+        private var process: Process?
+        private var stopped = false
+
+        func started(_ process: Process) {
+            lock.withLock {
+                self.process = process
+                if stopped { process.terminate() }
+            }
+        }
+
+        func stop() {
+            lock.withLock {
+                stopped = true
+                if process?.isRunning == true { process?.terminate() }
+            }
+        }
+    }
+
+    /// A detached task does not hear that its caller was cancelled, so it is told here.
+    private static func stoppable<T: Sendable>(_ work: @escaping @Sendable (Running) throws -> T) async throws -> T {
+        let running = Running()
+        return try await withTaskCancellationHandler {
+            let result = await Task.detached { Result { try work(running) } }.value
+            try Task.checkCancellation()
+            return try result.get()
+        } onCancel: {
+            running.stop()
+        }
+    }
+
     /// Built from nothing rather than filtered, so no API key, token or endpoint override can leak in.
     static func environment(from parent: [String: String]) -> [String: String] {
         var environment = ["PATH": "/usr/bin:/bin"]
@@ -15,7 +48,7 @@ enum CLIProcess {
     /// Every JSON line of the output is shown to `check`, and the program is stopped at once if it throws.
     static func run(_ executable: URL, _ arguments: [String], input: Data? = nil, files: [String: String] = [:],
                     check: @escaping @Sendable ([String: Any]) throws -> Void = { _ in }) async throws -> Data {
-        try await Task.detached {
+        try await stoppable { running in
             let folder = URL.temporaryDirectory.appending(path: "Clade-\(UUID().uuidString)",
                                                           directoryHint: .isDirectory)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -37,6 +70,7 @@ enum CLIProcess {
             process.standardOutput = output
             process.standardError = FileHandle.nullDevice
             try process.run()
+            running.started(process)
 
             let timeout = DispatchWorkItem { process.terminate() }
             DispatchQueue.global().asyncAfter(deadline: .now() + 300, execute: timeout)
@@ -72,7 +106,7 @@ enum CLIProcess {
             }
             process.waitUntilExit()
             return data
-        }.value
+        }
     }
 
     /// A new empty folder with `files` in it. The caller removes it.
@@ -91,7 +125,7 @@ enum CLIProcess {
     /// next and whether that was all. The program has ended when this returns, also after an error.
     static func talk(_ executable: URL, _ arguments: [String], in folder: URL, opening: Data,
                      respond: @escaping @Sendable ([String: Any]) throws -> (send: [Data], done: Bool)) async throws {
-        try await Task.detached {
+        try await stoppable { running in
             let process = Process()
             let output = Pipe()
             let stdin = Pipe()
@@ -103,6 +137,7 @@ enum CLIProcess {
             process.standardOutput = output
             process.standardError = FileHandle.nullDevice
             try process.run()
+            running.started(process)
 
             let writer = stdin.fileHandleForWriting
             // A process that exits early must give an error here, not a signal that ends the app.
@@ -144,6 +179,6 @@ enum CLIProcess {
                     data.removeSubrange(data.startIndex...newline)
                 }
             }
-        }.value
+        }
     }
 }

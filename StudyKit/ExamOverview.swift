@@ -18,6 +18,7 @@ enum NextStep: Equatable {
     case today(TodayStudy)
     case rehearsal(TodayStudy)
     case reviewCards(Int)
+    case refresh(String)
     case practise(String)
 }
 
@@ -52,6 +53,9 @@ extension StudyStore {
         if missed > 0, moveTarget(courseKey, exam: exam, now: now) != nil { steps.append(.moveMissed(missed)) }
         let due = study(courseKey).dueCards(at: now).count
         if due > 0 { steps.append(.reviewCards(due)) }
+        if let faded = levels(for: courseKey).first(where: { needsRefresh(courseKey, $0, now: now) }) {
+            steps.append(.refresh(faded))
+        }
         let weakest = weightedTopics(for: courseKey)
             .filter { ($0.mastery ?? 0) < 0.75 }
             .min { ($0.mastery ?? 0, -$0.weight) < ($1.mastery ?? 0, -$1.weight) }
@@ -84,8 +88,10 @@ struct ExamOverviewView: View {
                 Inset {
                     Text("Nästa steg").font(.app(14, .semibold))
                     if let first = steps.first {
-                        button(first, style: .dark)
-                        ForEach(Array(steps.dropFirst().prefix(2).enumerated()), id: \.offset) { button($0.element, style: .light) }
+                        NextStepButton(courseKey: courseKey, store: store, step: first, style: .dark)
+                        ForEach(Array(steps.dropFirst().prefix(2).enumerated()), id: \.offset) {
+                            NextStepButton(courseKey: courseKey, store: store, step: $0.element, style: .light)
+                        }
                     } else {
                         Text("Du är ikapp för i dag. Snyggt!").font(.app(12))
                     }
@@ -108,37 +114,6 @@ struct ExamOverviewView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Paint.inset, in: RoundedRectangle(cornerRadius: 17))
-    }
-
-    private func button(_ step: NextStep, style: PillButton.Style) -> some View {
-        let (title, icon): (String, String) = switch step {
-        case .analyse(let count): (String(localized: "Analysera tentorna (\(count))"), "sparkles")
-        case .moveMissed(let count): (String(localized: "Flytta missade pass (\(count))"), "arrow.turn.down.right")
-        case .today(let today): (String(localized: "Börja dagens pass: \(today.topics.joined(separator: " · "))"), "play.fill")
-        case .rehearsal: (String(localized: "Genrep: rätta en gammal tenta"), "checkmark.seal")
-        case .reviewCards(let count): (String(localized: "Repetera kort (\(count))"), "rectangle.on.rectangle")
-        case .practise(let topic): (String(localized: "Testa dig på \(topic) med kort"), "rectangle.on.rectangle")
-        }
-        return PillButton(title: LocalizedStringKey(title), icon: icon, style: style) { take(step) }
-    }
-
-    private func take(_ step: NextStep) {
-        switch step {
-        case .analyse: open(.exams)
-        case .moveMissed: store.moveMissed(courseKey, exam: exam)
-        case .today(let today): state.beginStudy(today)
-        case .rehearsal(let today):
-            state.beginStudy(today)
-            open(.grade)
-        case .reviewCards: open(.cards)
-        case .practise(let topic):
-            state.cardTopics[courseKey] = topic
-            open(.cards)
-        }
-    }
-
-    private func open(_ tool: CladeTab) {
-        state.setStudyTool(tool, for: courseKey, mode: .exam)
     }
 
     @ViewBuilder private func topics(_ study: CourseStudy) -> some View {
@@ -175,58 +150,49 @@ struct ExamOverviewView: View {
     }
 }
 
-/// Planning comes first. The tools appear once the student has said the plan is good.
-struct ExamSetupView: View {
+/// Does the next thing with one press.
+struct NextStepButton: View {
     let courseKey: String
     let store: StudyStore
-    /// Nil until there is a plan to approve.
-    let canFinish: Bool
-    @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
+    let step: NextStep
+    var style = PillButton.Style.dark
     @Environment(AppState.self) private var state
 
     var body: some View {
-        let analysed = store.analysedExams(for: courseKey).count
-        let waiting = store.waitingExams(for: courseKey).count
-        let analysis = store.analysis[courseKey]
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Börja med att planera").font(.app(18, .semibold))
-            step(1, done: analysed > 0 && waiting == 0, "Lägg till gamla tentor till vänster och analysera dem.")
-            if let progress = analysis?.progress {
-                HStack(spacing: 10) {
-                    ProgressView().controlSize(.small)
-                    Text(verbatim: progress).font(.app(12))
-                }
-            } else if waiting > 0 {
-                HStack(spacing: 10) {
-                    PillButton(title: "Analysera", icon: "sparkles", style: .dark) {
-                        let model = ClaudeModel.forTask(.examAnalysis, preferred: preferred)
-                        Task { await store.analyse(courseKey: courseKey, model: model) }
-                    }
-                    Text("Tentor som skickas till \(AIProvider.current.name): \(waiting), en fråga per tenta.").font(.app(11)).foregroundStyle(Paint.muted)
-                }
-            }
-            ForEach(analysis?.problems ?? [], id: \.self) { Text(verbatim: $0).font(.app(11)).foregroundStyle(Paint.warning) }
-            step(2, done: canFinish, "Välj tentadatum och hur mycket du vill plugga per dag.")
-            step(3, done: false, "Se över dagarna och tryck på ”Klar”.")
-            PillButton(title: "Klar, använd planen", icon: "checkmark", style: .dark) {
-                store.saveLevels(courseKey, exam: state.examDate(for: courseKey, chosen: store.study(courseKey).examDate))
-                state.setStudyTool(.path, for: courseKey, mode: .exam)
-                store.update(courseKey) { $0.planReady = true }
-            }
-            .disabled(!canFinish)
-            PlanView(courseKey: courseKey, store: store)
+        let (title, icon): (String, String) = switch step {
+        case .analyse(let count): (String(localized: "Analysera tentorna (\(count))"), "sparkles")
+        case .moveMissed(let count): (String(localized: "Flytta missade pass (\(count))"), "arrow.turn.down.right")
+        case .today(let today): (String(localized: "Börja dagens pass: \(today.topics.joined(separator: " · "))"), "play.fill")
+        case .rehearsal: (String(localized: "Genrep: rätta en gammal tenta"), "checkmark.seal")
+        case .reviewCards(let count): (String(localized: "Repetera kort (\(count))"), "rectangle.on.rectangle")
+        case .refresh(let topic): (String(localized: "Friska upp \(topic)"), "arrow.clockwise")
+        case .practise(let topic): (String(localized: "Testa dig på \(topic) med kort"), "rectangle.on.rectangle")
         }
-        // A plan for an exam that has been is over, so a new date has to be approved again.
-        .onAppear {
-            if store.study(courseKey).planReady { store.update(courseKey) { $0.planReady = false } }
+        PillButton(title: LocalizedStringKey(title), icon: icon, style: style, action: take)
+    }
+
+    private func take() {
+        switch step {
+        case .analyse: open(.exams)
+        case .moveMissed: store.moveMissed(courseKey, exam: state.examDate(for: courseKey,
+                                                                         chosen: store.study(courseKey).examDate))
+        case .today(let today): state.beginStudy(today)
+        case .rehearsal(let today):
+            state.beginStudy(today)
+            open(.grade)
+        case .reviewCards:
+            state.cardTopics[courseKey] = nil
+            open(.cards)
+        case .refresh(let topic):
+            store.guides[courseKey] = nil
+            state.beginLevel(topic, course: courseKey)
+        case .practise(let topic):
+            state.cardTopics[courseKey] = topic
+            open(.cards)
         }
     }
 
-    private func step(_ number: Int, done: Bool, _ text: LocalizedStringKey) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: done ? "checkmark.circle.fill" : "\(number).circle")
-                .foregroundStyle(done ? Paint.accent : Paint.muted)
-            Text(text).font(.app(12))
-        }
+    private func open(_ tool: CladeTab) {
+        state.setStudyTool(tool, for: courseKey)
     }
 }

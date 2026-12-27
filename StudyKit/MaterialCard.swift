@@ -130,14 +130,14 @@ struct MaterialCard: View {
                 do {
                     try await store.add(pdfAt: url, courseKey: courseKey, kind: kind)
                 } catch {
-                    problems.append(describe(error, url.lastPathComponent))
+                    problems.append(Self.describe(error, url.lastPathComponent))
                 }
             }
             importing = false
         }
     }
 
-    private func describe(_ error: Error, _ name: String) -> String {
+    static func describe(_ error: Error, _ name: String) -> String {
         switch error as? ImportError {
         case .alreadyAdded: String(localized: "\(name) finns redan i kursen.")
         case .locked: String(localized: "\(name) är lösenordsskyddad.")

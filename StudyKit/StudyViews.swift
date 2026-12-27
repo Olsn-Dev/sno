@@ -88,6 +88,7 @@ struct CardsView: View {
     /// Only cards on these topics, during and after a study sitting. All of them when empty.
     var only: [String] = []
     var startTopic = ""
+    @Environment(AppState.self) private var state: AppState?
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
     @State private var topic = ""
     @State private var shown: UUID?
@@ -113,19 +114,25 @@ struct CardsView: View {
             if let card = due.first {
                 Inset {
                     Text(verbatim: card.topic).font(.app(11, .bold))
+                    if card.fromMistake {
+                        Text("Från något du missade").font(.app(11)).foregroundStyle(Paint.warning)
+                    }
                     AnswerText(text: card.front, size: 16)
                     if shown == card.id {
                         Divider()
                         AnswerText(text: card.back, size: 14)
-                        PillButton(title: "Visa källan", icon: "quote.opening") {
-                            let title = store.documents(for: courseKey).first { $0.id == card.documentID }?.title ?? ""
-                            source = Citation(documentID: card.documentID, title: title, page: card.page, quote: card.quote)
+                        if let documentID = card.documentID {
+                            PillButton(title: "Visa källan", icon: "quote.opening") {
+                                let title = store.documents(for: courseKey).first { $0.id == documentID }?.title ?? ""
+                                source = Citation(documentID: documentID, title: title, page: card.page, quote: card.quote)
+                            }
                         }
                         HStack(spacing: 10) {
                             ForEach(Flashcard.Grade.allCases, id: \.self) { grade in
                                 PillButton(title: label(grade), style: grade == .good ? .dark : .light) {
                                     shown = nil
-                                    store.review(courseKey: courseKey, card: card.id, grade)
+                                    let exam = state?.examDate(for: courseKey, chosen: study.examDate)
+                                    store.review(courseKey: courseKey, card: card.id, grade, exam: exam)
                                 }
                             }
                         }

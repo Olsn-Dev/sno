@@ -137,6 +137,7 @@ private struct PracticeTaskView: View {
     let task: PracticeTask
     let model: ClaudeModel
     @State private var showSolution = false
+    @State private var askFirst = false
 
     private var draft: Binding<Draft> {
         let key = "\(courseKey)|practice|\(task.id)"
@@ -155,7 +156,11 @@ private struct PracticeTaskView: View {
                     Task { await store.gradePractice(courseKey: courseKey, task: task.id, answer: value.solution, files: value.files, model: model) }
                 }
                 .disabled(store.isBusy(courseKey, "practice"))
-                PillButton(title: showSolution ? "Dölj lösningen" : "Visa lösningen") { showSolution.toggle() }
+                PillButton(title: showSolution ? "Dölj lösningen" : "Visa lösningen") {
+                    // Trying first is what makes the solution stick. Paper counts too, so it can be opened anyway.
+                    let tried = task.grading != nil || !draft.wrappedValue.solution.isEmpty || !draft.wrappedValue.files.isEmpty
+                    if showSolution || tried { showSolution.toggle() } else { askFirst = true }
+                }
             }
             if showSolution {
                 if task.confirmed == false {
@@ -166,6 +171,10 @@ private struct PracticeTaskView: View {
                 AnswerText(text: task.solution, size: 12)
             }
             if let grading = task.grading { GradingView(grading: grading) }
+        }
+        .confirmationDialog("Försök själv först. Även ett halvt försök gör att lösningen fastnar bättre.",
+                            isPresented: $askFirst) {
+            Button("Visa ändå") { showSolution = true }
         }
     }
 }

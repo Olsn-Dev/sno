@@ -11360,6 +11360,694 @@
           }
         }
       }
+    },
+    "%@, dags att friska upp" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, time to refresh"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, dags att friska upp"
+          }
+        }
+      }
+    },
+    "Banan byggs av ämnena i gamla tentor. Lägg till minst en, eller börja chatta så länge." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The path is built from the topics in old exams. Add at least one, or start chatting meanwhile."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banan byggs av ämnena i gamla tentor. Lägg till minst en, eller börja chatta så länge."
+          }
+        }
+      }
+    },
+    "Börja chatta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start chatting"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja chatta"
+          }
+        }
+      }
+    },
+    "Börja en ny chatt? Den här tas bort." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a new chat? This one is deleted."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja en ny chatt? Den här tas bort."
+          }
+        }
+      }
+    },
+    "Det var ett tag sedan. Gör slutprovet igen för att friska upp." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has been a while. Take the final test again to refresh it."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det var ett tag sedan. Gör slutprovet igen för att friska upp."
+          }
+        }
+      }
+    },
+    "Din bana" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your path"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din bana"
+          }
+        }
+      }
+    },
+    "Du stoppade svaret." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You stopped the answer."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du stoppade svaret."
+          }
+        }
+      }
+    },
+    "Du var säker men hade fel. Den repeteras först." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You were sure but wrong. It is repeated first."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du var säker men hade fel. Den repeteras först."
+          }
+        }
+      }
+    },
+    "En nivå på banan bleknar efter två veckor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A level on the path fades after two weeks"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En nivå på banan bleknar efter två veckor"
+          }
+        }
+      }
+    },
+    "Friska upp %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friska upp %@"
+          }
+        }
+      }
+    },
+    "Från något du missade" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From something you missed"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från något du missade"
+          }
+        }
+      }
+    },
+    "Försök själv först. Även ett halvt försök gör att lösningen fastnar bättre." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try it yourself first. Even half an attempt makes the solution stick better."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Försök själv först. Även ett halvt försök gör att lösningen fastnar bättre."
+          }
+        }
+      }
+    },
+    "Gamla tentor visar vad som ger poäng. Välj här, eller dra in PDF:er i rutan till vänster." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Old exams show what gives points. Choose here, or drag PDFs into the box on the left."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gamla tentor visar vad som ger poäng. Välj här, eller dra in PDF:er i rutan till vänster."
+          }
+        }
+      }
+    },
+    "Ganska säker" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fairly sure"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganska säker"
+          }
+        }
+      }
+    },
+    "Gå igenom tentorna" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go through the exams"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå igenom tentorna"
+          }
+        }
+      }
+    },
+    "Gå till" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå till"
+          }
+        }
+      }
+    },
+    "Hur mycket vill du plugga per dag?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much do you want to study per day?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur mycket vill du plugga per dag?"
+          }
+        }
+      }
+    },
+    "Hur säker är du?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How sure are you?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur säker är du?"
+          }
+        }
+      }
+    },
+    "Inställningar …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings …"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inställningar …"
+          }
+        }
+      }
+    },
+    "Klart! Ämnen på banan: %lld. Du kan ändra planen senare under Mer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done! Topics on the path: %lld. You can change the plan later under More."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klart! Ämnen på banan: %lld. Du kan ändra planen senare under Mer."
+          }
+        }
+      }
+    },
+    "Lägg till ditt material" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your material"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till ditt material"
+          }
+        }
+      }
+    },
+    "Lägg till en kurs med Ny kurs, så leder jag dig vidare. Sedan kan du chatta om materialet, få dina lösningar rättade och träna inför tentan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a course with New course, and I will lead you on. Then you can chat about the material, get your solutions graded and train for the exam."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till en kurs med Ny kurs, så leder jag dig vidare. Sedan kan du chatta om materialet, få dina lösningar rättade och träna inför tentan."
+          }
+        }
+      }
+    },
+    "Mer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mer"
+          }
+        }
+      }
+    },
+    "Normal storlek" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actual size"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal storlek"
+          }
+        }
+      }
+    },
+    "Ny chatt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New chat"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny chatt"
+          }
+        }
+      }
+    },
+    "När är tentan?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When is the exam?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När är tentan?"
+          }
+        }
+      }
+    },
+    "Om kursen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About the course"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om kursen"
+          }
+        }
+      }
+    },
+    "Osäker" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsure"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osäker"
+          }
+        }
+      }
+    },
+    "Repetera klarade nivåer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisit cleared levels"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetera klarade nivåer"
+          }
+        }
+      }
+    },
+    "Snabbsök" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick search"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snabbsök"
+          }
+        }
+      }
+    },
+    "Stoppa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppa"
+          }
+        }
+      }
+    },
+    "Säker" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sure"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säker"
+          }
+        }
+      }
+    },
+    "Tillagda filer: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files added: %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillagda filer: %lld"
+          }
+        }
+      }
+    },
+    "Träna" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Train"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Träna"
+          }
+        }
+      }
+    },
+    "Visa min bana" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show my path"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa min bana"
+          }
+        }
+      }
+    },
+    "Visa ändå" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show anyway"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa ändå"
+          }
+        }
+      }
+    },
+    "Zooma in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom in"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zooma in"
+          }
+        }
+      }
+    },
+    "Zooma ut" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom out"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zooma ut"
+          }
+        }
+      }
+    },
+    "Övningstenta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Practice exam"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Övningstenta"
+          }
+        }
+      }
+    },
+    "⌘F söker, ⌘N skapar en ny uppgift, ⇧⌘N en ny kurs, ⌘1–5 byter sida och Esc stänger rutor. Resten hittar du i menyraden." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘F searches, ⌘N adds a task, ⇧⌘N a course, ⌘1–5 switches page and Esc closes boxes. The rest is in the menu bar."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘F söker, ⌘N skapar en ny uppgift, ⇧⌘N en ny kurs, ⌘1–5 byter sida och Esc stänger rutor. Resten hittar du i menyraden."
+          }
+        }
+      }
+    },
+    "Snø leder dig när du lägger till en kurs, och allt om kursen finns nu i en flik." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø leads you when you add a course, and everything about the course is now in one tab."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø leder dig när du lägger till en kurs, och allt om kursen finns nu i en flik."
+          }
+        }
+      }
+    },
+    "Kurschatten sparas, du kan stoppa ett svar och standardkortkommandon som ⌘F fungerar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The course chat is saved, you can stop an answer, and standard shortcuts such as ⌘F work."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurschatten sparas, du kan stoppa ett svar och standardkortkommandon som ⌘F fungerar."
+          }
+        }
+      }
+    },
+    "Det du svarar fel på blir kort, och klarade nivåer kommer tillbaka efter två veckor." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you get wrong becomes cards, and cleared levels come back after two weeks."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det du svarar fel på blir kort, och klarade nivåer kommer tillbaka efter två veckor."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

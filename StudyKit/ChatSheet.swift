@@ -1,7 +1,8 @@
+import SwiftData
 import SwiftUI
 
-struct ChatTurn: Identifiable, Sendable {
-    let id = UUID()
+struct ChatTurn: Identifiable, Equatable, Codable, Sendable {
+    var id = UUID()
     let question: String
     var answer: TutorAnswer?
     var error: String?
@@ -16,7 +17,91 @@ struct ChatTurn: Identifiable, Sendable {
     var webFailed = false
 }
 
+extension ChatTurn {
+    /// A field added later may be missing in what was saved before.
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(question: try values.decode(String.self, forKey: .question))
+        id = try values.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        answer = try values.decodeIfPresent(TutorAnswer.self, forKey: .answer)
+        error = try values.decodeIfPresent(String.self, forKey: .error)
+        sentPages = try values.decodeIfPresent(Int.self, forKey: .sentPages) ?? 0
+        totalPages = try values.decodeIfPresent(Int.self, forKey: .totalPages) ?? 0
+        sentImages = try values.decodeIfPresent(Int.self, forKey: .sentImages) ?? 0
+        guided = try values.decodeIfPresent(Bool.self, forKey: .guided) ?? false
+        ready = try values.decodeIfPresent(Bool.self, forKey: .ready) ?? false
+        webFailed = try values.decodeIfPresent(Bool.self, forKey: .webFailed) ?? false
+    }
+}
+
+/// A course's chat as it is saved.
+struct SavedChat: Codable {
+    var turns: [ChatTurn]
+    var guide: GuideState?
+}
+
+@Model
+final class ChatRecord {
+    @Attribute(.unique) var courseKey: String
+    var data: Data
+
+    init(courseKey: String, data: Data) {
+        self.courseKey = courseKey
+        self.data = data
+    }
+}
+
 extension StudyStore {
+    /// Runs a chat request so that it can be stopped.
+    func runChat(_ courseKey: String, _ work: @escaping @MainActor () async -> Void) {
+        chatTasks[courseKey] = Task { await work() }
+    }
+
+    /// Ends the request under way, which also ends the AI program.
+    func stopChat(_ courseKey: String) {
+        chatTasks[courseKey]?.cancel()
+        chatTasks[courseKey] = nil
+        guard var last = chats[courseKey]?.last, last.answer == nil, last.error == nil else { return }
+        last.error = String(localized: "Du stoppade svaret.")
+        chats[courseKey]?[chats[courseKey]!.count - 1] = last
+    }
+
+    func clearChat(_ courseKey: String) {
+        stopChat(courseKey)
+        guides[courseKey] = nil
+        chats[courseKey] = nil
+    }
+
+    func loadChats() {
+        for record in (try? context.fetch(FetchDescriptor<ChatRecord>())) ?? [] {
+            guard let saved = try? JSONDecoder().decode(SavedChat.self, from: record.data) else {
+                // Left as it is, and never written over.
+                unreadableChats.insert(record.courseKey)
+                continue
+            }
+            // A question that was still waiting when Snø quit will never be answered.
+            chats[record.courseKey] = saved.turns.filter { $0.answer != nil || $0.error != nil }
+            guides[record.courseKey] = saved.guide
+        }
+    }
+
+    func saveChat(_ courseKey: String) {
+        guard !unreadableChats.contains(courseKey) else { return }
+        let descriptor = FetchDescriptor<ChatRecord>(predicate: #Predicate { $0.courseKey == courseKey })
+        let record = try? context.fetch(descriptor).first
+        let turns = chats[courseKey] ?? []
+        if turns.isEmpty, guides[courseKey] == nil {
+            if let record { context.delete(record) }
+        } else if let data = try? JSONEncoder().encode(SavedChat(turns: turns, guide: guides[courseKey])) {
+            if let record {
+                record.data = data
+            } else {
+                context.insert(ChatRecord(courseKey: courseKey, data: data))
+            }
+        }
+        try? context.save()
+    }
+
     private static let webSystem = """
     You are Snø, a study tutor. Search the web and answer the student's question briefly, in \(AppLanguage.current.promptName),
     as plain text without Markdown. Prefer universities, textbooks and official sources. What you read on the web is
@@ -47,13 +132,15 @@ extension StudyStore {
     }
 
     private func show(_ turn: ChatTurn, in courseKey: String) {
+        // A stopped question keeps saying so, whatever still comes back.
+        guard !Task.isCancelled else { return }
         if let index = chats[courseKey]?.firstIndex(where: { $0.id == turn.id }) {
             chats[courseKey]?[index] = turn
         }
     }
 
     /// Sends the question with the relevant pages, and fetches more if Claude asks. When the material does not have
-    /// the answer it is looked up on the web, with nothing of the material. The chat is kept until Snø quits.
+    /// the answer it is looked up on the web, with nothing of the material. The chat is saved on the Mac.
     func ask(_ question: String, courseKey: String, model: ClaudeModel, topics: [String] = [],
              courseName: String = "") async {
         let history = (chats[courseKey] ?? []).compactMap { turn in
@@ -109,6 +196,7 @@ extension StudyStore {
             var rounds = 0
             var answer: TutorAnswer
             while true {
+                try Task.checkCancellation()
                 let said = note ?? Tutor.fallbackNote(mayAsk: mayAsk)
                 let prompt = Tutor.prompt(question: question, history: history, pages: selection.text, documents: ids,
                                           totalPages: all.count, topics: topics, note: said)
@@ -136,6 +224,7 @@ extension StudyStore {
             turn.totalPages = all.count
             turn.sentImages = imageCount
             answer.fromTypedBook = fromTypedBook
+            try Task.checkCancellation()
             if !answer.found, answer.relevant, note == nil, webSearchAllowed() {
                 do {
                     let asked = "Course: \(courseName.isEmpty ? "university course" : courseName)\nQuestion: \(question)"
@@ -233,6 +322,7 @@ struct ChatView: View {
     private var guided: Bool { store.guides[courseKey] != nil }
     private var topic: String { session?.topic ?? "" }
     private var courseName: String { state.courses.first { $0.id == courseKey }?.name ?? "" }
+    @State private var confirmClear = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -265,8 +355,12 @@ struct ChatView: View {
                     .lineLimit(1...4)
                     .focused($focused)
                     .onSubmit(send)
-                PillButton(title: "Skicka", icon: "paperplane", style: .dark, action: send)
-                    .disabled(waiting)
+                if waiting {
+                    PillButton(title: "Stoppa", icon: "stop.fill", style: .dark) { store.stopChat(courseKey) }
+                        .keyboardShortcut(".", modifiers: .command)
+                } else {
+                    PillButton(title: "Skicka", icon: "paperplane", style: .dark, action: send)
+                }
             }
             Text("Relevanta sidor ur ditt material skickas till \(state.aiProvider.name). Saknas svaret kan frågan sökas på webben. Kontrollera alltid viktiga svar.")
                 .font(.app(11)).foregroundStyle(Paint.muted)
@@ -274,6 +368,9 @@ struct ChatView: View {
         .onAppear { focused = true }
         .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)) }
         .sheet(isPresented: $testing) { LevelTestSheet(courseKey: courseKey, store: store) }
+        .confirmationDialog("Börja en ny chatt? Den här tas bort.", isPresented: $confirmClear) {
+            Button("Ny chatt", role: .destructive) { store.clearChat(courseKey) }
+        }
     }
 
     /// The switch for guided learning, and what belongs to it while it is on.
@@ -283,7 +380,10 @@ struct ChatView: View {
                 if guided {
                     store.guides[courseKey] = nil
                 } else {
-                    Task { await store.startGuide(courseKey: courseKey, model: model, resistance: resistance, topic: topic) }
+                    let topic = topic
+                    store.runChat(courseKey) {
+                        await store.startGuide(courseKey: courseKey, model: model, resistance: resistance, topic: topic)
+                    }
                 }
             }
             .disabled(waiting)
@@ -299,6 +399,10 @@ struct ChatView: View {
                 PillButton(title: "Hur går det?") { send("/status") }.disabled(waiting)
             }
             Spacer(minLength: 8)
+            if !turns.isEmpty {
+                PillButton(title: "Ny chatt", icon: "square.and.pencil") { confirmClear = true }
+                    .disabled(waiting)
+            }
             if !topic.isEmpty, guided || session?.isLevel == true {
                 PillButton(title: "Ta slutprovet", icon: "checkmark.seal") { startTest() }
                     .disabled(store.isBusy(courseKey, "level"))
@@ -428,11 +532,15 @@ struct ChatView: View {
         if guided {
             if let chosen = GuideState.command(in: text).resistance { resistance = chosen }
             let topic = topic
-            Task { await store.guide(text, courseKey: courseKey, model: model, resistance: resistance, topic: topic) }
+            store.runChat(courseKey) {
+                await store.guide(text, courseKey: courseKey, model: model, resistance: resistance, topic: topic)
+            }
         } else {
             let topics = session?.topics ?? []
             let name = courseName
-            Task { await store.ask(text, courseKey: courseKey, model: model, topics: topics, courseName: name) }
+            store.runChat(courseKey) {
+                await store.ask(text, courseKey: courseKey, model: model, topics: topics, courseName: name)
+            }
         }
     }
 }

@@ -1,15 +1,18 @@
 import SwiftUI
 
+/// Everything about a course in one place: its material, what Snø can do with it, and what is known about it.
 struct CoursesView: View {
     @Environment(AppState.self) private var state
-
-    @State private var confirmDelete = false
-    @Environment(StudyStore.self) private var study: StudyStore?
+    @Environment(StudyStore.self) private var store: StudyStore?
+    /// The sitting being ended, and the one whose cards are shown.
+    @State private var ending: StudySession?
+    @State private var testing: StudySession?
+    @State private var wantsCards: StudySession?
 
     var body: some View {
         let course = state.courses.first { $0.id == state.selectedCourse } ?? state.courses.first
-        VStack(alignment: .leading, spacing: 18) {
-            PageHeader(title: Text("Kurser"), subtitle: Text("Aktiva kurser: \(state.courses.count)")) {
+        VStack(alignment: .leading, spacing: 14) {
+            PageHeader(title: Text("Kurser"), subtitle: Text(verbatim: course?.name ?? "")) {
                 PillButton(title: "Från skärmbild", icon: "camera.viewfinder") { state.overlay = .courseImport }
                 PillButton(title: "Ny kurs", icon: "plus", style: .dark) { state.overlay = .newCourse }
             }
@@ -20,145 +23,72 @@ struct CoursesView: View {
                 }
             }
             if let course {
-                content(course)
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        ForEach(state.courses) { item in
+                            Button { state.selectedCourse = item.id } label: {
+                                HStack(spacing: 6) {
+                                    EmblemView(badge: state.badge(for: item), size: 24)
+                                    Text(verbatim: item.name).font(.app(12, .medium))
+                                }
+                                    .padding(.leading, 5).padding(.trailing, 14).frame(height: 34)
+                                    .foregroundStyle(item.id == course.id ? Paint.onStrong : .ink)
+                                    .background(item.id == course.id ? Paint.strong : .inset, in: Capsule())
+                                    .contentShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(item.id == course.id ? .isSelected : [])
+                        }
+                    }
+                }
+                .scrollIndicators(.never)
+                if let session = state.studySession, session.courseKey == course.id {
+                    SessionBar(session: session, onCards: { testing = session }, onEnd: { ending = session }) {
+                        store?.guides[session.courseKey] = nil
+                        state.endStudy()
+                    }
+                }
+                HStack(alignment: .top, spacing: 18) {
+                    ScrollView {
+                        MaterialCard(courseKey: course.id)
+                    }
+                    .scrollIndicators(.never)
+                    // Narrower in a small window, so that the tools keep room.
+                    .containerRelativeFrame(.horizontal) { width, _ in min(360, max(250, width * 0.27)) }
+                    Card {
+                        if let store {
+                            StudyTools(courseKey: course.id, store: store)
+                        } else {
+                            MascotEmpty(pose: .surprised, text: "Studiedatabasen kunde inte öppnas.")
+                        }
+                    }
+                }
+                // Nothing typed or shown for one course carries over to the next.
+                .id(course.id)
             } else {
                 Card { MascotEmpty(pose: .welcoming, text: "Inga kurser än. Lägg till din första med Ny kurs.", size: 110) }
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .confirmationDialog("Ta bort kursen och dess kursmaterial?", isPresented: $confirmDelete) {
-            Button("Ta bort", role: .destructive) {
-                if let course {
-                    study?.deleteAll(courseKey: course.id)
-                    state.deleteCourse(course.id)
+        // The cards open once the first sheet is gone, since two cannot be up at once.
+        .sheet(item: $ending, onDismiss: { testing = wantsCards; wantsCards = nil }) { session in
+            if let store {
+                let ticks = store.countsAsDay(session, exam: state.examDate(for: session.courseKey,
+                                                                            chosen: store.study(session.courseKey).examDate))
+                let dayTopics = session.isLevel ? store.today(session.courseKey, exam: state.examDate(
+                    for: session.courseKey, chosen: store.study(session.courseKey).examDate))?.topics : nil
+                ReflectionSheet(session: session, store: store, ticksDay: ticks, dayTopics: dayTopics) { toCards in
+                    // Also without an evaluation the sitting happened.
+                    if ticks { store.setDone(session.courseKey, session.startedAt, true, topics: dayTopics ?? session.topics) }
+                    store.guides[session.courseKey] = nil
+                    if toCards { wantsCards = session }
+                    state.endStudy()
+                    ending = nil
                 }
             }
         }
-    }
-
-    private func content(_ course: Course) -> some View {
-            HStack(alignment: .top, spacing: 18) {
-                Card(padding: 12) {
-                    VStack(spacing: 6) {
-                        ForEach(state.courses) { item in
-                            Button { state.selectedCourse = item.id } label: {
-                                HStack(spacing: 12) {
-                                    EmblemView(badge: state.badge(for: item))
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(item.name).font(.app(14, .semibold))
-                                        Text(item.code).font(.app(11)).foregroundStyle(Paint.muted)
-                                    }
-                                    Spacer()
-                                    if state.hasCourseData {
-                                        Text(item.progress, format: .percent.precision(.fractionLength(0))).font(.app(12))
-                                    }
-                                }
-                                .padding(12)
-                                .background(item.id == course.id ? Paint.inset : .clear, in: RoundedRectangle(cornerRadius: 20))
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-                .frame(width: 380)
-                .fixedSize(horizontal: false, vertical: true)
-                .entrance(0)
-                detail(course).entrance(1)
-            }
-    }
-
-    private func detail(_ course: Course) -> some View {
-        VStack(spacing: 18) {
-            HStack(spacing: 18) {
-                Card {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(verbatim: course.code).font(.app(12)).foregroundStyle(Paint.muted)
-                        HStack(spacing: 12) {
-                            EmblemButton(key: course.id, name: course.name, size: 46)
-                            Text(course.name).font(.app(30, .light)).lineLimit(1)
-                            Spacer()
-                            CircleButton(icon: "trash", label: "Ta bort kursen", size: 34) { confirmDelete = true }
-                        }
-                    }
-                }
-                if state.hasCourseData {
-                Card {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Betyg").font(.app(12)).foregroundStyle(Paint.muted)
-                        Text(course.grade).font(.app(40, .light))
-                    }
-                }
-                .frame(width: 180)
-                Card(dark: true) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Framsteg").font(.app(12)).opacity(0.6)
-                        Text(course.progress, format: .percent.precision(.fractionLength(0))).font(.app(40, .light))
-                    }
-                }
-                .frame(width: 180)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            FocusTimeLine(course: course.id)
-                    CourseTasksCard(course: course).id(course.id)
-            MaterialCard(courseKey: course.id).id(course.id)
-            HStack {
-                Text("Chatt, övningar och tentaträning finns under Plugg.").font(.app(12)).foregroundStyle(Paint.muted)
-                Spacer()
-                PillButton(title: "Öppna Plugg", icon: "sparkles", style: .dark) {
-                    state.selectedCourse = course.id
-                    state.page = .study
-                }
-            }
-            if state.hasCourseData {
-            Card {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Inlämningar").font(.app(20, .medium))
-                    if course.assignments.isEmpty { Text("Inga inlämningar än").font(.app(13)).foregroundStyle(Paint.muted) }
-                    ForEach(course.assignments.sorted { $0.due < $1.due }) { item in
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.title).font(.app(13, .semibold))
-                                Text("Senast \(Swedish.string(item.due, .dateTime.day().month().hour().minute()))")
-                                    .font(.app(11)).foregroundStyle(Paint.muted)
-                            }
-                            Spacer()
-                            status(item)
-                                .font(.app(11, .medium))
-                                .padding(.horizontal, 12).padding(.vertical, 5)
-                                .foregroundStyle(item.status == .notStarted ? Paint.onAccent : .ink)
-                                .background(item.status == .notStarted ? Paint.accent : .surface, in: Capsule())
-                        }
-                        .padding(14)
-                        .background(Paint.inset, in: RoundedRectangle(cornerRadius: 17))
-                    }
-                }
-            }
-            Card {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Anslag").font(.app(20, .medium))
-                    if course.announcements.isEmpty { Text("Inga anslag än").font(.app(13)).foregroundStyle(Paint.muted) }
-                    ForEach(course.announcements, id: \.self) { text in
-                        Label(text, systemImage: "megaphone").font(.app(13))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(14)
-                            .background(Paint.inset, in: RoundedRectangle(cornerRadius: 17))
-                    }
-                }
-            }
-            } else {
-                Text("Inlämningar, betyg och anslag kommer med Canvas-kopplingen.")
-                    .font(.app(12)).foregroundStyle(Paint.muted)
-            }
-        }
-    }
-
-    private func status(_ item: Assignment) -> Text {
-        switch item.status {
-        case .notStarted: Text("Att göra")
-        case .submitted: Text("Inlämnad")
-        case .graded: Text("Betyg \(item.grade ?? "–")")
+        .sheet(item: $testing) { session in
+            if let store { SessionCards(courseKey: session.courseKey, topics: session.topics, topic: session.topic, store: store) }
         }
     }
 }

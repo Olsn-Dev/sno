@@ -90,7 +90,7 @@ import Testing
     @Test func aSittingKeepsItsTopics() {
         let state = AppState(store: .inMemory())
         state.beginStudy(TodayStudy(courseKey: "a", topics: ["Buckling", "Torsion"], isRehearsal: false), now: now)
-        #expect(state.page == .study && state.selectedCourse == "a" && state.studySession?.topic == "Buckling")
+        #expect(state.page == .courses && state.selectedCourse == "a" && state.studySession?.topic == "Buckling")
         state.beginStudy(TodayStudy(courseKey: "a", topics: ["Beams"], isRehearsal: false), now: now)
         #expect(state.studySession?.topics == ["Buckling", "Torsion"])
         state.beginStudy(TodayStudy(courseKey: "b", topics: ["Beams"], isRehearsal: false), now: now)
@@ -196,8 +196,8 @@ import Testing
 
     @Test func aSittingOfAPlannedExamStaysBeforeTheExam() {
         let state = AppState(store: .inMemory())
-        state.beginStudy(TodayStudy(courseKey: "a", topics: ["Buckling"], isRehearsal: false, beforeExam: true), now: now)
-        #expect(state.studyMode(for: "a") == .exam && state.studyTool(for: "a", mode: .exam) == .chat)
+        state.beginStudy(TodayStudy(courseKey: "a", topics: ["Buckling"], isRehearsal: false), now: now)
+        #expect(state.studyTool(for: "a") == .chat)
     }
 
     @Test func aBookGivenAsText() {

@@ -30,18 +30,25 @@ struct Flashcard: Codable, Equatable, Identifiable, Sendable {
     var front: String
     var back: String
     var topic: String
-    var documentID: UUID
-    var page: Int
-    var quote: String
+    /// Nil for a card made from a mistake, which has no page to show.
+    var documentID: UUID?
+    var page = 0
+    var quote = ""
     var due: Date
     var interval = 0
     var ease = 2.5
+    /// The student was sure of an answer that was wrong, so this comes first.
+    var sure: Bool?
+
+    var fromMistake: Bool { documentID == nil }
 
     enum Grade: CaseIterable, Sendable { case again, hard, good }
 
     /// Spaced repetition in plain code, a simplified SM-2.
-    func reviewed(_ grade: Grade, on now: Date, calendar: Calendar = .current) -> Flashcard {
+    /// A card is never put off past the exam: it comes back the day before at the latest.
+    func reviewed(_ grade: Grade, on now: Date, exam: Date? = nil, calendar: Calendar = .current) -> Flashcard {
         var card = self
+        card.sure = nil
         switch grade {
         case .again:
             card.interval = 0
@@ -55,6 +62,15 @@ struct Flashcard: Codable, Equatable, Identifiable, Sendable {
         // A card not known comes back today, but after the others that are waiting.
         card.due = card.interval == 0 ? now
             : calendar.date(byAdding: .day, value: card.interval, to: calendar.startOfDay(for: now)) ?? now
+        if let exam, card.interval > 0 {
+            let today = calendar.startOfDay(for: now)
+            let examDay = calendar.startOfDay(for: exam)
+            if examDay > today, card.due >= examDay,
+               let dayBefore = calendar.date(byAdding: .day, value: -1, to: examDay),
+               let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) {
+                card.due = max(tomorrow, dayBefore)
+            }
+        }
         return card
     }
 }
