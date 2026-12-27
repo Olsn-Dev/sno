@@ -66,7 +66,10 @@ figcaption { font-size: .8rem; color: var(--muted); }
 .plan .off { background: none; border: 1px dashed var(--muted); }
 .plan .exam { background: var(--ink); color: var(--bg); } .plan .exam span { color: inherit; }
 
-.modes, .trust, .film, .download { max-width: 1160px; margin: 0 auto; padding: 10vh 1.5rem; text-align: center; }
+/* The top of a screen, with the notch hanging from it. */
+.screen { max-width: 760px; margin: 2rem auto; padding: 0 1rem 3rem; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(var(--ice), var(--bg2)); }
+.screen img { margin: -1px auto 0; filter: drop-shadow(0 18px 30px #0b123055); }
+.notch, .modes, .trust, .film, .download { max-width: 1160px; margin: 0 auto; padding: 10vh 1.5rem; text-align: center; }
 .modes ul, .trust ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 2rem; text-align: left; }
 .modes li, .trust li { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 1.4rem; transition: transform .25s, border-color .25s; }
 .modes li:hover { transform: translateY(-5px); border-color: var(--ice); }
@@ -110,3 +113,4 @@ footer { border-top: 1px solid var(--line); padding: 2rem 1.5rem; text-align: ce
 .path p { color: var(--muted); max-width: 34rem; margin: 0 auto; }
 .path picture { display: block; margin: 2.5rem 0; }
 .path img { width: 100%; height: auto; }
+.notch h2 ~ p { color: var(--muted); max-width: 34rem; margin: 0 auto; }
