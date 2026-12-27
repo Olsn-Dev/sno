@@ -288,42 +288,55 @@ struct SessionCards: View {
     }
 }
 
-/// Today's topics in every course that has a plan, on the dashboard.
+/// Today's levels in every course that has a plan, on the dashboard.
 struct TodayStudyRows: View {
-    let items: [TodayStudy]
+    let rows: [(item: TodayStudy, levels: [TodayLevel])]
     @Environment(AppState.self) private var state
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                if items.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                if rows.isEmpty {
                     Text("Ingen plan för i dag. Analysera gamla tentor under Plugg och välj ett tentadatum.")
                         .font(.app(12)).foregroundStyle(Paint.muted)
                 }
-                ForEach(items) { item in
-                    if let course = state.courses.first(where: { $0.id == item.courseKey }) {
-                        HStack(alignment: .top, spacing: 10) {
-                            EmblemView(badge: state.badge(for: course), size: 34)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: course.name).font(.app(13, .medium)).lineLimit(1)
-                                Group {
-                                    if item.isRehearsal {
-                                        Text("Genrep: gör en övningstenta på tid")
-                                    } else {
-                                        Text(verbatim: item.topics.joined(separator: " · "))
-                                    }
-                                }
-                                .font(.app(11)).foregroundStyle(Paint.muted).lineLimit(2)
-                            }
-                            Spacer(minLength: 4)
-                            CircleButton(icon: item.done ? "checkmark" : "play.fill",
-                                         label: item.done ? "Avbockat. Plugga igen" : "Börja plugga",
-                                         selected: item.done) { state.beginStudy(item) }
-                        }
+                ForEach(rows, id: \.item.id) { row in
+                    if let course = state.courses.first(where: { $0.id == row.item.courseKey }) {
+                        courseRow(row.item, row.levels, course: course)
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func courseRow(_ item: TodayStudy, _ levels: [TodayLevel], course: Course) -> some View {
+        let done = levels.isEmpty ? item.done : levels.allSatisfy(\.cleared)
+        return HStack(alignment: .top, spacing: 10) {
+            EmblemView(badge: state.badge(for: course), size: 34)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: course.name).font(.app(13, .medium)).lineLimit(1)
+                if item.isRehearsal {
+                    Text("Genrep: gör en övningstenta på tid").font(.app(11)).foregroundStyle(Paint.muted)
+                }
+                ForEach(levels) { level in
+                    Button { state.beginLevel(level.topic, course: item.courseKey) } label: {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Image(systemName: level.cleared ? "checkmark.circle.fill" : "circle")
+                                .font(.system(size: 11))
+                                .foregroundStyle(level.cleared ? Paint.accent : Paint.muted)
+                            Text(level.isRepeat ? "Repetera nivå \(level.number): \(level.topic)" : "Nivå \(level.number): \(level.topic)")
+                                .font(.app(11)).multilineTextAlignment(.leading).lineLimit(2)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            Spacer(minLength: 4)
+            CircleButton(icon: done ? "checkmark" : "play.fill",
+                         label: done ? "Avbockat. Plugga igen" : "Börja plugga",
+                         selected: done) { state.beginStudy(item) }
         }
     }
 }

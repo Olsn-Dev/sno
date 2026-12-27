@@ -19,11 +19,11 @@ extension StudyStore {
         let calendar = Swedish.calendar
         let today = calendar.startOfDay(for: now)
         let plan = plan(for: courseKey, exam: exam, now: now)
-        guard !plan.isEmpty, let oldest = calendar.date(byAdding: .day, value: -Self.missedReach, to: today) else { return }
+        guard !plan.isEmpty else { return }
         // Ticked days are kept however old they are, since they are counted before the exam.
         let held = heldTopics(courseKey, now: now) != nil
         let kept = study(courseKey).days.filter {
-            $0.done || $0.date >= oldest && $0.date < today || held && $0.date == today
+            $0.done || $0.date < today || held && $0.date == today
         }
         let coming = plan.filter { day in !day.topics.isEmpty && !kept.contains { $0.date == day.date } }
             .map { StudyDayLog(date: $0.date, topics: $0.topics) }

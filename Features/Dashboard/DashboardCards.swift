@@ -212,13 +212,20 @@ struct AccordionCard: View {
     var body: some View {
         // Worked out once, since it builds every course's plan.
         let todays = todays
+        let todayRows = todays.map { item -> (item: TodayStudy, levels: [TodayLevel]) in
+            guard let store, !item.isRehearsal else { return (item, []) }
+            let exam = state.examDate(for: item.courseKey, chosen: store.study(item.courseKey).examDate)
+            return (item, store.todayLevels(item, exam: exam))
+        }
+        let levels = todayRows.flatMap(\.levels)
+        let goal: (cleared: Int, all: Int)? = levels.isEmpty ? nil : (levels.count(where: \.cleared), levels.count)
         // Until the student picks one: today's study when there is some, otherwise the courses.
         let open = state.dashboardSection.flatMap(Section.init) ?? (todays.isEmpty ? .courses : .today)
         Card {
-            VStack(spacing: 6) {
-                header("Att plugga idag", .today, open: open)
+            VStack(spacing: 4) {
+                header("Att plugga idag", .today, open: open, goal: goal)
                 if open == .today {
-                    TodayStudyRows(items: todays)
+                    TodayStudyRows(rows: todayRows)
                 }
                 Divider()
                 header("Aktiva kurser", .courses, open: open)
@@ -245,7 +252,8 @@ struct AccordionCard: View {
         }
     }
 
-    private func header(_ title: LocalizedStringKey, _ section: Section, open: Section?) -> some View {
+    private func header(_ title: LocalizedStringKey, _ section: Section, open: Section?,
+                        goal: (cleared: Int, all: Int)? = nil) -> some View {
         Button {
             withAnimation(motionDisabled ? nil : .snappy) { state.dashboardSection = (open == section ? Section.none : section).rawValue }
         } label: {
@@ -253,9 +261,23 @@ struct AccordionCard: View {
                 Circle().fill(open == section ? Paint.accent : .ink.opacity(0.4)).frame(width: 9, height: 9)
                 Text(title).font(.app(14, .medium))
                 Spacer()
+                if let goal {
+                    // Today's goal: the levels cleared of those planned.
+                    ZStack {
+                        Circle().stroke(Paint.ink.opacity(0.15), lineWidth: 3)
+                        Circle().trim(from: 0, to: Double(goal.cleared) / Double(goal.all))
+                            .stroke(Paint.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                    }
+                    .frame(width: 13, height: 13)
+                    .accessibilityHidden(true)
+                    Text("\(goal.cleared) av \(goal.all)")
+                        .font(.app(11, .semibold)).foregroundStyle(Paint.muted)
+                        .accessibilityLabel(Text("\(goal.cleared) av \(goal.all) nivåer i dag"))
+                }
                 Image(systemName: open == section ? "chevron.up" : "chevron.down").font(.system(size: 11))
             }
-            .frame(height: 36)
+            .frame(height: 30)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

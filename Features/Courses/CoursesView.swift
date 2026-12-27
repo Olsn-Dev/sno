@@ -80,6 +80,8 @@ struct CoursesView: View {
                 ReflectionSheet(session: session, store: store, ticksDay: ticks, dayTopics: dayTopics) { toCards in
                     // Also without an evaluation the sitting happened.
                     if ticks { store.setDone(session.courseKey, session.startedAt, true, topics: dayTopics ?? session.topics) }
+                    // The rehearsal has no levels to clear, so doing it is what meets the day's goal.
+                    if ticks, session.isRehearsal { store.meetGoal(session.courseKey, now: session.startedAt) }
                     store.guides[session.courseKey] = nil
                     if toCards { wantsCards = session }
                     state.endStudy()

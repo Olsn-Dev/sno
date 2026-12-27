@@ -9,6 +9,7 @@ struct DashboardView: View {
                        subtitle: state.hasCourseData
                         ? Text("Deadlines i veckan: \(state.deadlinesThisWeek). Vi tar en i taget.")
                         : Text("Uppgifter i dag: \(state.tasks.filter { !$0.done && $0.isDue(on: .now) }.count). Vi tar en i taget.")) {
+                RankButton()
                 ReviewButton()
                 PillButton(title: "Ny uppgift", icon: "plus", style: .dark) { state.overlay = .newTask }
             }

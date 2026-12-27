@@ -12048,6 +12048,278 @@
           }
         }
       }
+    },
+    "%lld av %lld nivåer i dag" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld levels today"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld av %lld nivåer i dag"
+          }
+        }
+      }
+    },
+    "Dagar kvar till %@: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days left to %1$@: %2$lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagar kvar till %@: %lld"
+          }
+        }
+      }
+    },
+    "Du har nått den högsta rangen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have reached the highest rank."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har nått den högsta rangen."
+          }
+        }
+      }
+    },
+    "En dag räknas när du har klarat alla dagens nivåer. Vilodagar bryter inte sviten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A day counts when you have cleared all of its levels. Rest days do not break the streak."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En dag räknas när du har klarat alla dagens nivåer. Vilodagar bryter inte sviten."
+          }
+        }
+      }
+    },
+    "Fjälltopp" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summit"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjälltopp"
+          }
+        }
+      }
+    },
+    "Iglo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igloo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iglo"
+          }
+        }
+      }
+    },
+    "Snöboll" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snowball"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snöboll"
+          }
+        }
+      }
+    },
+    "Snöflinga" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snowflake"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snöflinga"
+          }
+        }
+      }
+    },
+    "Snögubbe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snowman"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snögubbe"
+          }
+        }
+      }
+    },
+    "Nivå %lld: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level %1$lld: %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivå %lld: %@"
+          }
+        }
+      }
+    },
+    "Rang: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rank: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rang: %@"
+          }
+        }
+      }
+    },
+    "Repetera nivå %lld: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeat level %1$lld: %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetera nivå %lld: %@"
+          }
+        }
+      }
+    },
+    "Stjärnor: %lld av 3" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stars: %lld of 3"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stjärnor: %lld av 3"
+          }
+        }
+      }
+    },
+    "Svit: %lld pluggdagar i rad" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak: %lld study days in a row"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svit: %lld pluggdagar i rad"
+          }
+        }
+      }
+    },
+    "Översikten visar vilka nivåer du ska klara i dag, och en nivå bockas av när du klarat slutprovet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The dashboard shows which levels to clear today, and a level is ticked off when you pass its test."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Översikten visar vilka nivåer du ska klara i dag, och en nivå bockas av när du klarat slutprovet."
+          }
+        }
+      }
+    },
+    "Stjärnor, firande, svit och rang: ju bättre du håller planen, desto högre rang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stars, celebrations, streaks and ranks: the better you keep to the plan, the higher your rank."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stjärnor, firande, svit och rang: ju bättre du håller planen, desto högre rang."
+          }
+        }
+      }
+    },
+    "%lld av %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld av %lld"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

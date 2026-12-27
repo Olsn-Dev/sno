@@ -301,6 +301,10 @@ struct CourseStudy: Codable, Equatable, Sendable {
     var passed: [String: Date] = [:]
     /// When a level's test was last graded. That day keeps its topics, whatever the result does to the plan.
     var tested: Date?
+    /// The best test result of each level, by the topic in lower case.
+    var best: [String: Double] = [:]
+    /// Days where everything planned was cleared.
+    var goals: [Date] = []
 
     struct Coverage: Codable, Equatable, Sendable {
         var sent: Int
@@ -332,6 +336,8 @@ struct CourseStudy: Codable, Equatable, Sendable {
         bookName = (try? values.decodeIfPresent(String.self, forKey: .bookName)) ?? ""
         bookContents = (try? values.decodeIfPresent(String.self, forKey: .bookContents)) ?? ""
         levels = (try? values.decodeIfPresent([String].self, forKey: .levels)) ?? []
+        best = (try? values.decodeIfPresent([String: Double].self, forKey: .best)) ?? [:]
+        goals = (try? values.decodeIfPresent([Date].self, forKey: .goals)) ?? []
         passed = (try? values.decodeIfPresent([String: Date].self, forKey: .passed)) ?? [:]
         tested = (try? values.decodeIfPresent(Date.self, forKey: .tested)) ?? nil
     }

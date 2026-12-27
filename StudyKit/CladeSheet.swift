@@ -74,8 +74,21 @@ struct StudyTools: View {
                         }
                     }
                 } label: {
-                    Text(CladeTab.more.contains(tab) ? tab.title : "Mer")
+                    HStack(spacing: 7) {
+                        Text(CladeTab.more.contains(tab) ? tab.title : "Mer")
+                        Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
+                    }
+                    .font(.app(13, .medium))
+                    .padding(.horizontal, 18)
+                    .frame(height: 38)
+                    .foregroundStyle(CladeTab.more.contains(tab) ? Paint.onStrong : .ink)
+                    .background(CladeTab.more.contains(tab) ? Paint.strong : .surface.opacity(0.85), in: Capsule())
+                    .overlay(Capsule().strokeBorder(CladeTab.more.contains(tab) ? .clear : Paint.line))
+                    .contentShape(Capsule())
                 }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .menuIndicator(.hidden)
                 .fixedSize()
             }
             if group == .practice {

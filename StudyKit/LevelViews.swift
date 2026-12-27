@@ -17,12 +17,12 @@ struct LevelMapView: View {
         let topic: String?
     }
 
-    private static let step: CGFloat = 96
+    private static let step: CGFloat = 108
     /// How far to the side each level lies, as a share of the swing. It repeats.
     private static let sway: [CGFloat] = [0, 0.7, 1, 0.7, 0, -0.7, -1, -0.7]
 
     var body: some View {
-        let topics = store.levels(for: courseKey)
+        let topics = store.levels(for: courseKey, exam: exam)
         let today = store.today(courseKey, exam: exam)
         let levels = topics.enumerated().map { Level(number: $0.offset + 1, topic: $0.element) }
             + [Level(number: topics.count + 1, topic: nil)]
@@ -62,9 +62,10 @@ struct LevelMapView: View {
     }
 
     private func todays(_ levels: [Level], _ today: TodayStudy?) -> String? {
-        guard let today, !today.done else { return nil }
-        if today.isRehearsal { return levels.last?.id }
-        return levels.first { level in level.topic.map { today.topics.contains($0) && !store.isPassed(courseKey, $0) } == true }?.id
+        guard let today else { return nil }
+        if today.isRehearsal { return today.done ? nil : levels.last?.id }
+        let open = store.todayLevels(today, exam: exam).first { !$0.cleared }?.topic
+        return levels.first { $0.topic == open && open != nil }?.id
     }
 
     private func trail(_ points: [CGPoint]) -> Path {
@@ -80,7 +81,12 @@ struct LevelMapView: View {
 
     private func node(_ level: Level, today: TodayStudy?, waits: Bool) -> some View {
         let passed = level.topic.map { store.isPassed(courseKey, $0) } ?? false
-        let isToday = today.map { !$0.done && (level.topic.map($0.topics.contains) ?? $0.isRehearsal) } ?? false
+        let isToday = today.map { today in
+            level.topic.map { topic in
+                today.topics.contains { $0.lowercased() == topic.lowercased() }
+                    && store.study(courseKey).passed[topic.lowercased()].map { !Swedish.calendar.isDateInToday($0) } != false
+            } ?? (today.isRehearsal && !today.done)
+        } ?? false
         let name = level.topic ?? String(localized: "Genrep")
         let faded = refreshes && level.topic.map { store.needsRefresh(courseKey, $0) } == true
         return Button { opened = level } label: {
@@ -107,6 +113,9 @@ struct LevelMapView: View {
                 .frame(width: 58, height: 58)
                 Text(verbatim: name).font(.app(11, .medium)).lineLimit(2).multilineTextAlignment(.center)
                     .frame(width: 170)
+                if passed, let topic = level.topic {
+                    StarRow(stars: Stars.of(store.study(courseKey).best[topic.lowercased()]))
+                }
             }
             .contentShape(Rectangle())
         }
@@ -161,6 +170,7 @@ struct LevelTestSheet: View {
     let store: StudyStore
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppState.self) private var state
 
     private var answers: [String] { store.tests[courseKey]?.answers ?? [] }
 
@@ -182,9 +192,10 @@ struct LevelTestSheet: View {
             }
             if let score = test?.score, let test {
                 HStack(spacing: 12) {
-                    Mascot(pose: test.passed ? .cheering : .determined, size: 64)
+                    Mascot(pose: test.passed ? .cheering : .determined, size: test.passed ? 84 : 64)
                     VStack(alignment: .leading) {
                         Text(test.passed ? "Nivån är klarad!" : "Inte riktigt än.").font(.app(16, .semibold))
+                        if test.passed { StarRow(stars: Stars.of(score), size: 18) }
                         Text("Resultat: \(score.formatted(.percent.precision(.fractionLength(0)))). För att klara nivån krävs 80 %.")
                             .font(.app(12)).foregroundStyle(Paint.muted)
                     }
@@ -228,7 +239,8 @@ struct LevelTestSheet: View {
             if let test, test.results == nil, !test.questions.isEmpty {
                 PillButton(title: "Lämna in", icon: "paperplane", style: .dark) {
                     let answers = answers
-                    Task { await store.gradeTest(courseKey: courseKey, answers: answers, model: model) }
+                    let exam = state.examDate(for: courseKey, chosen: store.study(courseKey).examDate)
+                    Task { await store.gradeTest(courseKey: courseKey, answers: answers, exam: exam, model: model) }
                 }
                 .disabled(store.isBusy(courseKey, "level"))
             } else if let test, !store.isBusy(courseKey, "level") {
@@ -239,6 +251,9 @@ struct LevelTestSheet: View {
         }
         .padding(24)
         .frame(width: 620, height: 640)
+        .overlay {
+            if test?.passed == true { Celebration() }
+        }
         .foregroundStyle(Paint.ink)
     }
 

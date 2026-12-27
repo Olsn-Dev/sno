@@ -53,7 +53,7 @@ extension StudyStore {
         if missed > 0, moveTarget(courseKey, exam: exam, now: now) != nil { steps.append(.moveMissed(missed)) }
         let due = study(courseKey).dueCards(at: now).count
         if due > 0 { steps.append(.reviewCards(due)) }
-        if let faded = levels(for: courseKey).first(where: { needsRefresh(courseKey, $0, now: now) }) {
+        if let faded = levels(for: courseKey, exam: exam, now: now).first(where: { needsRefresh(courseKey, $0, now: now) }) {
             steps.append(.refresh(faded))
         }
         let weakest = weightedTopics(for: courseKey)

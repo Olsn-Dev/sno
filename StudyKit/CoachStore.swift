@@ -281,10 +281,21 @@ extension StudyStore {
     }
 
     /// The levels of the path: the order saved when the plan was approved, then topics that came later.
-    func levels(for courseKey: String) -> [String] {
+    /// The path in order. A cleared level keeps its place. The others are numbered as the plan brings them up,
+    /// so that today's levels come next in line.
+    func levels(for courseKey: String, exam: Date? = nil, now: Date = .now) -> [String] {
         let names = topicNames(for: courseKey)
-        let saved = study(courseKey).levels.filter { level in names.contains { $0.lowercased() == level.lowercased() } }
-        return saved + names.filter { name in !saved.contains { $0.lowercased() == name.lowercased() } }
+        let study = study(courseKey)
+        let saved = study.levels.filter { level in names.contains { $0.lowercased() == level.lowercased() } }
+        let all = saved + names.filter { name in !saved.contains { $0.lowercased() == name.lowercased() } }
+        let coming = (today(courseKey, exam: exam, now: now)?.topics ?? [])
+            + plan(for: courseKey, exam: exam, now: now).flatMap(\.topics)
+        var place: [String: Int] = [:]
+        for (index, topic) in coming.enumerated() where place[topic.lowercased()] == nil { place[topic.lowercased()] = index }
+        var waiting = all.enumerated().filter { study.passed[$0.element.lowercased()] == nil }
+            .sorted { (place[$0.element.lowercased()] ?? .max, $0.offset) < (place[$1.element.lowercased()] ?? .max, $1.offset) }
+            .map(\.element).makeIterator()
+        return all.map { study.passed[$0.lowercased()] == nil ? waiting.next() ?? $0 : $0 }
     }
 
     /// The path follows the plan as it was approved: topics in the order they first come up.
@@ -335,7 +346,7 @@ extension StudyStore {
         }
     }
 
-    func gradeTest(courseKey: String, answers: [String], model: ClaudeModel) async {
+    func gradeTest(courseKey: String, answers: [String], exam: Date? = nil, model: ClaudeModel) async {
         await perform(courseKey, "level") {
             guard var test = tests[courseKey], test.results == nil, answers.count == test.questions.count else { return }
             let material = await levelMaterial(courseKey, about: test.topic)
@@ -345,6 +356,8 @@ extension StudyStore {
             guard let results = LevelTest.results(from: reply, count: test.questions.count) else { throw CoachError.unconfirmed }
             test.results = results
             tests[courseKey] = test
+            // The number the level has now is the one it keeps.
+            let order = levels(for: courseKey, exam: exam)
             update(courseKey) {
                 for (index, result) in results.enumerated() {
                     $0.record(topic: test.topic, score: result.score)
@@ -353,9 +366,15 @@ extension StudyStore {
                                     sure: test.sure[index] == .sure && result.score == 0)
                     }
                 }
-                if test.passed { $0.passed[test.topic.lowercased()] = .now }
+                if test.passed {
+                    let key = test.topic.lowercased()
+                    $0.levels = order
+                    $0.passed[key] = .now
+                    $0.best[key] = max($0.best[key] ?? 0, test.score ?? 0)
+                }
                 $0.tested = .now
             }
+            if test.passed { meetGoalIfCleared(courseKey, exam: exam) }
         }
     }
 
