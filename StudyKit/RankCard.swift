@@ -230,13 +230,15 @@ struct RankFigure: View {
     }
 }
 
-/// The badge's background. It moves slowly, and stands still when motion is turned down.
+/// The badge's background. It moves slowly, and stands still when motion is turned down or the window is not the
+/// active one: every frame lays out the whole window again.
 struct RankSky: View {
     let rank: Rank
     @Environment(\.motionDisabled) private var motionDisabled
+    @Environment(\.appearsActive) private var appearsActive
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: motionDisabled)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: motionDisabled || !appearsActive)) { context in
             let time = motionDisabled ? 3 : context.date.timeIntervalSinceReferenceDate
                 .truncatingRemainder(dividingBy: 3600)
             Canvas { canvas, size in draw(&canvas, size, time) }
