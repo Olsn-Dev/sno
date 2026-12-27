@@ -93,6 +93,7 @@ struct CardsView: View {
     @Environment(AppState.self) private var state: AppState?
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
     @State private var topic = ""
+    @State private var repeating = false
     @State private var shown: UUID?
     @State private var source: Citation?
 
@@ -106,9 +107,18 @@ struct CardsView: View {
             HStack(spacing: 12) {
                 PillButton(title: "Skapa kort", icon: "sparkles", style: .dark) {
                     let model = ClaudeModel.forTask(.flashcards, preferred: preferred)
-                    Task { await store.makeCards(courseKey: courseKey, topic: topic.trimmingCharacters(in: .whitespaces), model: model) }
+                    Task {
+                        await store.makeCards(courseKey: courseKey, topic: topic.trimmingCharacters(in: .whitespaces),
+                                              repeating: repeating, model: model)
+                    }
                 }
                 .disabled(store.isBusy(courseKey, "cards"))
+                if study.recap(beforeToday: false) != nil {
+                    PillButton(title: "Ta med repetition", icon: repeating ? "checkmark.circle.fill" : "circle",
+                               style: repeating ? .gold : .light) { repeating.toggle() }
+                        .help("Hälften av korten tar upp det du hade svårast för")
+                        .accessibilityAddTraits(repeating ? .isSelected : [])
+                }
                 RequestStatus(store: store, courseKey: courseKey, feature: "cards")
             }
             Text("Kort totalt: \(cards.count), att repetera nu: \(due.count)").font(.app(12)).foregroundStyle(Paint.muted)

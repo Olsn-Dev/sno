@@ -305,6 +305,17 @@ struct CourseStudy: Codable, Equatable, Sendable {
     var best: [String: Double] = [:]
     /// Days where everything planned was cleared.
     var goals: [Date] = []
+    /// How the student wants to learn the course. Nil until it has been chosen.
+    var approach: Approach?
+    var approachNote = ""
+    /// The order of the topics that the approach asks for. Empty when the plan's own order is used.
+    var order: [String] = []
+    /// Topics in lower case that the evaluation showed the student already knows.
+    var known: [String] = []
+    /// The steps of each level, by the topic in lower case.
+    var levelPlans: [String: LevelPlan] = [:]
+    /// When the warm up on earlier mistakes was last done.
+    var recapped: Date?
 
     struct Coverage: Codable, Equatable, Sendable {
         var sent: Int
@@ -340,6 +351,12 @@ struct CourseStudy: Codable, Equatable, Sendable {
         goals = (try? values.decodeIfPresent([Date].self, forKey: .goals)) ?? []
         passed = (try? values.decodeIfPresent([String: Date].self, forKey: .passed)) ?? [:]
         tested = (try? values.decodeIfPresent(Date.self, forKey: .tested)) ?? nil
+        approach = (try? values.decodeIfPresent(Approach.self, forKey: .approach)) ?? nil
+        approachNote = (try? values.decodeIfPresent(String.self, forKey: .approachNote)) ?? ""
+        order = (try? values.decodeIfPresent([String].self, forKey: .order)) ?? []
+        known = (try? values.decodeIfPresent([String].self, forKey: .known)) ?? []
+        levelPlans = (try? values.decodeIfPresent([String: LevelPlan].self, forKey: .levelPlans)) ?? [:]
+        recapped = (try? values.decodeIfPresent(Date.self, forKey: .recapped)) ?? nil
     }
 
     func dueCards(at now: Date = .now) -> [Flashcard] {

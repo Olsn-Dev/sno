@@ -251,7 +251,7 @@ extension StudyStore {
     }
 
     func guide(_ message: String, courseKey: String, model: ClaudeModel, resistance: Resistance, topic: String,
-               chat: String? = nil) async {
+               chat: String? = nil, repeating: Bool = false) async {
         let chat = chat ?? courseKey
         guard var state = guides[chat] else { return }
         let command = GuideState.command(in: message)
@@ -274,10 +274,32 @@ extension StudyStore {
         let pages = Tutor.chatSelection(from: all, question: focus, extra: extra, limit: Guide.materialLimit).text
         do {
             let prompt = Guide.prompt(message: message, history: history, pages: pages, topic: topic)
-            let system = Guide.system(resistance: command.resistance ?? resistance, mode: state.mode)
+            var system = Guide.system(resistance: command.resistance ?? resistance, mode: state.mode)
+            // A level of a course with a chosen approach gets a plan of its own.
+            let level = chat != courseKey && !topic.isEmpty ? topic.lowercased() : nil
+            if let level, let approach = study(courseKey).approach {
+                system += Guide.levelRules(approach: approach.teaching(note: study(courseKey).approachNote),
+                                           plan: study(courseKey).levelPlans[level])
+            }
+            // Asked for, or the first guided question of a new day.
+            let done = study(courseKey).recapped.map { Calendar.current.isDateInToday($0) } ?? false
+            let started = repeating ? study(courseKey).recap(beforeToday: false)
+                : done || state.recap != nil ? nil : study(courseKey).recap(beforeToday: true)
+            let recap = started ?? state.recap
+            if let recap { system += recap.rules }
             let reply = Guide.reply(try await self.ask([.text(prompt)], system, model))
+            if let recap {
+                let left = (started != nil ? Recap.replies : state.recapLeft ?? 0) - 1
+                guides[chat]?.recap = left > 0 ? recap : nil
+                guides[chat]?.recapLeft = left > 0 ? left : nil
+                update(courseKey) { $0.recapped = .now }
+            }
             turn.answer = TutorAnswer(text: reply.text, found: true, citations: [], rejected: 0)
             turn.ready = reply.ready
+            if let level, study(courseKey).approach != nil,
+               let plan = Guide.progress(study(courseKey).levelPlans[level], steps: reply.steps, step: reply.step) {
+                update(courseKey) { $0.levelPlans[level] = plan }
+            }
             turn.sentPages = pages.count
             turn.totalPages = all.count
         } catch {
@@ -376,6 +398,15 @@ struct ChatView: View {
         }
         .onAppear { focused = true }
         .countsAsStudy(courseKey, on: question)
+        // With an approach chosen, Snø starts a new level by itself and makes its plan.
+        .task(id: chat) {
+            guard session?.isLevel == true, turns.isEmpty, !guided, store.study(courseKey).approach != nil else { return }
+            let topic = topic
+            let chat = chat
+            store.runChat(chat) {
+                await store.startGuide(courseKey: courseKey, model: model, resistance: resistance, topic: topic, chat: chat)
+            }
+        }
         .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)) }
         .sheet(isPresented: $testing) { LevelTestSheet(courseKey: courseKey, store: store) }
         .confirmationDialog("Börja en ny chatt? Den här tas bort.", isPresented: $confirmClear) {
@@ -410,6 +441,11 @@ struct ChatView: View {
                 PillButton(title: "Ledtråd", icon: "lightbulb") { send("/ledtråd") }.disabled(waiting)
                 PillButton(title: "Hur går det?") { send("/status") }.disabled(waiting)
             }
+            if store.study(courseKey).recap(beforeToday: false) != nil {
+                PillButton(title: "Repetera", icon: "arrow.clockwise") { repeatWeak() }
+                    .disabled(waiting)
+                    .help("Gå igenom det du hade svårast för senast")
+            }
             Spacer(minLength: 8)
             if !turns.isEmpty {
                 PillButton(title: "Ny chatt", icon: "square.and.pencil") { confirmClear = true }
@@ -419,6 +455,17 @@ struct ChatView: View {
                 PillButton(title: "Ta slutprovet", icon: "checkmark.seal") { startTest() }
                     .disabled(store.isBusy(courseKey, "level"))
             }
+        }
+    }
+
+    private func repeatWeak() {
+        state.studied(courseKey)
+        let topic = topic
+        let chat = chat
+        if store.guides[chat] == nil { store.guides[chat] = GuideState(start: turns.count) }
+        store.runChat(chat) {
+            await store.guide(String(localized: "Repetera det jag hade svårast för."), courseKey: courseKey, model: model,
+                              resistance: resistance, topic: topic, chat: chat, repeating: true)
         }
     }
 

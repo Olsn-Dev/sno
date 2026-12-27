@@ -1905,22 +1905,6 @@
         }
       }
     },
-    "Beredskapen räknar ämnen du inte testat som noll. Testade: %lld av %lld." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Readiness counts untested topics as zero. Tested: %lld of %lld."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beredskapen räknar ämnen du inte testat som noll. Testade: %lld av %lld."
-          }
-        }
-      }
-    },
     "Betyg" : {
       "localizations" : {
         "en" : {
@@ -10657,22 +10641,6 @@
         }
       }
     },
-    "beredskap" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "readiness"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "beredskap"
-          }
-        }
-      }
-    },
     "bokat\nden här veckan" : {
       "localizations" : {
         "en" : {
@@ -12829,6 +12797,582 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pausa eller stäng Snø mitt i ett pass och klicka Fortsätt sen. Varje nivå har sin egen chatt."
+          }
+        }
+      }
+    },
+    "Enkelt till svårt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Easy to hard"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enkelt till svårt"
+          }
+        }
+      }
+    },
+    "Från grunden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the basics"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från grunden"
+          }
+        }
+      }
+    },
+    "Rakt på tentan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straight to the exam"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rakt på tentan"
+          }
+        }
+      }
+    },
+    "Eget" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Own"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eget"
+          }
+        }
+      }
+    },
+    "Områdena ordnas så att varje bygger på det förra." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The topics are ordered so that each builds on the one before."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Områdena ordnas så att varje bygger på det förra."
+          }
+        }
+      }
+    },
+    "Först en kort utvärdering. Det du saknar kommer först, förklarat från början." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First a short evaluation. What you lack comes first, explained from the start."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Först en kort utvärdering. Det du saknar kommer först, förklarat från början."
+          }
+        }
+      }
+    },
+    "Det som väger tyngst på gamla tentor först, med frågor på tentanivå." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What weighs most on old exams first, with questions at exam level."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det som väger tyngst på gamla tentor först, med frågor på tentanivå."
+          }
+        }
+      }
+    },
+    "Skriv hur du vill lära dig, så lägger Snø upp ordningen efter det." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write how you want to learn and Snø orders the path after it."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv hur du vill lära dig, så lägger Snø upp ordningen efter det."
+          }
+        }
+      }
+    },
+    "Upplägg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approach"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upplägg"
+          }
+        }
+      }
+    },
+    "Till exempel: formlerna först, sedan gamla tentatal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: formulas first, then old exam problems"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Till exempel: formlerna först, sedan gamla tentatal"
+          }
+        }
+      }
+    },
+    "Svara så gott du kan. Lämna tomt om du inte vet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer as well as you can. Leave it empty if you do not know."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svara så gott du kan. Lämna tomt om du inte vet."
+          }
+        }
+      }
+    },
+    "Snø lägger upp planen …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø is making the plan …"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø lägger upp planen …"
+          }
+        }
+      }
+    },
+    "Klar, lägg upp planen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done, make the plan"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klar, lägg upp planen"
+          }
+        }
+      }
+    },
+    "Starta utvärderingen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start the evaluation"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta utvärderingen"
+          }
+        }
+      }
+    },
+    "Lägg upp planen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make the plan"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg upp planen"
+          }
+        }
+      }
+    },
+    "Steg %lld av %lld: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %1$lld of %2$lld: %3$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steg %lld av %lld: %@"
+          }
+        }
+      }
+    },
+    "Alla steg klara. Dags för slutprovet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All steps done. Time for the final test."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla steg klara. Dags för slutprovet."
+          }
+        }
+      }
+    },
+    "Upplägg: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approach: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upplägg: %@"
+          }
+        }
+      }
+    },
+    "Välj upplägg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose approach"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj upplägg"
+          }
+        }
+      }
+    },
+    "%lld av %lld steg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld steps"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld av %lld steg"
+          }
+        }
+      }
+    },
+    "Kan redan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already know"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan redan"
+          }
+        }
+      }
+    },
+    "Hur vill du lära dig?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do you want to learn?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur vill du lära dig?"
+          }
+        }
+      }
+    },
+    "Banan läggs om efter ditt val. Klarade nivåer behålls." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The path is rearranged after your choice. Cleared levels are kept."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banan läggs om efter ditt val. Klarade nivåer behålls."
+          }
+        }
+      }
+    },
+    "Vilken kurs vill du börja med?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which course do you want to start with?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vilken kurs vill du börja med?"
+          }
+        }
+      }
+    },
+    "tentaredo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "exam ready"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tentaredo"
+          }
+        }
+      }
+    },
+    "Tentaredo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exam ready"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentaredo"
+          }
+        }
+      }
+    },
+    "Tentaredo räknar ämnen du inte testat som noll. Testade: %lld av %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exam readiness counts topics you have not tested as zero. Tested: %1$lld of %2$lld."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentaredo räknar ämnen du inte testat som noll. Testade: %lld av %lld."
+          }
+        }
+      }
+    },
+    "Hur stor del av det som brukar komma på tentan du klarar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much of what usually comes on the exam you manage"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur stor del av det som brukar komma på tentan du klarar"
+          }
+        }
+      }
+    },
+    "Det du missade ligger nu bland repetitionskorten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you missed is now among the review cards."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det du missade ligger nu bland repetitionskorten."
+          }
+        }
+      }
+    },
+    "Gå igenom det du hade svårast för senast" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go over what you found hardest last time"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå igenom det du hade svårast för senast"
+          }
+        }
+      }
+    },
+    "Repetera det jag hade svårast för." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go over what I found hardest."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetera det jag hade svårast för."
+          }
+        }
+      }
+    },
+    "Välj hur du vill lära dig, så läggs banan upp efter det. Varje nivå visar hur långt du har kommit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose how you want to learn and the path follows. Each level shows how far you have come."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj hur du vill lära dig, så läggs banan upp efter det. Varje nivå visar hur långt du har kommit."
+          }
+        }
+      }
+    },
+    "Börja plugga med en knapp, och få det du hade svårast för repeterat i chatten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start studying with one button, and go over what you found hardest in the chat."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja plugga med en knapp, och få det du hade svårast för repeterat i chatten."
+          }
+        }
+      }
+    },
+    "Ta med repetition" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include repetition"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta med repetition"
+          }
+        }
+      }
+    },
+    "Hälften av korten tar upp det du hade svårast för" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Half of the cards cover what you found hardest"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hälften av korten tar upp det du hade svårast för"
+          }
+        }
+      }
+    },
+    "Fortsätt utan att ordna om" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue without reordering"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsätt utan att ordna om"
           }
         }
       }

@@ -27,6 +27,9 @@ struct GuideState: Equatable, Codable, Sendable {
     /// How many turns of the chat came before this round of guidance.
     var start: Int
     var mode = "genomgang"
+    /// The warm up under way, and how many more replies it lasts.
+    var recap: Recap?
+    var recapLeft: Int?
 
     /// A typed command changes the way of working or the resistance. The message is still sent as written.
     static func command(in message: String) -> (mode: String?, resistance: Resistance?) {
@@ -44,6 +47,20 @@ enum Guide {
     /// Enough to count attempts on one step and to sum up the sitting, without sending it all every time.
     static let historyLimit = 16
     static let materialLimit = 30_000
+
+    /// What is added for a level with an approach: how to teach, and the short plan the app shows progress for.
+    static func levelRules(approach: String, plan: LevelPlan?) -> String {
+        var rules = "\n\n# Upplägg\n\(approach)\n\n# Plan för nivån\n"
+        if let plan {
+            rules += "Följ den här planen och ändra den inte:\n"
+                + plan.steps.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")
+                + "\nAvklarade steg hittills: \(plan.done)."
+        } else {
+            rules += "Gör en plan med 3–6 korta steg för ämnet, vart och ett högst sex ord."
+        }
+        return rules + "\nJSON-objektet sist i varje svar ska vara {\"ready\": false, \"steps\": [\"...\"], \"step\": 0}, "
+            + "där steps är planens steg och step är antalet steg studenten själv har visat att hen klarar."
+    }
 
     static func system(resistance: Resistance, mode: String, level: String = "ej vald") -> String {
         #"""
@@ -129,6 +146,13 @@ enum Guide {
         """#
     }
 
+    /// The plan is made once and only moves forward.
+    static func progress(_ old: LevelPlan?, steps: [String], step: Int) -> LevelPlan? {
+        let kept = old?.steps ?? Array(steps.filter { !$0.isEmpty }.prefix(6))
+        guard !kept.isEmpty else { return nil }
+        return LevelPlan(steps: kept, done: min(kept.count, max(old?.done ?? 0, step)))
+    }
+
     static func prompt(message: String, history: [(question: String, answer: String)],
                        pages: [MaterialPage], topic: String) -> String {
         var parts = ["<kursmaterial>"]
@@ -150,15 +174,19 @@ enum Guide {
         return parts.joined(separator: "\n\n")
     }
 
-    static func reply(_ reply: String) -> (text: String, ready: Bool) {
-        struct Trailer: Decodable { let ready: Bool }
-        guard let divider = reply.range(of: "\n===", options: .backwards) else { return (reply, false) }
+    static func reply(_ reply: String) -> (text: String, ready: Bool, steps: [String], step: Int) {
+        struct Trailer: Decodable {
+            let ready: Bool
+            let steps: [String]?
+            let step: Int?
+        }
+        guard let divider = reply.range(of: "\n===", options: .backwards) else { return (reply, false, [], 0) }
         let tail = reply[divider.upperBound...]
         let text = reply[..<divider.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
         guard let start = tail.firstIndex(of: "{"), let end = tail.lastIndex(of: "}"), start < end,
               let trailer = try? JSONDecoder().decode(Trailer.self, from: Data(tail[start...end].utf8))
-        else { return (text, false) }
-        return (text, trailer.ready)
+        else { return (text, false, [], 0) }
+        return (text, trailer.ready, trailer.steps ?? [], trailer.step ?? 0)
     }
 }
 

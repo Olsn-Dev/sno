@@ -165,6 +165,7 @@ struct SessionBar: View {
     /// Leaves without evaluating and without ticking anything off.
     let onCancel: () -> Void
     @Environment(AppState.self) private var state
+    @Environment(StudyStore.self) private var store: StudyStore?
 
     var body: some View {
         Inset {
@@ -188,6 +189,9 @@ struct SessionBar: View {
                 PillButton(title: "Fortsätt senare", icon: "pause.circle", action: onPause)
                     .help("Pausa passet. Klockan stannar och allt ligger kvar tills du öppnar det igen.")
                 PillButton(title: "Avsluta passet", icon: "checkmark", style: .dark, action: onEnd)
+            }
+            if session.isLevel, let plan = store?.study(session.courseKey).levelPlans[session.topic.lowercased()] {
+                LevelProgress(plan: plan)
             }
             if session.timed == nil && !state.focus.isRunning {
                 HStack(spacing: 8) {

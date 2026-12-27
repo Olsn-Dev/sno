@@ -120,6 +120,8 @@ final class StudyStore {
     }
     /// The level test under way in a course.
     var tests: [String: LevelTest] = [:]
+    /// The evaluation under way in a course.
+    var diagnostics: [String: Diagnostic] = [:]
     @ObservationIgnored var searchWeb: @Sendable (String, String, ClaudeModel) async throws -> WebAnswer = { prompt, system, model in
         try await AI.searchWeb(prompt, system: system, model: model)
     }

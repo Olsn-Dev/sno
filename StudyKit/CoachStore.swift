@@ -245,7 +245,7 @@ extension StudyStore {
     }
 
     /// Material for cards and the map: without old exams when there is something else, and never empty.
-    private func factMaterial(_ courseKey: String, about query: String)
+    func factMaterial(_ courseKey: String, about query: String)
         -> (text: String, pages: [MaterialPage], documents: [UUID], total: Int) {
         let exams = Set(documents(for: courseKey).filter { $0.kind == .exam }.map(\.id))
         var material = materialPages(for: courseKey, excluding: exams)
@@ -259,17 +259,29 @@ extension StudyStore {
         return (text, chosen, material.documents, readable.count)
     }
 
-    func makeCards(courseKey: String, topic: String, model: ClaudeModel) async {
+    func makeCards(courseKey: String, topic: String, repeating: Bool = false, model: ClaudeModel) async {
         await perform(courseKey, "cards") {
-            let material = factMaterial(courseKey, about: topic)
+            // What went worst last time can be taken along.
+            let recap = repeating ? study(courseKey).recap(beforeToday: false) : nil
+            let material = factMaterial(courseKey, about: ([topic] + (recap?.topics ?? [])).joined(separator: " ")
+                .trimmingCharacters(in: .whitespaces))
             guard !material.pages.isEmpty else { throw CoachError.noText }
-            if topic.isEmpty, material.pages.count < material.total { throw CoachError.needsTopic }
+            if topic.isEmpty, recap == nil, material.pages.count < material.total { throw CoachError.needsTopic }
             let known = topicNames(for: courseKey)
-            let prompt = "Write 8 cards\(topic.isEmpty ? "" : " about \(topic)"). Reuse these topic names in område when they fit: "
+            var extra = ""
+            if let recap {
+                extra = " Also let about half of the cards repeat what the student found hardest: "
+                    + recap.topics.joined(separator: "; ") + "."
+                if !recap.missed.isEmpty {
+                    extra += " The student got these wrong:\n" + recap.missed.map { "- \($0.prefix(300))" }.joined(separator: "\n") + "\n"
+                }
+            }
+            let prompt = "Write 8 cards\(topic.isEmpty ? "" : " about \(topic)").\(extra) Reuse these topic names in område when they fit: "
                 + "\(known.joined(separator: "; "))\n<material>\n\(material.text)\n</material>"
             let reply = try await ask([.text(prompt)], Generation.cardSystem, model)
             var cards = Generation.cards(from: reply, pages: material.pages, documents: material.documents)
-            if !topic.isEmpty { cards = cards.map { var card = $0; card.topic = topic; return card } }
+            // With repetition the cards are about several topics, and each keeps its own.
+            if !topic.isEmpty, recap == nil { cards = cards.map { var card = $0; card.topic = topic; return card } }
             let fronts = Set(study(courseKey).cards.map(\.front))
             cards.removeAll { fronts.contains($0.front) }
             guard !cards.isEmpty else { throw CoachError.unconfirmed }
@@ -301,8 +313,14 @@ extension StudyStore {
     /// The path follows the plan as it was approved: topics in the order they first come up.
     func saveLevels(_ courseKey: String, exam: Date?) {
         var order: [String] = []
-        for topic in plan(for: courseKey, exam: exam).flatMap(\.topics) + topicNames(for: courseKey)
+        for topic in plan(for: courseKey, exam: exam).flatMap(\.topics) + study(courseKey).order
+            .filter({ topicNames(for: courseKey).contains($0) }) + topicNames(for: courseKey)
         where !order.contains(topic) { order.append(topic) }
+        // A cleared level keeps its place, however the rest are laid out.
+        let passed = study(courseKey).passed
+        var waiting = order.filter { passed[$0.lowercased()] == nil }.makeIterator()
+        let current = levels(for: courseKey, exam: exam)
+        order = current.compactMap { passed[$0.lowercased()] == nil ? waiting.next() : $0 }
         update(courseKey) { $0.levels = order }
     }
 
@@ -418,8 +436,10 @@ extension StudyStore {
         let study = study(courseKey)
         guard let exam = exam ?? study.examDate else { return [] }
         let topics = weightedTopics(for: courseKey)
+        // The order leads to what is left. A cleared topic would otherwise come first again every day.
+        let order = study.order.filter { study.passed[$0.lowercased()] == nil }
         return StudyPlan.make(topics: topics, from: now, exam: exam, minutesPerDay: study.minutesPerDay,
-                              adjustments: adjustments ?? study.plan, calendar: Swedish.calendar)
+                              adjustments: adjustments ?? study.plan, calendar: Swedish.calendar, order: order)
     }
 
     func changePlan(_ courseKey: String, to adjustments: PlanAdjustments) {

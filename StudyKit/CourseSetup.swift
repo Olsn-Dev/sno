@@ -155,8 +155,8 @@ struct CourseSetupView: View {
         if !days.isEmpty {
             Text("Klart! Ämnen på banan: \(store.topicNames(for: courseKey).count). Du kan ändra planen senare under Mer.")
                 .font(.app(13))
-            PillButton(title: "Visa min bana", icon: "checkmark", style: .dark) {
-                store.saveLevels(courseKey, exam: exam)
+            Text("Hur vill du lära dig?").font(.app(13, .semibold))
+            ApproachView(courseKey: courseKey, store: store, exam: exam) {
                 store.update(courseKey) { $0.planReady = true }
             }
         } else if waiting == 0, analysis?.progress == nil {

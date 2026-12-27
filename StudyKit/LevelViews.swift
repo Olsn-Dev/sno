@@ -11,6 +11,7 @@ struct LevelMapView: View {
     /// The level whose card is shown. The rehearsal has no topic.
     @State private var opened: Level?
     @State private var position = ScrollPosition()
+    @State private var choosing = false
 
     private struct Level: Identifiable, Equatable {
         var id: String { topic ?? "" }
@@ -28,8 +29,15 @@ struct LevelMapView: View {
         let levels = topics.enumerated().map { Level(number: $0.offset + 1, topic: $0.element) }
             + [Level(number: topics.count + 1, topic: nil)]
         VStack(alignment: .leading, spacing: 8) {
-            Text("Klarade nivåer: \(topics.count { store.isPassed(courseKey, $0) }) av \(topics.count)")
-                .font(.app(12)).foregroundStyle(Paint.muted)
+            HStack {
+                Text("Klarade nivåer: \(topics.count { store.isPassed(courseKey, $0) }) av \(topics.count)")
+                    .font(.app(12)).foregroundStyle(Paint.muted)
+                readiness
+                Spacer()
+                PillButton(title: LocalizedStringKey(store.study(courseKey).approach.map { String(localized: "Upplägg: \($0.name)") }
+                                                     ?? String(localized: "Välj upplägg")),
+                           icon: "slider.horizontal.3") { choosing = true }
+            }
             GeometryReader { geometry in
                 let middle = geometry.size.width / 2
                 let swing = min(170, max(0, middle - 130))
@@ -61,10 +69,30 @@ struct LevelMapView: View {
                     }
             }
         }
+        .sheet(isPresented: $choosing) { ApproachSheet(courseKey: courseKey, store: store, exam: exam) }
         .task(id: courseKey) {
             store.logPlan(courseKey, exam: exam)
             if store.study(courseKey).levels.isEmpty { store.saveLevels(courseKey, exam: exam) }
         }
+    }
+
+    /// How much of what usually comes on the exam the student manages. Click it for the details.
+    private var readiness: some View {
+        let share = store.examStatus(courseKey, exam: exam).readiness
+        return Button { state.setStudyTool(.status, for: courseKey) } label: {
+            HStack(spacing: 8) {
+                Text("Tentaredo").font(.app(12, .medium))
+                Capsule().fill(Paint.ink.opacity(0.18))
+                    .frame(width: 80, height: 6)
+                    .overlay(alignment: .leading) { Capsule().fill(Paint.accent).frame(width: 80 * share) }
+                Text(share, format: .percent.precision(.fractionLength(0))).font(.app(12, .bold)).monospacedDigit()
+            }
+            .padding(.horizontal, 12).frame(height: 30)
+            .background(Paint.inset, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .help("Hur stor del av det som brukar komma på tentan du klarar")
     }
 
     private func todays(_ levels: [Level], _ today: TodayStudy?) -> String? {
@@ -124,6 +152,13 @@ struct LevelMapView: View {
                     .frame(width: 170)
                 if paused {
                     Text("Pausad").font(.app(10, .semibold)).foregroundStyle(Paint.accentInk)
+                }
+                if !passed, let topic = level.topic?.lowercased() {
+                    if let plan = store.study(courseKey).levelPlans[topic] {
+                        Text("\(plan.done) av \(plan.steps.count) steg").font(.app(10, .medium)).foregroundStyle(Paint.muted)
+                    } else if store.study(courseKey).known.contains(topic) {
+                        Text("Kan redan").font(.app(10, .semibold)).foregroundStyle(Paint.accentInk)
+                    }
                 }
                 if passed, let topic = level.topic {
                     StarRow(stars: Stars.of(store.study(courseKey).best[topic.lowercased()]))
@@ -210,6 +245,10 @@ struct LevelTestSheet: View {
                         if test.passed { StarRow(stars: Stars.of(score), size: 18) }
                         Text("Resultat: \(score.formatted(.percent.precision(.fractionLength(0)))). För att klara nivån krävs 80 %.")
                             .font(.app(12)).foregroundStyle(Paint.muted)
+                        if score < 1 {
+                            Label("Det du missade ligger nu bland repetitionskorten.", systemImage: "rectangle.on.rectangle")
+                                .font(.app(12, .medium))
+                        }
                     }
                 }
             }
@@ -272,4 +311,31 @@ struct LevelTestSheet: View {
     }
 
     private var model: ClaudeModel { .forTask(.oral, preferred: preferred) }
+}
+
+/// Changing the approach of a course that already has a path.
+struct ApproachSheet: View {
+    let courseKey: String
+    let store: StudyStore
+    let exam: Date
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Hur vill du lära dig?").font(.app(18, .semibold))
+                Spacer()
+                PillButton(title: "Stäng") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+            Text("Banan läggs om efter ditt val. Klarade nivåer behålls.").font(.app(12)).foregroundStyle(Paint.muted)
+            ScrollView {
+                ApproachView(courseKey: courseKey, store: store, exam: exam) { dismiss() }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(20)
+        .frame(width: 560, height: 520)
+        .foregroundStyle(Paint.ink)
+        .background(Paint.panel)
+    }
 }

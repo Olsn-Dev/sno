@@ -79,11 +79,11 @@ struct ExamOverviewView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top, spacing: 12) {
                     number("\(status.daysLeft)", "dagar kvar")
-                    number(status.readiness.formatted(.percent.precision(.fractionLength(0))), "beredskap")
+                    number(status.readiness.formatted(.percent.precision(.fractionLength(0))), "tentaredo")
                     number("\(status.doneDays)", "avbockade dagar")
                     number("\(status.missedDays)", "missade pass")
                 }
-                Text("Beredskapen räknar ämnen du inte testat som noll. Testade: \(status.testedTopics) av \(status.topics).")
+                Text("Tentaredo räknar ämnen du inte testat som noll. Testade: \(status.testedTopics) av \(status.topics).")
                     .font(.app(11)).foregroundStyle(Paint.muted)
                 Inset {
                     Text("Nästa steg").font(.app(14, .semibold))
