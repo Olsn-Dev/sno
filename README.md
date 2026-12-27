@@ -36,7 +36,7 @@ that answers from your own course material. The app speaks English and Swedish a
 
 ![The tasks page with overdue, today's and upcoming tasks. Demo data.](docs/tasks.png)
 
-A Canvas connection is built but switched off ("coming soon"). An email client of its own is an idea for later.
+A Canvas connection is built but switched off ("coming soon"). An email client of its own is an idea for later. See the [roadmap](ROADMAP.md).
 
 ## Download
 

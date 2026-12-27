@@ -1,0 +1,26 @@
+# Roadmap
+
+Where Snø is going. Nothing here has a date, and the order can change with what turns out to be useful while studying.
+
+## Next
+
+- **A new launch video** that shows the app as it looks today.
+- **Level pacing:** check that the new, shorter levels really take about 45 minutes and tune the plan from there.
+- **Smaller fixes** found while using 0.3.7 day to day.
+
+## Later
+
+- **Canvas:** the connection is built but switched off. It waits for a way to sign in that a university allows.
+- **A mail client of its own**, instead of reading from Apple Mail.
+- **Notarized releases**, so that the first start needs no approval in System Settings.
+
+## Done
+
+- **0.3.7:** the winter path, one to five stars on the final test, voice and personality for Snø, shorter levels that follow your pace.
+- **0.3.6:** an approach for each course, steps inside a level and repetition of what was hardest.
+- **0.3.5:** pause a study session, also across restarts, and one chat for each level.
+- **0.3.4:** pick how Snø looks, and study time for each course.
+- **0.3.3:** usage shown in the chat and study time counted by itself.
+- **0.3.0 – 0.3.2:** saved course chats, today's levels, streak and ranks.
+
+Ideas and bugs are welcome as [issues](https://github.com/Olsn-Dev/sno/issues).
