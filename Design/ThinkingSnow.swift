@@ -30,8 +30,7 @@ struct ThinkingSnow: View {
         .frame(maxWidth: .infinity, minHeight: 70, maxHeight: 70, alignment: .leading)
         // The sky has no edge: it fades out into whatever lies behind.
         .background {
-            RankSky(rank: rank)
-                .mask { RoundedRectangle(cornerRadius: 30, style: .continuous).padding(9).blur(radius: 9) }
+            RankSky(rank: rank, feathered: true)
         }
     }
 

@@ -14992,6 +14992,38 @@
           }
         }
       }
+    },
+    "Snø kan nu bo vid skärmens överkant: skanna uppgifter, fråga om det du ser, snabbfråga och musik. Slå på Snø i notchen under Inställningar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø can now live at the top of the screen: scan tasks, ask about what you see, get a quick question and control music. Turn on Snø in the notch under Settings."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø kan nu bo vid skärmens överkant: skanna uppgifter, fråga om det du ser, snabbfråga och musik. Slå på Snø i notchen under Inställningar."
+          }
+        }
+      }
+    },
+    "Rangkortets snö drar mycket mindre processorkraft." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The snow on the rank card uses much less processor power."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rangkortets snö drar mycket mindre processorkraft."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -33,6 +33,7 @@ that answers from your own course material. The app speaks English and Swedish a
 | **Study path** | A level for each topic, in the order you choose: from the basics, easy to hard, straight to the exam or your own. Each level has a few short steps and a final test with one to five stars per answer. A plan up to exam day follows your pace. |
 | **Streak and rank** | One cleared level a day keeps the streak. Days where you meet the whole goal raise your rank. |
 | **Snø** | Ask the mascot from any page (⌘J). Pick its look, voice and personality. |
+| **Snø in the notch** | Off until you turn it on. A menu at the top of the screen: scan a task or add a course by marking part of the screen, ask about what you see, a quick flashcard, drop a file into a course and see what Spotify or Music is playing. |
 
 ![The tasks page with overdue, today's and upcoming tasks. Demo data.](docs/tasks.png)
 

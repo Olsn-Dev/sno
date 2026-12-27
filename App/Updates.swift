@@ -29,6 +29,8 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Snø kan nu bo vid skärmens överkant: skanna uppgifter, fråga om det du ser, snabbfråga och musik. Slå på Snø i notchen under Inställningar."),
+            String(localized: "Rangkortets snö drar mycket mindre processorkraft."),
             String(localized: "Banan har blivit ett vinterlandskap, och slutprovet ger 1–5 stjärnor per uppgift med vad du kan göra bättre."),
             String(localized: "Välj Snøs röst och personlighet under Inställningar."),
             String(localized: "Nivåerna är kortare, planen följer din takt och en klarad nivå räcker för sviten."),

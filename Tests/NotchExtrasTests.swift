@@ -68,7 +68,8 @@ struct NotchExtrasTests {
     }
 
     @Test @MainActor func aGradedCardIsPutOffAndTheNextOneComes() throws {
-        let state = AppState(defaults: UserDefaults(suiteName: "notch-card-\(UUID())")!)
+        // In memory, so that the course is not written to the app's own data.
+        let state = AppState(store: .inMemory(), defaults: UserDefaults(suiteName: "notch-card-\(UUID())")!)
         state.addCourse(name: "Termodynamik", code: "TE1")
         let key = try #require(state.courses.last?.id)
         let study = try StudyStore(folder: FileManager.default.temporaryDirectory.appending(path: "notch-card-\(UUID())"))

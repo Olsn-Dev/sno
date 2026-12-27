@@ -21,6 +21,7 @@ The chat of each course is saved on your Mac, in Snø's own folder, until you st
 | Claude | Selected pages, topics and quotes from old exams, and your answers | Mock exams, oral training, flashcards and concept map. If there is little material, all pages may be sent |
 | Claude | Your wish, the topics, how it is going and the study plan | Only if you press **Ask Claude** when changing the plan |
 | Claude | Tasks, deadlines and events | When you type a question to Snø. Events only if you have said yes |
+| Claude | The part of the screen you marked and what you write about it | Only when you send a question from the notch |
 | Claude | Email subjects | Only if you ask about email and have said yes |
 | TickTick | New and checked off tasks | Only if you have connected TickTick |
 | GitHub | A question whether there is a new version, and the download of it | Once at launch, and when you press Update |
@@ -47,6 +48,12 @@ answer is marked as coming from the web.
 - **Scanned pages:** PDF pages without text of their own are read with Apple's text recognition on the computer. The text
   is saved with the rest of the file, and is sent to your AI in the same way as other course material.
 - **Screenshots:** the text is read with Apple's text recognition on the computer. The image is not saved.
+
+## Snø in the notch
+
+Off until you turn it on under Settings. Marking part of the screen needs macOS's permission for screen recording; Snø
+takes a picture only when you choose to mark something. Spotify and Music tell the whole Mac what they are playing, and
+Snø shows it without saving it. The buttons for pause and next track ask macOS for permission to control the player.
 
 ## What the TickTick connection changes
 
