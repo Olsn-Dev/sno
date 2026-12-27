@@ -132,13 +132,27 @@ final class NotchController {
         panel = nil
     }
 
-    /// The screen with the notch, and otherwise the one with the menu bar.
+    /// A MacBook's own screen that can be touched has a Dynamic Island in the middle of its top edge.
+    private func hasIsland(_ screen: NSScreen) -> Bool {
+        #if DEBUG
+        // `-notchIsland YES` acts as if it had one, to see Snø's place there on another Mac.
+        if UserDefaults.standard.bool(forKey: "notchIsland") { return true }
+        #endif
+        guard #available(macOS 27.0, *), screen.touchCapabilities.contains(.multiTouch),
+              let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
+        else { return false }
+        return CGDisplayIsBuiltin(number) != 0
+    }
+
+    /// The screen with the notch or the island, and otherwise the one with the menu bar.
     private func place() {
-        guard let panel, let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? NSScreen.screens.first
+        guard let panel, let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 || hasIsland($0) })
+                ?? NSScreen.screens.first
         else { return }
         let geometry = NotchGeometry(screen: screen.frame, topInset: screen.safeAreaInsets.top,
                                      leftArea: screen.auxiliaryTopLeftArea?.width,
-                                     rightArea: screen.auxiliaryTopRightArea?.width)
+                                     rightArea: screen.auxiliaryTopRightArea?.width,
+                                     island: hasIsland(screen), menuBar: screen.frame.maxY - screen.visibleFrame.maxY)
         self.geometry = geometry
         let view = NotchView(geometry: geometry, model: model)
             .environment(state)

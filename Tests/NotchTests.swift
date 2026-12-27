@@ -24,6 +24,26 @@ struct NotchTests {
         #expect(geometry.notch.maxY == second.maxY)
     }
 
+    @Test func contentStaysBelowAReservedStripThatHasNoMeasuredNotch() {
+        let geometry = NotchGeometry(screen: screen, topInset: 38, leftArea: nil, rightArea: nil)
+        #expect(!geometry.hasNotch)
+        #expect(geometry.top == 38)
+    }
+
+    @Test func onAScreenWithAnIslandSnoHangsBelowTheMenuBar() {
+        let geometry = NotchGeometry(screen: screen, topInset: 0, leftArea: nil, rightArea: nil, island: true,
+                                     menuBar: 44)
+        #expect(!geometry.hasNotch)
+        #expect(geometry.top == 0)
+        for frame in [geometry.notch, geometry.earsFrame, geometry.frame(width: 540, height: 300)] {
+            #expect(frame.maxY == screen.maxY - 44)
+            #expect(frame.midX == screen.midX)
+        }
+        // With the menu bar hidden the island is still there.
+        let hidden = NotchGeometry(screen: screen, topInset: 0, leftArea: nil, rightArea: nil, island: true)
+        #expect(hidden.notch.maxY == screen.maxY - 38)
+    }
+
     @Test func thePathShowsTheLevelsAroundTheNextOne() {
         let levels = { (passed: Int) in
             (1...12).map { NotchPath.Level(number: $0, topic: "\($0)", passed: $0 <= passed) }
