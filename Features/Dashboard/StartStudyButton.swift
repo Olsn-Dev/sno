@@ -20,19 +20,26 @@ struct StartStudyButton: View {
     }
 
     private func start(_ course: String, _ store: StudyStore) {
-        state.selectedCourse = course
-        state.page = .courses
-        let exam = state.examDate(for: course, chosen: store.study(course).examDate)
+        state.startStudying(course, store: store)
+    }
+}
+
+extension AppState {
+    /// Takes the student to what is next in the course.
+    func startStudying(_ course: String, store: StudyStore) {
+        selectedCourse = course
+        page = .courses
+        let exam = examDate(for: course, chosen: store.study(course).examDate)
         switch store.startingPoint(course, exam: exam) {
         case .day(let today):
-            state.beginStudy(today)
-            if today.isRehearsal { state.setStudyTool(.grade, for: course) }
-        case .level(let topic): state.beginLevel(topic, course: course)
+            beginStudy(today)
+            if today.isRehearsal { setStudyTool(.grade, for: course) }
+        case .level(let topic): beginLevel(topic, course: course)
         case .cards:
-            state.cardTopics[course] = nil
-            state.setStudyTool(.cards, for: course)
+            cardTopics[course] = nil
+            setStudyTool(.cards, for: course)
         // Without a plan the path tab is where one is made.
-        case .path: state.setStudyTool(.path, for: course)
+        case .path: setStudyTool(.path, for: course)
         }
     }
 }

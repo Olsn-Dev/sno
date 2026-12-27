@@ -218,6 +218,7 @@ final class AppState {
         zoom = self.defaults.object(forKey: "zoomLevel") as? Double ?? 1
         tutorialSeen = self.defaults.bool(forKey: "tutorialSeen")
         remindersOn = self.defaults.bool(forKey: "remindersOn")
+        notchOn = self.defaults.bool(forKey: "notchOn")
         focusFile = testing ? nil : .standard
         focusEntries = focusFile?.load() ?? []
         if !testing { reminderClient = .live }
@@ -332,6 +333,10 @@ final class AppState {
     @ObservationIgnored var reminderWork: Task<Void, Never>?
     @ObservationIgnored var reminderRound = 0
     @ObservationIgnored var focusBell: Task<Void, Never>?
+    /// Snø at the notch. Off until the student turns it on.
+    var notchOn = false {
+        didSet { defaults.set(notchOn, forKey: "notchOn") }
+    }
     var tutorialSeen = false {
         didSet { defaults.set(tutorialSeen, forKey: "tutorialSeen") }
     }

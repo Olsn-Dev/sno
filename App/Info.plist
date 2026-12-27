@@ -34,7 +34,7 @@
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Snø läser dina inkorgar i Mail för att visa dem. Appen raderar, flyttar eller skickar ingenting.</string>
+	<string>Snø läser dina inkorgar i Mail för att visa dem, och pausar eller byter låt i Spotify och Musik när du ber om det. Appen raderar, flyttar eller skickar ingenting.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Snø läser dina händelser för att visa schemat. Appen ändrar eller tar inte bort något.</string>
 </dict>

@@ -44,7 +44,7 @@ targets:
         CFBundleVersion: "22"
         LSApplicationCategoryType: public.app-category.productivity
         NSCalendarsFullAccessUsageDescription: Snø läser dina händelser för att visa schemat. Appen ändrar eller tar inte bort något.
-        NSAppleEventsUsageDescription: Snø läser dina inkorgar i Mail för att visa dem. Appen raderar, flyttar eller skickar ingenting.
+        NSAppleEventsUsageDescription: Snø läser dina inkorgar i Mail för att visa dem, och pausar eller byter låt i Spotify och Musik när du ber om det. Appen raderar, flyttar eller skickar ingenting.
         CFBundleURLTypes:
           - CFBundleURLName: dev.olsn.sno.oauth
             CFBundleURLSchemes: [dev.olsn.sno]

@@ -58,6 +58,9 @@ struct SettingsView: View {
                             toggle("Repetera klarade nivåer", $refreshLevels)
                         }
                         row("Bakgrundsljus", "Sken och norrsken på himlen") { toggle("Bakgrundsljus", $state.aura) }
+                        row("Snø i notchen", "Meny vid skärmens överkant. Snø ligger kvar när fönstret stängs.") {
+                            toggle("Snø i notchen", $state.notchOn)
+                        }
                         row("Minska rörelse", "Hoppa över animationerna. Systeminställningen gäller alltid.") {
                             toggle("Minska rörelse", $state.reducedMotion)
                         }

@@ -5,6 +5,7 @@ import UserNotifications
 struct SnoApp: App {
     @State private var state: AppState
     @State private var study: StudyStore?
+    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
 
     init() {
         // A chosen backup is put in place before anything opens the data. Not under tests.
@@ -14,13 +15,17 @@ struct SnoApp: App {
             AppLanguage.keepSwedishForEarlierUsers()
             UNUserNotificationCenter.current().delegate = ReminderPresenter.shared
         }
-        _state = State(initialValue: AppState())
-        _study = State(initialValue: StudyStore.live())
+        let state = AppState(), study = StudyStore.live()
+        _state = State(initialValue: state)
+        _study = State(initialValue: study)
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+            delegate.start(state: state, study: study)
+        }
     }
 
     var body: some Scene {
         Window("Snø", id: "main") {
-            RootView()
+            RootView(delegate: delegate)
                 .environment(state)
                 .environment(study)
                 .environment(\.locale, Swedish.locale)

@@ -25,13 +25,13 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snø läser dina inkorgar i Mail för att visa dem. Appen raderar, flyttar eller skickar ingenting."
+            "value": "Snø läser dina inkorgar i Mail för att visa dem, och pausar eller byter låt i Spotify och Musik när du ber om det. Appen raderar, flyttar eller skickar ingenting."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snø reads your inboxes in Mail to show them. The app does not delete, move or send anything."
+            "value": "Snø reads your inboxes in Mail to show them, and pauses or skips songs in Spotify and Music when you ask. The app does not delete, move or send anything."
           }
         }
       }

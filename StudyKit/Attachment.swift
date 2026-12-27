@@ -19,15 +19,20 @@ enum SolutionImages {
             let count = min(PDFDocument(url: file)?.pageCount ?? 0, maxPages)
             return (0..<count).compactMap { PageImage.jpeg(of: file, page: $0 + 1) }
         }
+        return CGImageSourceCreateWithURL(file as CFURL, nil).flatMap(jpeg).map { [$0] } ?? []
+    }
+
+    static func jpeg(of picture: Data) -> Data? {
+        CGImageSourceCreateWithData(picture as CFData, nil).flatMap(jpeg)
+    }
+
+    private static func jpeg(_ source: CGImageSource) -> Data? {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: 1600,
         ]
-        guard let source = CGImageSourceCreateWithURL(file as CFURL, nil),
-              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
-              let data = NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: 0.75])
-        else { return [] }
-        return [data]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: 0.75])
     }
 }

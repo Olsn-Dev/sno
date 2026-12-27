@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct RootView: View {
+    let delegate: AppDelegate
+    @Environment(\.openWindow) private var openWindow
     @Environment(AppState.self) private var state
     @Environment(StudyStore.self) private var study: StudyStore?
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
@@ -27,20 +29,13 @@ struct RootView: View {
         .onChange(of: state.theme, initial: true) { NSApp.appearance = state.theme.appearance }
         .onAppear(perform: installKeyMonitor)
         .onAppear { state.showTutorialIfNew() }
+        .onAppear { delegate.setOpenMain { openWindow(id: "main") } }
+        .onChange(of: state.notchOn) { _, on in delegate.setNotch(on) }
         .task { await state.refreshCalendar() }
         .task { await state.checkForUpdate() }
         .onChange(of: state.reminders(study: study), initial: true) { _, reminders in
             guard state.remindersOn else { return }
             state.scheduleReminders(reminders)
-        }
-        // A sleeping Mac is not study time.
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.willSleepNotification)) { _ in
-            state.pauseFocus()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
-            // The sitting under way waits, with its clock and its halfway test.
-            state.pauseStudy(test: state.studySession.flatMap { study?.tests[$0.courseKey] })
-            state.logFocus()
         }
         .task(id: state.page) { await state.refreshMail() }
         .onChange(of: state.mailRead) { Task { await state.sortMail() } }
@@ -63,9 +58,6 @@ struct RootView: View {
         .task {
             // Once an hour at the most, and the rest of the time from the last answer.
             if let synced = state.canvas?.synced, Date.now.timeIntervalSince(synced) > 3600 { await state.syncCanvas() }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: CalendarClient.changed).receive(on: RunLoop.main)) { _ in
-            Task { await state.refreshCalendar() }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await state.refreshCalendar() }
@@ -122,7 +114,8 @@ struct RootView: View {
             let characters = event.charactersIgnoringModifiers ?? ""
             let modified = !event.modifierFlags.intersection([.command, .control, .option]).isEmpty
             let handled = MainActor.assumeIsolated {
-                handleKey(code: code, characters: characters, modified: modified)
+                // Keys in the menus at the notch are not for this window.
+                !(event.window is NotchPanel) && handleKey(code: code, characters: characters, modified: modified)
             }
             return handled ? nil : event
         }
