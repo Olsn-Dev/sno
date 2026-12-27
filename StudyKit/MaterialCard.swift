@@ -13,6 +13,16 @@ struct MaterialCard: View {
     @State private var problems: [String] = []
     @State private var reading: StudyDocument?
     @State private var deleting: StudyDocument?
+    /// The headings that are folded, as their names with commas between.
+    @AppStorage("foldedMaterial") private var folded = ""
+
+    private func isFolded(_ kind: MaterialKind) -> Bool { folded.split(separator: ",").contains(Substring("\(kind)")) }
+
+    private func fold(_ kind: MaterialKind, _ fold: Bool) {
+        var names = folded.split(separator: ",").map(String.init).filter { $0 != "\(kind)" }
+        if fold { names.append("\(kind)") }
+        folded = names.joined(separator: ",")
+    }
 
     var body: some View {
         Card {
@@ -60,17 +70,32 @@ struct MaterialCard: View {
                 MascotEmpty(pose: .reading, text: "Inga filer än. Dra hit en PDF eller välj plustecknet vid en rubrik.", size: 84)
             }
             ForEach(MaterialKind.allCases, id: \.self) { kind in
+                let filed = documents.filter { $0.kind == kind }
                 HStack {
-                    Text(kind.title).font(.app(13, .semibold))
+                    Button { withAnimation(.snappy) { fold(kind, !isFolded(kind)) } } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
+                                .rotationEffect(.degrees(isFolded(kind) ? 0 : 90))
+                            Text(kind.title).font(.app(13, .semibold))
+                            if isFolded(kind), !filed.isEmpty { Badge(count: filed.count) }
+                        }
+                        .frame(height: 28)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(isFolded(kind) ? Text("Hopfälld") : Text("Utfälld"))
                     Spacer()
                     CircleButton(icon: "plus", label: addLabel(kind), size: 28) {
+                        fold(kind, false)
                         pickedKind = kind
                         picking = true
                     }
                 }
                 .padding(.top, 6)
-                ForEach(documents.filter { $0.kind == kind }) { row($0) }
-                if kind == .book { BookText(courseKey: courseKey, store: store) }
+                if !isFolded(kind) {
+                    ForEach(filed) { row($0) }
+                    if kind == .book { BookText(courseKey: courseKey, store: store) }
+                }
             }
         } else {
             MascotEmpty(pose: .surprised, text: "Studiedatabasen kunde inte öppnas.")

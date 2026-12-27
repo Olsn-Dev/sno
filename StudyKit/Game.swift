@@ -99,57 +99,6 @@ extension StudyStore {
     }
 }
 
-/// The rank and the days in a row, on the dashboard. It opens to show what is left to the next rank.
-struct RankButton: View {
-    @Environment(AppState.self) private var state
-    @Environment(StudyStore.self) private var store: StudyStore?
-    @State private var shown = false
-
-    var body: some View {
-        if let store, !state.courses.isEmpty {
-            let days = store.goalDays
-            let streak = store.streak(state.courses.map(\.id))
-            let rank = Rank.of(days)
-            Button { shown = true } label: {
-                HStack(spacing: 7) {
-                    Image(systemName: "snowflake")
-                    Text(verbatim: rank.name)
-                    if streak > 0 {
-                        Image(systemName: "flame.fill").foregroundStyle(Paint.warning)
-                        Text(streak, format: .number)
-                    }
-                }
-                .font(.app(13, .medium))
-                .padding(.horizontal, 18)
-                .frame(height: 38)
-                .foregroundStyle(Paint.ink)
-                .background(Paint.surface.opacity(0.85), in: Capsule())
-                .overlay(Capsule().strokeBorder(Paint.line))
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .popover(isPresented: $shown, arrowEdge: .bottom) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Rang: \(rank.name)").font(.app(15, .semibold))
-                    if let next = rank.next {
-                        ProgressView(value: Double(days - rank.days), total: Double(next.days - rank.days))
-                        Text("Dagar kvar till \(next.name): \(next.days - days)").font(.app(12))
-                    } else {
-                        Text("Du har nått den högsta rangen.").font(.app(12))
-                    }
-                    Text("Svit: \(streak) pluggdagar i rad").font(.app(12))
-                    Text("En dag räknas när du har klarat alla dagens nivåer. Vilodagar bryter inte sviten.")
-                        .font(.app(11)).foregroundStyle(Paint.muted).fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(16)
-                .frame(width: 260, alignment: .leading)
-                .foregroundStyle(Paint.ink)
-                .background(Paint.panel)
-            }
-        }
-    }
-}
-
 struct StarRow: View {
     let stars: Int
     var size: CGFloat = 10

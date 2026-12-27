@@ -10,6 +10,7 @@ struct LevelMapView: View {
     @AppStorage(StudyStore.refreshKey) private var refreshes = true
     /// The level whose card is shown. The rehearsal has no topic.
     @State private var opened: Level?
+    @State private var position = ScrollPosition()
 
     private struct Level: Identifiable, Equatable {
         var id: String { topic ?? "" }
@@ -35,7 +36,6 @@ struct LevelMapView: View {
                 let points = levels.indices.map { index in
                     CGPoint(x: middle + Self.sway[index % Self.sway.count] * swing, y: Self.step * CGFloat(index) + 46)
                 }
-                ScrollViewReader { proxy in
                     ScrollView {
                         ZStack(alignment: .topLeading) {
                             trail(points).stroke(Paint.ink.opacity(0.18),
@@ -43,16 +43,22 @@ struct LevelMapView: View {
                             ForEach(Array(levels.enumerated()), id: \.element.id) { index, level in
                                 node(level, today: today, waits: level.id == todays(levels, today))
                                     .position(points[index])
-                                    .id(level.id)
                             }
                         }
                         .frame(width: geometry.size.width, height: Self.step * CGFloat(levels.count) + 10)
                     }
                     .scrollIndicators(.never)
-                    .onAppear {
-                        if let next = todays(levels, today) { proxy.scrollTo(next, anchor: .center) }
+                    .scrollPosition($position)
+                    // Opens at what is next: today's first level left, or else the first not cleared.
+                    .task(id: todays(levels, today)) {
+                        let next = todays(levels, today)
+                            ?? levels.first { $0.topic.map { !store.isPassed(courseKey, $0) } ?? true }?.id
+                        // The map has no size yet on the first pass, and a jump made then is lost.
+                        try? await Task.sleep(for: .milliseconds(150))
+                        guard !Task.isCancelled, let index = levels.firstIndex(where: { $0.id == next }) else { return }
+                        // The level before it stays in sight above.
+                        position.scrollTo(y: max(0, points[index].y - Self.step - 46))
                     }
-                }
             }
         }
         .task(id: courseKey) {
@@ -141,7 +147,7 @@ struct LevelMapView: View {
                 } else if let mastery = Mastery.of(topic, in: store.study(courseKey).events) {
                     Text("Säkerhet hittills: \(mastery.formatted(.percent.precision(.fractionLength(0))))").font(.app(12))
                 } else {
-                    Text("Inte testad än.").font(.app(12))
+                    Text("Klara slutprovet och få din första stjärna.").font(.app(12))
                 }
                 PillButton(title: passed ? "Repetera" : "Starta", icon: "play.fill", style: .dark) {
                     opened = nil

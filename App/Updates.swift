@@ -29,6 +29,8 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Din rang har fått ett eget rörligt märke vid hälsningen som vecklas ut när du klickar."),
+            String(localized: "Banan öppnas vid nästa nivå, och rubrikerna i kursmaterialet går att fälla ihop."),
             String(localized: "Översikten visar vilka nivåer du ska klara i dag, och en nivå bockas av när du klarat slutprovet."),
             String(localized: "Stjärnor, firande, svit och rang: ju bättre du håller planen, desto högre rang."),
             String(localized: "Snø leder dig när du lägger till en kurs, och allt om kursen finns nu i en flik."),

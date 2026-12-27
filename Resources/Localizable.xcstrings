@@ -401,22 +401,6 @@
         }
       }
     },
-    "Inte testad än." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not tested yet."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inte testad än."
-          }
-        }
-      }
-    },
     "Klarade nivåer: %lld av %lld" : {
       "localizations" : {
         "en" : {
@@ -12097,22 +12081,6 @@
         }
       }
     },
-    "En dag räknas när du har klarat alla dagens nivåer. Vilodagar bryter inte sviten." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A day counts when you have cleared all of its levels. Rest days do not break the streak."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En dag räknas när du har klarat alla dagens nivåer. Vilodagar bryter inte sviten."
-          }
-        }
-      }
-    },
     "Fjälltopp" : {
       "localizations" : {
         "en" : {
@@ -12209,22 +12177,6 @@
         }
       }
     },
-    "Rang: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rank: %@"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rang: %@"
-          }
-        }
-      }
-    },
     "Repetera nivå %lld: %@" : {
       "localizations" : {
         "en" : {
@@ -12253,22 +12205,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stjärnor: %lld av 3"
-          }
-        }
-      }
-    },
-    "Svit: %lld pluggdagar i rad" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Streak: %lld study days in a row"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Svit: %lld pluggdagar i rad"
           }
         }
       }
@@ -12317,6 +12253,166 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld av %lld"
+          }
+        }
+      }
+    },
+    "Din rang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rank"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din rang"
+          }
+        }
+      }
+    },
+    "Din rang: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rank: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din rang: %@"
+          }
+        }
+      }
+    },
+    "Visa alla ranger" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all ranks"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa alla ranger"
+          }
+        }
+      }
+    },
+    "%lld dagar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dagar"
+          }
+        }
+      }
+    },
+    "Svit: %lld pluggdagar i rad. En dag räknas när alla dagens nivåer är klarade." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak: %lld study days in a row. A day counts when all of its levels are cleared."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svit: %lld pluggdagar i rad. En dag räknas när alla dagens nivåer är klarade."
+          }
+        }
+      }
+    },
+    "Hopfälld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folded"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hopfälld"
+          }
+        }
+      }
+    },
+    "Utfälld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfolded"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utfälld"
+          }
+        }
+      }
+    },
+    "Klara slutprovet och få din första stjärna." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pass the test and get your first star."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klara slutprovet och få din första stjärna."
+          }
+        }
+      }
+    },
+    "Din rang har fått ett eget rörligt märke vid hälsningen som vecklas ut när du klickar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rank has its own moving badge by the greeting, which unfolds when you click it."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din rang har fått ett eget rörligt märke vid hälsningen som vecklas ut när du klickar."
+          }
+        }
+      }
+    },
+    "Banan öppnas vid nästa nivå, och rubrikerna i kursmaterialet går att fälla ihop." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The path opens at your next level, and the headings in the course material can be folded."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banan öppnas vid nästa nivå, och rubrikerna i kursmaterialet går att fälla ihop."
           }
         }
       }

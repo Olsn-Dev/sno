@@ -23,6 +23,8 @@ struct PageHeader<Trailing: View>: View {
     @Environment(AppState.self) private var state
     let title: Text
     var subtitle: Text?
+    /// Something that stands right after the greeting.
+    var aside: AnyView?
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
@@ -37,6 +39,7 @@ struct PageHeader<Trailing: View>: View {
                 title.font(.app(46, .light))
                 subtitle?.font(.app(14)).foregroundStyle(Paint.muted)
             }
+            aside.padding(.leading, 12)
             Spacer()
             trailing
         }

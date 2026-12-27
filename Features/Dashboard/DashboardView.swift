@@ -8,11 +8,13 @@ struct DashboardView: View {
             PageHeader(title: Text("Hej, \(state.userName)"),
                        subtitle: state.hasCourseData
                         ? Text("Deadlines i veckan: \(state.deadlinesThisWeek). Vi tar en i taget.")
-                        : Text("Uppgifter i dag: \(state.tasks.filter { !$0.done && $0.isDue(on: .now) }.count). Vi tar en i taget.")) {
-                RankButton()
+                        : Text("Uppgifter i dag: \(state.tasks.filter { !$0.done && $0.isDue(on: .now) }.count). Vi tar en i taget."),
+                       aside: AnyView(RankCard())) {
                 ReviewButton()
                 PillButton(title: "Ny uppgift", icon: "plus", style: .dark) { state.overlay = .newTask }
             }
+            // The rank card grows over what is below.
+            .zIndex(1)
             KPIRow().entrance(0)
             HStack(alignment: .top, spacing: 18) {
                 Grid(horizontalSpacing: 18, verticalSpacing: 18) {

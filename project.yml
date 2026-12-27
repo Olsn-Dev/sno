@@ -40,8 +40,8 @@ targets:
         CFBundleDisplayName: $(APP_NAME)
         CFBundleName: $(APP_NAME)
         CFBundleDevelopmentRegion: en
-        CFBundleShortVersionString: "0.3.1"
-        CFBundleVersion: "16"
+        CFBundleShortVersionString: "0.3.2"
+        CFBundleVersion: "17"
         LSApplicationCategoryType: public.app-category.productivity
         NSCalendarsFullAccessUsageDescription: Snø läser dina händelser för att visa schemat. Appen ändrar eller tar inte bort något.
         NSAppleEventsUsageDescription: Snø läser dina inkorgar i Mail för att visa dem. Appen raderar, flyttar eller skickar ingenting.
