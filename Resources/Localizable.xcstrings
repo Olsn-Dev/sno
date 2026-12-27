@@ -12736,6 +12736,102 @@
           }
         }
       }
+    },
+    "Fortsätt senare" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue later"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsätt senare"
+          }
+        }
+      }
+    },
+    "Pausa passet. Klockan stannar och allt ligger kvar tills du öppnar det igen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause the session. The clock stops and everything stays until you open it again."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausa passet. Klockan stannar och allt ligger kvar tills du öppnar det igen."
+          }
+        }
+      }
+    },
+    "Pausad" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausad"
+          }
+        }
+      }
+    },
+    "%@, pausad" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, paused"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, pausad"
+          }
+        }
+      }
+    },
+    "Pausat pass: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused session: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausat pass: %@"
+          }
+        }
+      }
+    },
+    "Pausa eller stäng Snø mitt i ett pass och klicka Fortsätt sen. Varje nivå har sin egen chatt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause or close Snø during a session and click Continue later. Each level has its own chat."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausa eller stäng Snø mitt i ett pass och klicka Fortsätt sen. Varje nivå har sin egen chatt."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

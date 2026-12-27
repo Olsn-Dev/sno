@@ -22,6 +22,11 @@ struct StudySession: Equatable, Identifiable {
     var timed: Bool?
     /// Started from a level on the path, and not from today's plan.
     var isLevel = false
+
+    /// Each level has a chat of its own. A day of study uses the course's.
+    var chatKey: String { isLevel ? Self.levelChat(courseKey, topic) : courseKey }
+
+    static func levelChat(_ course: String, _ topic: String) -> String { "\(course)\u{1F}\(topic.lowercased())" }
 }
 
 /// How a sitting felt, in the student's own words. Saved with its course.
@@ -109,6 +114,12 @@ extension AppState {
         // Coming back to today's sitting keeps it. One from another day is over.
         if let session = studySession, session.courseKey == today.courseKey, !session.isLevel,
            Swedish.calendar.isDate(session.startedAt, inSameDayAs: now) { return }
+        // A day that was put aside goes on. One from another day is over.
+        if let paused = pausedSessions.first(where: { $0.courseKey == today.courseKey && !$0.isLevel }),
+           Swedish.calendar.isDate(paused.pausedAt, inSameDayAs: now) {
+            resumeStudy(paused, now: now)
+            return
+        }
         studySession = StudySession(courseKey: today.courseKey, topics: today.topics, isRehearsal: today.isRehearsal,
                                     topic: today.topics.first ?? "", startedAt: now)
     }
@@ -118,9 +129,15 @@ extension AppState {
         selectedCourse = course
         setStudyTool(.chat, for: course)
         page = .courses
+        if let session = studySession {
+            if session.isLevel, session.courseKey == course, session.topic == topic { return }
+            // Whatever was under way waits, so that nothing is lost by opening another level.
+            pauseStudy(now: now)
+        }
+        // A timer that already runs counts for this course from now on.
         if focus.isRunning { focusCourse = course }
-        if let session = studySession, session.courseKey == course, session.topics.contains(topic) {
-            studySession?.topic = topic
+        if let paused = pausedLevel(topic, course: course) {
+            resumeStudy(paused, now: now)
             return
         }
         studySession = StudySession(courseKey: course, topics: [topic], isRehearsal: false, topic: topic,
@@ -143,6 +160,8 @@ struct SessionBar: View {
     let session: StudySession
     let onCards: () -> Void
     let onEnd: () -> Void
+    /// Puts the sitting aside, to go on with later.
+    let onPause: () -> Void
     /// Leaves without evaluating and without ticking anything off.
     let onCancel: () -> Void
     @Environment(AppState.self) private var state
@@ -166,6 +185,8 @@ struct SessionBar: View {
                 PillButton(title: "Flashcards", icon: "rectangle.on.rectangle", action: onCards)
                 PillButton(title: "Avbryt", icon: "xmark", action: onCancel)
                     .help("Avbryt passet utan att bocka av något i planen")
+                PillButton(title: "Fortsätt senare", icon: "pause.circle", action: onPause)
+                    .help("Pausa passet. Klockan stannar och allt ligger kvar tills du öppnar det igen.")
                 PillButton(title: "Avsluta passet", icon: "checkmark", style: .dark, action: onEnd)
             }
             if session.timed == nil && !state.focus.isRunning {

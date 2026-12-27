@@ -9,6 +9,13 @@ struct CoursesView: View {
     @State private var testing: StudySession?
     @State private var wantsCards: StudySession?
 
+    /// The sitting last put aside in a course. A day of study is only good the same day.
+    private func waiting(_ course: String) -> PausedSession? {
+        state.pausedSessions.last {
+            $0.courseKey == course && ($0.isLevel || Swedish.calendar.isDateInToday($0.pausedAt))
+        }
+    }
+
     var body: some View {
         let course = state.courses.first { $0.id == state.selectedCourse } ?? state.courses.first
         VStack(alignment: .leading, spacing: 14) {
@@ -43,9 +50,27 @@ struct CoursesView: View {
                 }
                 .scrollIndicators(.never)
                 if let session = state.studySession, session.courseKey == course.id {
-                    SessionBar(session: session, onCards: { testing = session }, onEnd: { ending = session }) {
-                        store?.guides[session.courseKey] = nil
+                    SessionBar(session: session, onCards: { testing = session }, onEnd: { ending = session }, onPause: {
+                        state.pauseStudy(test: store?.tests[session.courseKey])
+                        // Back to the path, where the level now says that it is paused.
+                        state.setStudyTool(.path, for: session.courseKey)
+                    }) {
+                        store?.guides[session.chatKey] = nil
                         state.endStudy()
+                    }
+                }
+                if state.studySession?.courseKey != course.id, let paused = waiting(course.id) {
+                    Inset {
+                        HStack(spacing: 8) {
+                            Image(systemName: "pause.circle")
+                            Text("Pausat pass: \(paused.isLevel ? paused.topic : String(localized: "Dagens pass"))")
+                                .font(.app(13, .semibold)).lineLimit(1)
+                            Spacer(minLength: 8)
+                            PillButton(title: "Fortsätt", icon: "play.fill", style: .dark) {
+                                state.resumeStudy(paused)
+                                state.setStudyTool(.chat, for: paused.courseKey)
+                            }
+                        }
                     }
                 }
                 HStack(alignment: .top, spacing: 18) {
@@ -70,6 +95,12 @@ struct CoursesView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        // A test that was halfway when the sitting was put aside is there again.
+        .onChange(of: state.restoredTest?.test, initial: true) {
+            guard let restored = state.restoredTest, let store else { return }
+            store.tests[restored.course] = restored.test
+            state.restoredTest = nil
+        }
         // The cards open once the first sheet is gone, since two cannot be up at once.
         .sheet(item: $ending, onDismiss: { testing = wantsCards; wantsCards = nil }) { session in
             if let store {
@@ -82,7 +113,7 @@ struct CoursesView: View {
                     if ticks { store.setDone(session.courseKey, session.startedAt, true, topics: dayTopics ?? session.topics) }
                     // The rehearsal has no levels to clear, so doing it is what meets the day's goal.
                     if ticks, session.isRehearsal { store.meetGoal(session.courseKey, now: session.startedAt) }
-                    store.guides[session.courseKey] = nil
+                    store.guides[session.chatKey] = nil
                     if toCards { wantsCards = session }
                     state.endStudy()
                     ending = nil

@@ -142,12 +142,13 @@ extension StudyStore {
     /// Sends the question with the relevant pages, and fetches more if Claude asks. When the material does not have
     /// the answer it is looked up on the web, with nothing of the material. The chat is saved on the Mac.
     func ask(_ question: String, courseKey: String, model: ClaudeModel, topics: [String] = [],
-             courseName: String = "") async {
-        let history = (chats[courseKey] ?? []).compactMap { turn in
+             courseName: String = "", chat: String? = nil) async {
+        let chat = chat ?? courseKey
+        let history = (chats[chat] ?? []).compactMap { turn in
             turn.answer.map { (question: turn.question, answer: $0.text) }
         }
         var turn = ChatTurn(question: question)
-        chats[courseKey, default: []].append(turn)
+        chats[chat, default: []].append(turn)
 
         let documents = documents(for: courseKey)
         let ids = documents.map(\.id)
@@ -168,7 +169,7 @@ extension StudyStore {
                 fromTypedBook = true
             } else if books.isEmpty, BookPages.namesBook(question) {
                 turn.error = String(localized: "Skriv bokens namn eller lägg till den som PDF under Kursbok, så hjälper jag dig hitta i den.")
-                show(turn, in: courseKey)
+                show(turn, in: chat)
                 return
             }
             if !books.isEmpty {
@@ -239,26 +240,29 @@ extension StudyStore {
         } catch {
             turn.error = Self.describe(error)
         }
-        show(turn, in: courseKey)
+        show(turn, in: chat)
     }
 
     /// Switches guided learning on and lets Snø start.
-    func startGuide(courseKey: String, model: ClaudeModel, resistance: Resistance, topic: String) async {
-        guides[courseKey] = GuideState(start: chats[courseKey]?.count ?? 0)
-        await guide(String(localized: "Nu kör vi!"), courseKey: courseKey, model: model, resistance: resistance, topic: topic)
+    func startGuide(courseKey: String, model: ClaudeModel, resistance: Resistance, topic: String, chat: String? = nil) async {
+        guides[chat ?? courseKey] = GuideState(start: chats[chat ?? courseKey]?.count ?? 0)
+        await guide(String(localized: "Nu kör vi!"), courseKey: courseKey, model: model, resistance: resistance, topic: topic,
+                    chat: chat)
     }
 
-    func guide(_ message: String, courseKey: String, model: ClaudeModel, resistance: Resistance, topic: String) async {
-        guard var state = guides[courseKey] else { return }
+    func guide(_ message: String, courseKey: String, model: ClaudeModel, resistance: Resistance, topic: String,
+               chat: String? = nil) async {
+        let chat = chat ?? courseKey
+        guard var state = guides[chat] else { return }
         let command = GuideState.command(in: message)
         if let mode = command.mode {
             state.mode = mode
-            guides[courseKey] = state
+            guides[chat] = state
         }
-        let earlier = (chats[courseKey] ?? []).dropFirst(state.start)
+        let earlier = (chats[chat] ?? []).dropFirst(state.start)
         let history = earlier.compactMap { turn in turn.answer.map { (question: turn.question, answer: $0.text) } }
         var turn = ChatTurn(question: message, guided: true)
-        chats[courseKey, default: []].append(turn)
+        chats[chat, default: []].append(turn)
 
         let all = allPages(documents(for: courseKey))
         // The pages follow the topic, not the latest reply, which is often only a number or a few words.
@@ -279,7 +283,7 @@ extension StudyStore {
         } catch {
             turn.error = Self.describe(error)
         }
-        show(turn, in: courseKey)
+        show(turn, in: chat)
     }
 
     static func describe(_ error: Error) -> String {
@@ -314,12 +318,13 @@ struct ChatView: View {
     @AppStorage(Resistance.key) private var resistance = Resistance.normal
     @FocusState private var focused: Bool
 
-    private var turns: [ChatTurn] { store.chats[courseKey] ?? [] }
+    private var chat: String { session?.chatKey ?? courseKey }
+    private var turns: [ChatTurn] { store.chats[chat] ?? [] }
     private var waiting: Bool { turns.last.map { $0.answer == nil && $0.error == nil } ?? false }
     private var model: ClaudeModel { .forTask(.chat, preferred: preferred) }
     /// The sitting under way in this course, if any.
     private var session: StudySession? { state.studySession.flatMap { $0.courseKey == courseKey ? $0 : nil } }
-    private var guided: Bool { store.guides[courseKey] != nil }
+    private var guided: Bool { store.guides[chat] != nil }
     private var topic: String { session?.topic ?? "" }
     private var courseName: String { state.courses.first { $0.id == courseKey }?.name ?? "" }
     @State private var confirmClear = false
@@ -356,7 +361,7 @@ struct ChatView: View {
                     .focused($focused)
                     .onSubmit(send)
                 if waiting {
-                    PillButton(title: "Stoppa", icon: "stop.fill", style: .dark) { store.stopChat(courseKey) }
+                    PillButton(title: "Stoppa", icon: "stop.fill", style: .dark) { store.stopChat(chat) }
                         .keyboardShortcut(".", modifiers: .command)
                 } else {
                     PillButton(title: "Skicka", icon: "paperplane", style: .dark, action: send)
@@ -374,7 +379,7 @@ struct ChatView: View {
         .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)) }
         .sheet(isPresented: $testing) { LevelTestSheet(courseKey: courseKey, store: store) }
         .confirmationDialog("Börja en ny chatt? Den här tas bort.", isPresented: $confirmClear) {
-            Button("Ny chatt", role: .destructive) { store.clearChat(courseKey) }
+            Button("Ny chatt", role: .destructive) { store.clearChat(chat) }
         }
     }
 
@@ -383,11 +388,12 @@ struct ChatView: View {
         HStack(spacing: 8) {
             PillButton(title: guided ? "Guidat läge på" : "Guidat läge", icon: "graduationcap", style: guided ? .gold : .light) {
                 if guided {
-                    store.guides[courseKey] = nil
+                    store.guides[chat] = nil
                 } else {
                     let topic = topic
-                    store.runChat(courseKey) {
-                        await store.startGuide(courseKey: courseKey, model: model, resistance: resistance, topic: topic)
+                    let chat = chat
+                    store.runChat(chat) {
+                        await store.startGuide(courseKey: courseKey, model: model, resistance: resistance, topic: topic, chat: chat)
                     }
                 }
             }
@@ -540,14 +546,16 @@ struct ChatView: View {
         if guided {
             if let chosen = GuideState.command(in: text).resistance { resistance = chosen }
             let topic = topic
-            store.runChat(courseKey) {
-                await store.guide(text, courseKey: courseKey, model: model, resistance: resistance, topic: topic)
+            let chat = chat
+            store.runChat(chat) {
+                await store.guide(text, courseKey: courseKey, model: model, resistance: resistance, topic: topic, chat: chat)
             }
         } else {
             let topics = session?.topics ?? []
             let name = courseName
-            store.runChat(courseKey) {
-                await store.ask(text, courseKey: courseKey, model: model, topics: topics, courseName: name)
+            let chat = chat
+            store.runChat(chat) {
+                await store.ask(text, courseKey: courseKey, model: model, topics: topics, courseName: name, chat: chat)
             }
         }
     }

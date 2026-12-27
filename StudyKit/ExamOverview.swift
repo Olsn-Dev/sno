@@ -184,7 +184,6 @@ struct NextStepButton: View {
             state.cardTopics[courseKey] = nil
             open(.cards)
         case .refresh(let topic):
-            store.guides[courseKey] = nil
             state.beginLevel(topic, course: courseKey)
         case .practise(let topic):
             state.cardTopics[courseKey] = topic

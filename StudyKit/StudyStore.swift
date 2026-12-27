@@ -353,7 +353,10 @@ final class StudyStore {
         documents(for: courseKey).forEach { delete($0.id) }
         unreadableChats.remove(courseKey)
         try? context.delete(model: ChatRecord.self, where: #Predicate { $0.courseKey == courseKey })
-        clearChat(courseKey)
+        // The course's chat and those of its levels.
+        for key in Set(chats.keys).union(guides.keys) where key == courseKey || key.hasPrefix(courseKey + "\u{1F}") {
+            clearChat(key)
+        }
         analysis[courseKey] = nil
         studies[courseKey] = nil
         try? context.delete(model: CourseStudyRecord.self, where: #Predicate { $0.courseKey == courseKey })

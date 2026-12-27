@@ -38,6 +38,8 @@ struct RootView: View {
             state.pauseFocus()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+            // The sitting under way waits, with its clock and its halfway test.
+            state.pauseStudy(test: state.studySession.flatMap { study?.tests[$0.courseKey] })
             state.logFocus()
         }
         .task(id: state.page) { await state.refreshMail() }

@@ -94,6 +94,7 @@ struct LevelMapView: View {
             } ?? (today.isRehearsal && !today.done)
         } ?? false
         let name = level.topic ?? String(localized: "Genrep")
+        let paused = level.topic.map { state.pausedLevel($0, course: courseKey) != nil } ?? false
         let faded = refreshes && level.topic.map { store.needsRefresh(courseKey, $0) } == true
         return Button { opened = level } label: {
             VStack(spacing: 4) {
@@ -101,7 +102,9 @@ struct LevelMapView: View {
                     Circle().fill(passed ? Paint.accent.opacity(faded ? 0.35 : 1) : isToday ? Paint.strong : Paint.surface)
                     Circle().strokeBorder(isToday ? Paint.accent : Paint.line, lineWidth: isToday ? 4 : 1)
                     Group {
-                        if faded {
+                        if paused {
+                            Image(systemName: "pause.fill")
+                        } else if faded {
                             Image(systemName: "arrow.clockwise").foregroundStyle(Paint.ink)
                         } else if passed {
                             Image(systemName: "checkmark")
@@ -119,6 +122,9 @@ struct LevelMapView: View {
                 .frame(width: 58, height: 58)
                 Text(verbatim: name).font(.app(11, .medium)).lineLimit(2).multilineTextAlignment(.center)
                     .frame(width: 170)
+                if paused {
+                    Text("Pausad").font(.app(10, .semibold)).foregroundStyle(Paint.accentInk)
+                }
                 if passed, let topic = level.topic {
                     StarRow(stars: Stars.of(store.study(courseKey).best[topic.lowercased()]))
                 }
@@ -130,7 +136,7 @@ struct LevelMapView: View {
             // Snø waits at the first of today's levels.
             if waits { Mascot(pose: .waving, size: 40).offset(x: -18, y: -12) }
         }
-        .accessibilityLabel(faded ? Text("\(name), dags att friska upp") : passed ? Text("\(name), klarad") : isToday ? Text("\(name), i dag") : Text(verbatim: name))
+        .accessibilityLabel(paused ? Text("\(name), pausad") : faded ? Text("\(name), dags att friska upp") : passed ? Text("\(name), klarad") : isToday ? Text("\(name), i dag") : Text(verbatim: name))
         .popover(isPresented: Binding(get: { opened == level }, set: { if !$0 { opened = nil } }), arrowEdge: .trailing) {
             card(level, passed: passed, today: today)
         }
@@ -149,9 +155,9 @@ struct LevelMapView: View {
                 } else {
                     Text("Klara slutprovet och få din första stjärna.").font(.app(12))
                 }
-                PillButton(title: passed ? "Repetera" : "Starta", icon: "play.fill", style: .dark) {
+                let paused = state.pausedLevel(topic, course: courseKey) != nil
+                PillButton(title: paused ? "Fortsätt" : passed ? "Repetera" : "Starta", icon: "play.fill", style: .dark) {
                     opened = nil
-                    store.guides[courseKey] = nil
                     state.beginLevel(topic, course: courseKey)
                 }
             } else {

@@ -60,7 +60,15 @@ final class AppState {
     var mailFilter = MailFilter.inbox {
         didSet { defaults.set(String(describing: mailFilter), forKey: "mailFilter") }
     }
-    var studySession: StudySession?
+    var studySession: StudySession? {
+        didSet { PausedSession.keep(studySession, in: defaults) }
+    }
+    /// Sittings put aside to go on with later.
+    var pausedSessions: [PausedSession] = [] {
+        didSet { defaults.set(try? JSONEncoder().encode(pausedSessions), forKey: PausedSession.key) }
+    }
+    /// The halfway test of a sitting just picked up, until the study store has taken it.
+    var restoredTest: (course: String, test: LevelTest)?
     /// Set by a next step, so that the cards open on that topic.
     var cardTopics: [String: String] = [:]
     let store: CourseStore
@@ -257,6 +265,13 @@ final class AppState {
         reloadCourses()
         if !testing { noteVersion(Updates.currentVersion) }
         restoreTabs()
+        pausedSessions = PausedSession.load(self.defaults)
+        // A sitting that was under way when Snø quit can be picked up again.
+        if let left = PausedSession.left(in: self.defaults) {
+            pausedSessions.removeAll { $0.isSame(as: left) }
+            pausedSessions.append(left)
+            PausedSession.keep(nil, in: self.defaults)
+        }
     }
 
     #if DEBUG
@@ -272,6 +287,7 @@ final class AppState {
     func deleteCourse(_ key: String) {
         if key.hasPrefix("canvas:") { dismissedCourses.insert(key) }
         store.delete(key)
+        pausedSessions.removeAll { $0.courseKey == key }
         reloadCourses()
         selectedCourse = nil
     }

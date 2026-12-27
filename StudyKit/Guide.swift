@@ -163,8 +163,8 @@ enum Guide {
 }
 
 /// The short test that clears a level. Claude judges each answer, the app counts.
-struct LevelTest: Equatable, Sendable {
-    struct Result: Equatable, Sendable {
+struct LevelTest: Codable, Equatable, Sendable {
+    struct Result: Codable, Equatable, Sendable {
         var verdict: String
         var feedback: String
 
@@ -183,7 +183,7 @@ struct LevelTest: Equatable, Sendable {
     static let passMark = 0.8
 
     /// How sure the student was before seeing the result.
-    enum Confidence: String, CaseIterable, Sendable {
+    enum Confidence: String, CaseIterable, Codable, Sendable {
         case unsure, fairly, sure
 
         var title: LocalizedStringKey {
