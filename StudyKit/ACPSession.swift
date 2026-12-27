@@ -52,8 +52,8 @@ struct ACPSession: Sendable {
         guard let request = (message["id"] as? Int).flatMap(Request.init) else { return ([], false) }
         if let error = message["error"] as? [String: Any] {
             if error["message"] as? String == "Authentication required" { throw AntigravityCLI.Failure.notLoggedIn }
-            // Also a model that is no longer offered. It is not swapped for another one behind the student's back.
-            throw AntigravityCLI.Failure.noAnswer
+            // A model that is no longer offered. Only the default one is swapped, never one the student chose.
+            throw request == .model ? AntigravityCLI.Failure.modelRefused : AntigravityCLI.Failure.noAnswer
         }
         guard let result = message["result"] as? [String: Any] else { throw AntigravityCLI.Failure.noAnswer }
         switch request {

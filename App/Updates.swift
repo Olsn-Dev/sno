@@ -29,6 +29,9 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Banan har blivit ett vinterlandskap, och slutprovet ger 1–5 stjärnor per uppgift med vad du kan göra bättre."),
+            String(localized: "Välj Snøs röst och personlighet under Inställningar."),
+            String(localized: "Nivåerna är kortare, planen följer din takt och en klarad nivå räcker för sviten."),
             String(localized: "Välj hur du vill lära dig, så läggs banan upp efter det. Varje nivå visar hur långt du har kommit."),
             String(localized: "Börja plugga med en knapp, och få det du hade svårast för repeterat i chatten."),
             String(localized: "Pausa eller stäng Snø mitt i ett pass och klicka Fortsätt sen. Varje nivå har sin egen chatt."),

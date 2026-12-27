@@ -204,7 +204,7 @@ extension StudyStore {
                 let images = selection.images.map { (file: file(for: $0.documentID), page: $0) }
                 imageCount = images.count
                 let reply = try await self.ask(await Self.blocks(prompt: prompt, images: images, documents: ids),
-                                               Tutor.system, model)
+                                               Tutor.system + Persona.rules(), model)
                 answer = Tutor.answer(from: reply, pages: selection.text, documents: ids)
                 guard !answer.found, mayAsk, !answer.search.isEmpty else { break }
                 rounds += 1
@@ -277,10 +277,12 @@ extension StudyStore {
             var system = Guide.system(resistance: command.resistance ?? resistance, mode: state.mode)
             // A level of a course with a chosen approach gets a plan of its own.
             let level = chat != courseKey && !topic.isEmpty ? topic.lowercased() : nil
-            if let level, let approach = study(courseKey).approach {
-                system += Guide.levelRules(approach: approach.teaching(note: study(courseKey).approachNote),
+            if let level {
+                let note = study(courseKey).approachNote
+                system += Guide.levelRules(approach: study(courseKey).approach?.teaching(note: note),
                                            plan: study(courseKey).levelPlans[level])
             }
+            system += Persona.rules()
             // Asked for, or the first guided question of a new day.
             let done = study(courseKey).recapped.map { Calendar.current.isDateInToday($0) } ?? false
             let started = repeating ? study(courseKey).recap(beforeToday: false)
@@ -296,7 +298,7 @@ extension StudyStore {
             }
             turn.answer = TutorAnswer(text: reply.text, found: true, citations: [], rejected: 0)
             turn.ready = reply.ready
-            if let level, study(courseKey).approach != nil,
+            if let level,
                let plan = Guide.progress(study(courseKey).levelPlans[level], steps: reply.steps, step: reply.step) {
                 update(courseKey) { $0.levelPlans[level] = plan }
             }
@@ -325,6 +327,7 @@ extension StudyStore {
         case .notLoggedIn: String(localized: "Antigravity är inte inloggad. Guiden under Inställningar visar hur du loggar in.")
         case .unsafeSession: String(localized: "Avbröt: Gemini försökte använda ett verktyg.")
         case .noAnswer: String(localized: "Inget svar från Gemini. Gränsen kan vara nådd, se Inställningar.")
+        case .modelRefused: String(localized: "Gemini-modellen går inte att använda. Välj en annan under Inställningar.")
         }
     }
 }
@@ -398,9 +401,9 @@ struct ChatView: View {
         }
         .onAppear { focused = true }
         .countsAsStudy(courseKey, on: question)
-        // With an approach chosen, Snø starts a new level by itself and makes its plan.
+        // Snø starts a new level by itself and makes its plan.
         .task(id: chat) {
-            guard session?.isLevel == true, turns.isEmpty, !guided, store.study(courseKey).approach != nil else { return }
+            guard session?.isLevel == true, turns.isEmpty, !guided else { return }
             let topic = topic
             let chat = chat
             store.runChat(chat) {

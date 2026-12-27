@@ -75,7 +75,9 @@ enum AI {
         case .claude:
             try await ClaudeCLI.locate().converse(blocks, system: system, model: model)
         case .antigravity:
-            try await AntigravityCLI.locate().converse(blocks, system: system, model: AntigravityCLI.preferredModel)
+            try await AntigravityCLI.answer {
+                try await AntigravityCLI.locate().converse(blocks, system: system, model: $0)
+            }
         }
     }
 
@@ -85,8 +87,9 @@ enum AI {
         case .claude:
             return try await ClaudeCLI.locate().searchWeb(prompt, system: system, model: model)
         case .antigravity:
-            let text = try await AntigravityCLI.locate().converse([.text(prompt)], system: system,
-                                                                  model: AntigravityCLI.preferredModel, web: true)
+            let text = try await AntigravityCLI.answer {
+                try await AntigravityCLI.locate().converse([.text(prompt)], system: system, model: $0, web: true)
+            }
             return WebAnswer.fromGemini(text)
         }
     }

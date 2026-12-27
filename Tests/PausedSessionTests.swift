@@ -30,6 +30,16 @@ import Testing
         #expect(second.pausedSessions.isEmpty)
     }
 
+    @Test func timedWorkCountsTowardsTheLevel() {
+        let state = state(UserDefaults(suiteName: "paused-\(UUID().uuidString)")!)
+        state.beginLevel("Balkar", course: "a", now: start)
+        state.studySession?.timed = true
+        state.startStudyTimer(.pomodoro, course: "a", now: start)
+        state.pauseStudy(now: start + 600)
+        state.beginLevel("Balkar", course: "a", now: start + 9_000)
+        #expect(state.studySession?.seconds == 600)
+    }
+
     @Test func aSittingLeftWhenSnoClosesCanBePickedUp() {
         let defaults = UserDefaults(suiteName: "paused-\(UUID().uuidString)")!
         state(defaults).beginLevel("Balkar", course: "a", now: start)

@@ -117,7 +117,7 @@ extension AppState {
             // Earlier answers may name events, so they are not repeated once the calendar is not shared.
             let prompt = Assistant.prompt(question: question, items: items, history: withheld || noMail ? [] : history, now: now,
                                           calendarWithheld: withheld, mailWithheld: noMail)
-            let reply = try await ask([.text(prompt)], Assistant.system, model)
+            let reply = try await ask([.text(prompt)], Assistant.system + Persona.rules(), model)
             result = Assistant.turn(question: question, reply: reply, items: items)
         } catch {
             result = AssistantTurn(question: question, text: StudyStore.describe(error), fromAI: true, failed: true)

@@ -22,6 +22,8 @@ struct StudySession: Equatable, Identifiable {
     var timed: Bool?
     /// Started from a level on the path, and not from today's plan.
     var isLevel = false
+    /// Time studied in this sitting, to learn how long a level takes.
+    var seconds = 0
 
     /// Each level has a chat of its own. A day of study uses the course's.
     var chatKey: String { isLevel ? Self.levelChat(courseKey, topic) : courseKey }

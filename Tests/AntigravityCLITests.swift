@@ -64,7 +64,8 @@ import Testing
         _ = try session.receive(result(1, "{}"))
         let next = try #require(try session.receive(result(2, #"{"sessionId":"s"}"#)).send.first)
         #expect(try json(next)["method"] as? String == "session/set_config_option")
-        #expect(throws: AntigravityCLI.Failure.noAnswer) {
+        // Told apart from no answer, so that only the default model is ever replaced.
+        #expect(throws: AntigravityCLI.Failure.modelRefused) {
             try session.receive(Data(#"{"jsonrpc":"2.0","id":3,"error":{"code":-32602,"message":"Unknown model ID"}}"#.utf8))
         }
     }

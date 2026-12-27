@@ -140,7 +140,7 @@ import Testing
     }
 
     @Test func clearingALevelKeepsTheDaysTopicsAndTheLastOneTicksIt() async throws {
-        let verdicts = Array(repeating: "=== bedömning\nresultat: rätt\nOk.", count: 5).joined(separator: "\n")
+        let verdicts = Array(repeating: "=== bedömning\nstjärnor: 5\nOk.", count: 5).joined(separator: "\n")
         let store = try await store(Replies([verdicts]))
         try await store.add(pdfAt: book(["momentum exam"]), courseKey: "a", kind: .exam)
         let id = try #require(store.documents.first?.id)
@@ -253,7 +253,7 @@ import Testing
     @Test(arguments: [(["rätt", "rätt", "rätt", "rätt", "fel"], true), (["rätt", "rätt", "rätt", "fel", "fel"], false)])
     func fourRightOfFiveClearsTheLevel(_ verdicts: [String], passes: Bool) async throws {
         let store = try store()
-        let reply = gradingReply(verdicts)
+        let reply = verdicts.map { "=== bedömning\nstjärnor: \($0 == "rätt" ? 5 : 1)\nOk." }.joined(separator: "\n")
         store.tests["a"] = LevelTest(topic: "Moment", questions: Array(repeating: "?", count: 5))
         store.ask = { _, _, _ in reply }
         await store.gradeTest(courseKey: "a", answers: Array(repeating: "svar", count: 5), model: .sonnet)

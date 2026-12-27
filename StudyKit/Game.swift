@@ -77,19 +77,20 @@ extension StudyStore {
 
     var goalDays: Int { study(Self.gameKey).goals.count }
 
-    /// Study days in a row, over the courses given. Only planned days count, so a rest day breaks nothing,
-    /// and today breaks nothing while there is still time.
+    /// Study days in a row, over the courses given. One cleared level is enough for a day. Only planned days
+    /// can break it, so a rest day breaks nothing, and today breaks nothing while there is still time.
     func streak(_ courseKeys: [String], now: Date = .now) -> Int {
         let calendar = Swedish.calendar
         let today = calendar.startOfDay(for: now)
         var planned: [Date: Bool] = [:]
         for key in courseKeys {
             let study = study(key)
-            let met = Set(study.goals)
+            let cleared = (study.levelDays + study.passed.values).map { calendar.startOfDay(for: $0) }
+            let met = Set(study.goals + cleared)
             for day in study.days where day.date <= today && day.movedTo == nil && !day.topics.isEmpty {
-                planned[day.date] = (planned[day.date] ?? true) && met.contains(day.date)
+                planned[day.date] = (planned[day.date] ?? false) || met.contains(day.date)
             }
-            for day in met where planned[day] == nil { planned[day] = true }
+            for day in met { planned[day] = true }
         }
         var count = 0
         for date in planned.keys.sorted(by: >) {
@@ -101,18 +102,19 @@ extension StudyStore {
 
 struct StarRow: View {
     let stars: Int
+    var of = 3
     var size: CGFloat = 10
 
     var body: some View {
         HStack(spacing: 2) {
-            ForEach(1...3, id: \.self) { number in
+            ForEach(1...of, id: \.self) { number in
                 Image(systemName: number <= stars ? "star.fill" : "star")
                     .font(.system(size: size))
                     .foregroundStyle(number <= stars ? Paint.accent : Paint.muted)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Stjärnor: \(stars) av 3"))
+        .accessibilityLabel(Text("Stjärnor: \(stars) av \(of)"))
     }
 }
 

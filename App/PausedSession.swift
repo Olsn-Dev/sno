@@ -9,6 +9,7 @@ struct PausedSession: Codable, Equatable {
     var timed: Bool?
     let isLevel: Bool
     let pausedAt: Date
+    var seconds: Int?
     /// How far the timer had come, when the sitting used one.
     var elapsed: TimeInterval = 0
     var method: String?
@@ -26,6 +27,7 @@ struct PausedSession: Codable, Equatable {
         timed = session.timed
         isLevel = session.isLevel
         pausedAt = date
+        seconds = session.seconds
     }
 
     /// Written down while the sitting runs, in case Snø is closed without warning.
@@ -58,6 +60,8 @@ extension AppState {
 
     /// Puts the sitting aside. The clock stops, and the time away is not study time.
     func pauseStudy(test: LevelTest? = nil, now: Date = .now) {
+        // What the timer has counted so far belongs to the sitting.
+        logFocus(now: now)
         guard let session = studySession else { return }
         var paused = PausedSession(session, at: now)
         if let test, test.topic == session.topic, test.results == nil, !test.questions.isEmpty { paused.test = test }
@@ -77,7 +81,8 @@ extension AppState {
     func resumeStudy(_ paused: PausedSession, now: Date = .now) {
         pausedSessions.removeAll { $0.isSame(as: paused) }
         studySession = StudySession(courseKey: paused.courseKey, topics: paused.topics, isRehearsal: paused.isRehearsal,
-                                    topic: paused.topic, startedAt: now, timed: paused.timed, isLevel: paused.isLevel)
+                                    topic: paused.topic, startedAt: now, timed: paused.timed, isLevel: paused.isLevel,
+                                    seconds: paused.seconds ?? 0)
         restoredTest = paused.test.map { (paused.courseKey, $0) }
         guard let method = paused.method.flatMap(FocusMethod.init), !focus.isRunning else { return }
         focusCourse = paused.courseKey

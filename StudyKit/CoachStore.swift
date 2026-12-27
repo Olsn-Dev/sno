@@ -364,14 +364,15 @@ extension StudyStore {
         }
     }
 
-    func gradeTest(courseKey: String, answers: [String], exam: Date? = nil, model: ClaudeModel) async {
+    func gradeTest(courseKey: String, answers: [String], exam: Date? = nil, seconds: Int = 0,
+                   model: ClaudeModel) async {
         await perform(courseKey, "level") {
             guard var test = tests[courseKey], test.results == nil, answers.count == test.questions.count else { return }
             let material = await levelMaterial(courseKey, about: test.topic)
             let prompt = LevelTest.gradingPrompt(topic: test.topic, questions: test.questions, answers: answers,
                                                  sure: test.sure, material: material)
             let reply = try await ask([.text(prompt)], LevelTest.system, model)
-            guard let results = LevelTest.results(from: reply, count: test.questions.count) else { throw CoachError.unconfirmed }
+            guard let results = LevelTest.ratings(from: reply, answers: answers) else { throw CoachError.unconfirmed }
             test.results = results
             tests[courseKey] = test
             // The number the level has now is the one it keeps.
@@ -379,9 +380,9 @@ extension StudyStore {
             update(courseKey) {
                 for (index, result) in results.enumerated() {
                     $0.record(topic: test.topic, score: result.score)
-                    if result.score < 1 {
+                    if result.rating <= 3 {
                         $0.remember(mistake: test.questions[index], answer: result.feedback, topic: test.topic,
-                                    sure: test.sure[index] == .sure && result.score == 0)
+                                    sure: test.sure[index] == .sure && result.rating <= 2)
                     }
                 }
                 if test.passed {
@@ -389,6 +390,9 @@ extension StudyStore {
                     $0.levels = order
                     $0.passed[key] = .now
                     $0.best[key] = max($0.best[key] ?? 0, test.score ?? 0)
+                    $0.levelDays.append(.now)
+                    // Shorter than this was only the test.
+                    if seconds >= 300 { $0.levelMinutes = Array(($0.levelMinutes + [seconds / 60]).suffix(10)) }
                 }
                 $0.tested = .now
             }
@@ -439,7 +443,9 @@ extension StudyStore {
         // The order leads to what is left. A cleared topic would otherwise come first again every day.
         let order = study.order.filter { study.passed[$0.lowercased()] == nil }
         return StudyPlan.make(topics: topics, from: now, exam: exam, minutesPerDay: study.minutesPerDay,
-                              adjustments: adjustments ?? study.plan, calendar: Swedish.calendar, order: order)
+                              adjustments: adjustments ?? study.plan, calendar: Swedish.calendar, order: order,
+                              minutesPerLevel: study.minutesPerLevel,
+                              open: topics.count { study.passed[$0.name.lowercased()] == nil })
     }
 
     func changePlan(_ courseKey: String, to adjustments: PlanAdjustments) {

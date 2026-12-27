@@ -12273,22 +12273,6 @@
         }
       }
     },
-    "Svit: %lld pluggdagar i rad. En dag räknas när alla dagens nivåer är klarade." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Streak: %lld study days in a row. A day counts when all of its levels are cleared."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Svit: %lld pluggdagar i rad. En dag räknas när alla dagens nivåer är klarade."
-          }
-        }
-      }
-    },
     "Hopfälld" : {
       "localizations" : {
         "en" : {
@@ -13373,6 +13357,294 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fortsätt utan att ordna om"
+          }
+        }
+      }
+    },
+    "%@ av 5 stjärnor i snitt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of 5 stars on average"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ av 5 stjärnor i snitt"
+          }
+        }
+      }
+    },
+    "%lld av 5 stjärnor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of 5 stars"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld av 5 stjärnor"
+          }
+        }
+      }
+    },
+    "Coach" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach"
+          }
+        }
+      }
+    },
+    "För att klara nivån krävs 4 av 5 i snitt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clearing the level takes 4 of 5 on average."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För att klara nivån krävs 4 av 5 i snitt."
+          }
+        }
+      }
+    },
+    "Girly" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girly"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girly"
+          }
+        }
+      }
+    },
+    "Gäller chatten. Rättningen är lika noggrann, hur Snø än pratar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies to the chat. Grading is just as careful however Snø talks."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gäller chatten. Rättningen är lika noggrann, hur Snø än pratar."
+          }
+        }
+      }
+    },
+    "Jordnära" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grounded"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jordnära"
+          }
+        }
+      }
+    },
+    "Peppande" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheering"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peppande"
+          }
+        }
+      }
+    },
+    "Personlighet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personality"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personlighet"
+          }
+        }
+      }
+    },
+    "Pirat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pirate"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pirat"
+          }
+        }
+      }
+    },
+    "Professor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Professor"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Professor"
+          }
+        }
+      }
+    },
+    "Röst" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Röst"
+          }
+        }
+      }
+    },
+    "Stjärnor: %lld av %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stars: %1$lld of %2$lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stjärnor: %lld av %lld"
+          }
+        }
+      }
+    },
+    "Banan har blivit ett vinterlandskap, och slutprovet ger 1–5 stjärnor per uppgift med vad du kan göra bättre." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The path is now a winter landscape, and the final test gives one to five stars per answer with what to do better."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banan har blivit ett vinterlandskap, och slutprovet ger 1–5 stjärnor per uppgift med vad du kan göra bättre."
+          }
+        }
+      }
+    },
+    "Välj Snøs röst och personlighet under Inställningar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick Snø's voice and personality under Settings."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj Snøs röst och personlighet under Inställningar."
+          }
+        }
+      }
+    },
+    "Nivåerna är kortare, planen följer din takt och en klarad nivå räcker för sviten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levels are shorter, the plan follows your pace and one cleared level keeps your streak."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivåerna är kortare, planen följer din takt och en klarad nivå räcker för sviten."
+          }
+        }
+      }
+    },
+    "Svit: %lld pluggdagar i rad. En dag räknas när du har klarat en nivå." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak: %lld study days in a row. A day counts when you have cleared a level."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svit: %lld pluggdagar i rad. En dag räknas när du har klarat en nivå."
+          }
+        }
+      }
+    },
+    "Gemini-modellen går inte att använda. Välj en annan under Inställningar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That Gemini model cannot be used. Pick another under Settings."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini-modellen går inte att använda. Välj en annan under Inställningar."
           }
         }
       }

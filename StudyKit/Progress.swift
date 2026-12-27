@@ -97,7 +97,7 @@ enum StudyPlan {
     /// Gives more time to what is worth more and what the student knows less. The last day of study is a rehearsal.
     static func make(topics: [PlanTopic], from now: Date, exam: Date, minutesPerDay: Int,
                      adjustments: PlanAdjustments = PlanAdjustments(), calendar: Calendar = .current,
-                     order: [String] = []) -> [PlanDay] {
+                     order: [String] = [], minutesPerLevel: Int = minutesPerSession, open: Int? = nil) -> [PlanDay] {
         let today = calendar.startOfDay(for: now)
         let start = min(today, adjustments.start.map { calendar.startOfDay(for: $0) } ?? today)
         let available = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: exam)).day ?? 0
@@ -109,7 +109,11 @@ enum StudyPlan {
         }
         let studyDates = dates.filter { !rests($0) }
         let rehearsal = studyDates.count > 1 ? studyDates.last : nil
-        let sessions = max(1, minutesPerDay / minutesPerSession)
+        // Slower levels mean fewer a day, but never so few that a topic cannot come up before the exam.
+        let usual = max(1, minutesPerDay / minutesPerSession)
+        let studyDays = max(1, studyDates.count - (rehearsal == nil ? 0 : 1))
+        let needed = ((open ?? topics.count) + studyDays - 1) / studyDays
+        let sessions = max(1, min(usual, max(minutesPerDay / max(minutesPerSession, minutesPerLevel), needed)))
         // An unknown topic is treated as half known.
         let need = topics.map { max(0.1, $0.weight) * (adjustments.focus[$0.name] ?? 1) * (1.2 - ($0.mastery ?? 0.5)) }
         var given = Array(repeating: 0, count: topics.count)

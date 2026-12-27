@@ -15,6 +15,8 @@ struct AntigravityCLI: Sendable {
         case notLoggedIn
         case unsafeSession
         case noAnswer
+        /// Antigravity would not take the model asked for.
+        case modelRefused
     }
 
     struct Model: Equatable, Identifiable, Sendable {
@@ -27,8 +29,21 @@ struct AntigravityCLI: Sendable {
     /// Antigravity's own web search, the one tool that may be let through.
     static let webTool = "search_web"
 
+    /// What Snø uses until something else is chosen. Antigravity's own default is heavier than needed.
+    static let defaultModel = "gemini-helium-medium"
+
     /// Empty for Antigravity's own default.
-    static var preferredModel: String { UserDefaults.standard.string(forKey: modelKey) ?? "" }
+    static var preferredModel: String { UserDefaults.standard.string(forKey: modelKey) ?? defaultModel }
+
+    /// An account without the default model still gets an answer. A model the student chose is never swapped.
+    static func answer<Value>(_ ask: (String) async throws -> Value) async throws -> Value {
+        let model = preferredModel
+        do {
+            return try await ask(model)
+        } catch Failure.modelRefused where UserDefaults.standard.object(forKey: modelKey) == nil {
+            return try await ask("")
+        }
+    }
 
     var executable: URL
 

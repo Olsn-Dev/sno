@@ -19,7 +19,10 @@ struct LevelMapView: View {
         let topic: String?
     }
 
-    private static let step: CGFloat = 108
+    private static let step: CGFloat = 154
+    /// Where the first level's middle lies.
+    private static let top: CGFloat = 76
+    private static let art: CGFloat = 92
     /// How far to the side each level lies, as a share of the swing. It repeats.
     private static let sway: [CGFloat] = [0, 0.7, 1, 0.7, 0, -0.7, -1, -0.7]
 
@@ -42,18 +45,26 @@ struct LevelMapView: View {
                 let middle = geometry.size.width / 2
                 let swing = min(170, max(0, middle - 130))
                 let points = levels.indices.map { index in
-                    CGPoint(x: middle + Self.sway[index % Self.sway.count] * swing, y: Self.step * CGFloat(index) + 46)
+                    CGPoint(x: middle + Self.sway[index % Self.sway.count] * swing, y: Self.step * CGFloat(index) + Self.top)
                 }
                     ScrollView {
                         ZStack(alignment: .topLeading) {
                             trail(points).stroke(Paint.ink.opacity(0.18),
                                                  style: StrokeStyle(lineWidth: 6, lineCap: .round, dash: [1, 14]))
+                            // Scenery on the other side of the path, where there is room for it.
+                            if middle >= 260 {
+                                ForEach(Array(stride(from: 0, to: levels.count, by: 2)), id: \.self) { index in
+                                    let side: CGFloat = Self.sway[index % Self.sway.count] > 0 || index % 4 == 2 ? -1 : 1
+                                    SnowArt(name: "decor-\(index / 2 % 7)", size: 64, ink: .ink.opacity(0.22), snow: 0.5)
+                                        .position(x: middle + side * (swing + 36), y: points[index].y + 34)
+                                }
+                            }
                             ForEach(Array(levels.enumerated()), id: \.element.id) { index, level in
                                 node(level, today: today, waits: level.id == todays(levels, today))
                                     .position(points[index])
                             }
                         }
-                        .frame(width: geometry.size.width, height: Self.step * CGFloat(levels.count) + 10)
+                        .frame(width: geometry.size.width, height: Self.step * CGFloat(levels.count) + 20)
                     }
                     .scrollIndicators(.never)
                     .scrollPosition($position)
@@ -65,7 +76,7 @@ struct LevelMapView: View {
                         try? await Task.sleep(for: .milliseconds(150))
                         guard !Task.isCancelled, let index = levels.firstIndex(where: { $0.id == next }) else { return }
                         // The level before it stays in sight above.
-                        position.scrollTo(y: max(0, points[index].y - Self.step - 46))
+                        position.scrollTo(y: max(0, points[index].y - Self.step - Self.top))
                     }
             }
         }
@@ -126,34 +137,41 @@ struct LevelMapView: View {
         let faded = refreshes && level.topic.map { store.needsRefresh(courseKey, $0) } == true
         return Button { opened = level } label: {
             VStack(spacing: 4) {
-                ZStack {
-                    Circle().fill(passed ? Paint.accent.opacity(faded ? 0.35 : 1) : isToday ? Paint.strong : Paint.surface)
-                    Circle().strokeBorder(isToday ? Paint.accent : Paint.line, lineWidth: isToday ? 4 : 1)
-                    Group {
-                        if paused {
-                            Image(systemName: "pause.fill")
-                        } else if faded {
-                            Image(systemName: "arrow.clockwise").foregroundStyle(Paint.ink)
-                        } else if passed {
-                            Image(systemName: "checkmark")
-                        } else if level.topic == nil {
-                            Image(systemName: "flag.checkered")
-                        } else if isToday {
-                            Image(systemName: "star.fill")
-                        } else {
-                            Text(level.number, format: .number)
+                // The rehearsal is the summit. The levels take turns at the other places.
+                SnowArt(name: level.topic == nil ? "level-summit" : "level-\((level.number - 1) % 11)", size: Self.art,
+                        ink: passed ? Paint.accent.opacity(faded ? 0.5 : 1) : isToday ? .art : .ink.opacity(0.42),
+                        snow: passed || isToday ? 1 : 0.7)
+                    .overlay(alignment: .bottomTrailing) {
+                        ZStack {
+                            Circle().fill(passed ? Paint.accent : isToday ? Paint.strong : Paint.panel)
+                            Circle().strokeBorder(isToday ? Paint.accent : Paint.line, lineWidth: isToday ? 3 : 1)
+                            Group {
+                                if paused {
+                                    Image(systemName: "pause.fill")
+                                } else if faded {
+                                    Image(systemName: "arrow.clockwise")
+                                } else if passed {
+                                    Image(systemName: "checkmark")
+                                } else if level.topic == nil {
+                                    Image(systemName: "flag.checkered")
+                                } else if isToday {
+                                    Image(systemName: "star.fill")
+                                } else {
+                                    Text(level.number, format: .number)
+                                }
+                            }
+                            .font(.app(12, .bold))
+                            .foregroundStyle(passed ? Paint.onAccent : isToday ? Paint.onStrong : .ink)
                         }
+                        .frame(width: 28, height: 28)
+                        .offset(x: 6, y: 2)
                     }
-                    .font(.app(17, .semibold))
-                    .foregroundStyle(passed ? Paint.onAccent : isToday ? Paint.onStrong : .ink)
-                }
-                .frame(width: 58, height: 58)
                 Text(verbatim: name).font(.app(11, .medium)).lineLimit(2).multilineTextAlignment(.center)
                     .frame(width: 170)
                 if paused {
                     Text("Pausad").font(.app(10, .semibold)).foregroundStyle(Paint.accentInk)
                 }
-                if !passed, let topic = level.topic?.lowercased() {
+                if !passed, !paused, let topic = level.topic?.lowercased() {
                     if let plan = store.study(courseKey).levelPlans[topic] {
                         Text("\(plan.done) av \(plan.steps.count) steg").font(.app(10, .medium)).foregroundStyle(Paint.muted)
                     } else if store.study(courseKey).known.contains(topic) {
@@ -169,7 +187,7 @@ struct LevelMapView: View {
         .buttonStyle(.plain)
         .overlay(alignment: .topTrailing) {
             // Snø waits at the first of today's levels.
-            if waits { Mascot(pose: .waving, size: 40).offset(x: -18, y: -12) }
+            if waits { Mascot(pose: .waving, size: 40).offset(x: -30, y: -6) }
         }
         .accessibilityLabel(paused ? Text("\(name), pausad") : faded ? Text("\(name), dags att friska upp") : passed ? Text("\(name), klarad") : isToday ? Text("\(name), i dag") : Text(verbatim: name))
         .popover(isPresented: Binding(get: { opened == level }, set: { if !$0 { opened = nil } }), arrowEdge: .trailing) {
@@ -241,11 +259,12 @@ struct LevelTestSheet: View {
                 HStack(spacing: 12) {
                     Mascot(pose: test.passed ? .cheering : .determined, size: test.passed ? 84 : 64)
                     VStack(alignment: .leading) {
+                        Text("\((score * 5).formatted(.number.precision(.fractionLength(1)))) av 5 stjärnor i snitt")
+                            .font(.app(22, .semibold))
                         Text(test.passed ? "Nivån är klarad!" : "Inte riktigt än.").font(.app(16, .semibold))
-                        if test.passed { StarRow(stars: Stars.of(score), size: 18) }
-                        Text("Resultat: \(score.formatted(.percent.precision(.fractionLength(0)))). För att klara nivån krävs 80 %.")
+                        Text("För att klara nivån krävs 4 av 5 i snitt.")
                             .font(.app(12)).foregroundStyle(Paint.muted)
-                        if score < 1 {
+                        if test.results?.contains(where: { $0.rating <= 3 }) == true {
                             Label("Det du missade ligger nu bland repetitionskorten.", systemImage: "rectangle.on.rectangle")
                                 .font(.app(12, .medium))
                         }
@@ -265,8 +284,10 @@ struct LevelTestSheet: View {
                             AnswerText(text: question)
                             if let results = test?.results, results.indices.contains(index) {
                                 Text(verbatim: answers[index]).font(.app(12)).foregroundStyle(Paint.muted)
-                                Text(verbatim: results[index].label).font(.app(12, .bold))
-                                if test?.sure[index] == .sure, results[index].score == 0 {
+                                StarRow(stars: results[index].rating, of: 5, size: 15)
+                                    .accessibilityElement()
+                                    .accessibilityLabel(Text("\(results[index].rating) av 5 stjärnor"))
+                                if test?.sure[index] == .sure, results[index].rating <= 2 {
                                     Label("Du var säker men hade fel. Den repeteras först.", systemImage: "exclamationmark.circle")
                                         .font(.app(11, .medium)).foregroundStyle(Paint.warning)
                                 }
@@ -291,7 +312,12 @@ struct LevelTestSheet: View {
                 PillButton(title: "Lämna in", icon: "paperplane", style: .dark) {
                     let answers = answers
                     let exam = state.examDate(for: courseKey, chosen: store.study(courseKey).examDate)
-                    Task { await store.gradeTest(courseKey: courseKey, answers: answers, exam: exam, model: model) }
+                    state.logFocus()
+                    let session = state.studySession
+                    let spent = session?.courseKey == courseKey && session?.topic == test.topic ? session?.seconds ?? 0 : 0
+                    Task {
+                        await store.gradeTest(courseKey: courseKey, answers: answers, exam: exam, seconds: spent, model: model)
+                    }
                 }
                 .disabled(store.isBusy(courseKey, "level"))
             } else if let test, !store.isBusy(courseKey, "level") {
@@ -337,5 +363,23 @@ struct ApproachSheet: View {
         .frame(width: 560, height: 520)
         .foregroundStyle(Paint.ink)
         .background(Paint.panel)
+    }
+}
+
+/// A drawing of the winter landscape, in the theme's colours: the shape in one, and the snow on it in white.
+struct SnowArt: View {
+    let name: String
+    let size: CGFloat
+    let ink: Paint
+    var snow = 1.0
+
+    var body: some View {
+        ZStack {
+            Image("\(name)-snow").resizable().renderingMode(.template).foregroundStyle(Color.white.opacity(snow))
+            Image(name).resizable().renderingMode(.template).foregroundStyle(ink)
+        }
+        .frame(width: size, height: size)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

@@ -104,3 +104,11 @@ footer { border-top: 1px solid var(--line); padding: 2rem 1.5rem; text-align: ce
   * { transition: none !important; }
   #snow { display: none; }
 }
+
+/* The study path: the app's own level drawings on a dotted trail. */
+.path { max-width: 900px; margin: 0 auto; padding: 10vh 1.5rem; text-align: center; }
+.path p { color: var(--muted); max-width: 34rem; margin: 0 auto; }
+.path ol { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 2.5rem; margin: 2.5rem 0; padding: 0; }
+.path li { display: flex; flex-direction: column; align-items: center; gap: .4rem; font-size: .9rem; }
+.path li:nth-child(even) { transform: translateY(1.5rem); }
+.path .mask { width: 7rem; height: 7rem; }

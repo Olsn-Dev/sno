@@ -114,6 +114,7 @@ extension AppState {
         focusLogged += TimeInterval(seconds)
         focusEntries.add(seconds: seconds, course: focusCourse, at: now)
         focusFile?.save(focusEntries)
+        addLevelTime(seconds, course: focusCourse)
     }
 
     /// For when the Mac goes to sleep, which is not study time.

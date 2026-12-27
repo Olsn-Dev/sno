@@ -10,7 +10,9 @@ struct CladeSettingsCard: View {
 
     @Environment(AppState.self) private var state
     @AppStorage("cladeModel") private var model = ClaudeModel.sonnet
-    @AppStorage(AntigravityCLI.modelKey) private var geminiModel = ""
+    @AppStorage(SnowVoice.key) private var voice = SnowVoice.standard
+    @AppStorage(SnowAttitude.key) private var attitude = SnowAttitude.standard
+    @AppStorage(AntigravityCLI.modelKey) private var geminiModel = AntigravityCLI.defaultModel
     @AppStorage("webSearch") private var webSearch = true
     @State private var geminiModels: [AntigravityCLI.Model] = []
     @State private var status = Status.idle
@@ -27,6 +29,13 @@ struct CladeSettingsCard: View {
                     CapsulePicker(options: AIProvider.allCases, selection: Binding(
                         get: { state.aiProvider }, set: { state.aiProvider = $0 })) { Text(verbatim: $0.title) }
                     if state.aiProvider == .claude { claudeModels } else { antigravityModels }
+                    HStack(spacing: 8) {
+                        PillPicker(title: "Röst", selection: $voice, options: SnowVoice.allCases, name: { $0.name })
+                        PillPicker(title: "Personlighet", selection: $attitude, options: SnowAttitude.allCases,
+                                   name: { $0.name })
+                    }
+                    Text("Gäller chatten. Rättningen är lika noggrann, hur Snø än pratar.")
+                        .font(.app(11)).foregroundStyle(Paint.muted)
                     Toggle("Sök på webben när svaret inte finns i materialet", isOn: $webSearch).font(.app(12))
                     Text("Bara frågan och kursens namn skickas till sökningen, inget ur materialet.")
                         .font(.app(11)).foregroundStyle(Paint.muted)

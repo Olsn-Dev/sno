@@ -120,7 +120,7 @@ struct RankCard: View {
                 }
             }
             .font(.app(12, .medium))
-            Text("Svit: \(streak) pluggdagar i rad. En dag räknas när alla dagens nivåer är klarade.")
+            Text("Svit: \(streak) pluggdagar i rad. En dag räknas när du har klarat en nivå.")
                 .font(.app(10)).opacity(0.75)
         }
         .padding(.horizontal, 14)

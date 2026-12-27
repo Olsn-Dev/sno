@@ -15,6 +15,12 @@ extension AppState {
         guard gap >= 1, gap <= Self.longestPause else { return }
         focusEntries.add(seconds: Int(gap), course: course, at: now)
         focusFile?.save(focusEntries)
+        addLevelTime(Int(gap), course: course)
+    }
+
+    func addLevelTime(_ seconds: Int, course: String?) {
+        guard studySession?.isLevel == true, studySession?.courseKey == course else { return }
+        studySession?.seconds += seconds
     }
 
     /// Study time this week, over all courses, in seconds.

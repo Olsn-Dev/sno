@@ -48,6 +48,8 @@ struct Theme: Equatable, Sendable {
     let line, panel, warning, glassTint: Color
     /// White at full strength would be far too bright on a dark background.
     let surfaceScale: Double
+    /// The drawing of the level that is next.
+    let art: Color
     let clear = Color.clear
 
     var isDark: Bool { kind == .polarnatt }
@@ -59,7 +61,8 @@ struct Theme: Equatable, Sendable {
         accentOnStrong: Color(hex: 0x8CC4F0), accentInk: Color(hex: 0x2A6FAE),
         surface: .white, inset: Color(hex: 0xDCE7F5).opacity(0.75),
         line: Color(hex: 0x16233F).opacity(0.15), panel: Color(hex: 0xF4F8FD),
-        warning: Color(hex: 0x8A5200), glassTint: Color(hex: 0xBFD6F0).opacity(0.35), surfaceScale: 1)
+        warning: Color(hex: 0x8A5200), glassTint: Color(hex: 0xBFD6F0).opacity(0.35), surfaceScale: 1,
+        art: Color(hex: 0x2A6FAE))
 
     static let polarnatt = Theme(
         kind: .polarnatt, ink: Color(hex: 0xF0F6FF), muted: Color(hex: 0xF0F6FF).opacity(0.66),
@@ -68,7 +71,8 @@ struct Theme: Equatable, Sendable {
         accentOnStrong: Color(hex: 0x0F7560), accentInk: Color(hex: 0x6FE3C1),
         surface: .white, inset: .white.opacity(0.09),
         line: .white.opacity(0.12), panel: Color(hex: 0x1B2848),
-        warning: Color(hex: 0xF2C46B), glassTint: Color(hex: 0x16233F).opacity(0.3), surfaceScale: 0.12)
+        warning: Color(hex: 0xF2C46B), glassTint: Color(hex: 0x16233F).opacity(0.3), surfaceScale: 0.12,
+        art: Color(hex: 0x6C9BE8))
 
     static let stugan = Theme(
         kind: .stugan, ink: Color(hex: 0x16233F), muted: Color(hex: 0x16233F).opacity(0.66),
@@ -77,7 +81,8 @@ struct Theme: Equatable, Sendable {
         accentOnStrong: Color(hex: 0xF2968C), accentInk: Color(hex: 0xA8342D),
         surface: Color(hex: 0xFFFDF8), inset: Color(hex: 0xECE3D2).opacity(0.7),
         line: Color(hex: 0x16233F).opacity(0.12), panel: Color(hex: 0xFBF7EE),
-        warning: Color(hex: 0x8A5200), glassTint: Color(hex: 0xFFFDF8).opacity(0.3), surfaceScale: 1)
+        warning: Color(hex: 0x8A5200), glassTint: Color(hex: 0xFFFDF8).opacity(0.3), surfaceScale: 1,
+        art: Color(hex: 0x2F5D50))
 }
 
 /// A colour role that is looked up in the current theme when it is drawn.
@@ -94,6 +99,7 @@ struct Paint: ShapeStyle, Equatable {
     func opacity(_ value: Double) -> Paint { Paint(role: role, alpha: alpha * value) }
 
     static let ink = Paint(role: \.ink)
+    static let art = Paint(role: \.art)
     static let muted = Paint(role: \.muted)
     static let strong = Paint(role: \.strong)
     static let onStrong = Paint(role: \.onStrong)

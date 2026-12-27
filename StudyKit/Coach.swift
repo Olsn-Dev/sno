@@ -316,6 +316,10 @@ struct CourseStudy: Codable, Equatable, Sendable {
     var levelPlans: [String: LevelPlan] = [:]
     /// When the warm up on earlier mistakes was last done.
     var recapped: Date?
+    /// The days a level was cleared, for the streak. A level retaken only keeps its latest date.
+    var levelDays: [Date] = []
+    /// How long the latest cleared levels took, in minutes.
+    var levelMinutes: [Int] = []
 
     struct Coverage: Codable, Equatable, Sendable {
         var sent: Int
@@ -357,6 +361,8 @@ struct CourseStudy: Codable, Equatable, Sendable {
         known = (try? values.decodeIfPresent([String].self, forKey: .known)) ?? []
         levelPlans = (try? values.decodeIfPresent([String: LevelPlan].self, forKey: .levelPlans)) ?? [:]
         recapped = (try? values.decodeIfPresent(Date.self, forKey: .recapped)) ?? nil
+        levelDays = (try? values.decodeIfPresent([Date].self, forKey: .levelDays)) ?? []
+        levelMinutes = (try? values.decodeIfPresent([Int].self, forKey: .levelMinutes)) ?? []
     }
 
     func dueCards(at now: Date = .now) -> [Flashcard] {
@@ -366,6 +372,13 @@ struct CourseStudy: Codable, Equatable, Sendable {
     }
 
     /// What was answered wrong becomes a card. The same question again only brings its card back.
+    /// What a level takes this student, from the latest ones. The planned time until something is known.
+    var minutesPerLevel: Int {
+        let latest = levelMinutes.suffix(3)
+        guard !latest.isEmpty else { return StudyPlan.minutesPerSession }
+        return min(180, max(StudyPlan.minutesPerSession, latest.reduce(0, +) / latest.count))
+    }
+
     mutating func remember(mistake front: String, answer back: String, topic: String, sure: Bool = false,
                            at now: Date = .now) {
         let front = front.trimmingCharacters(in: .whitespacesAndNewlines)
