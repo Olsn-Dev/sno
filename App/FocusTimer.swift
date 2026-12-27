@@ -74,6 +74,15 @@ enum FocusMethod: String, CaseIterable {
         }
     }
 
+    /// For the narrow card, where the full name would push the dashboard out of the window.
+    var shortName: String {
+        switch self {
+        case .pomodoro: "25/5"
+        case .long, .block: name
+        case .own: String(localized: "Egna")
+        }
+    }
+
     func plan(own: FocusPlan) -> FocusPlan {
         switch self {
         case .pomodoro: FocusPlan(work: 25, shortBreak: 5, longBreak: 15, rounds: 4)

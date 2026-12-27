@@ -29,6 +29,8 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Välj din egen Snø under Inställningar. Professorn låser du upp vid Igloo."),
+            String(localized: "Se pluggtiden för varje kurs under Studiebelastning."),
             String(localized: "Snø räknar pluggtiden själv, och du ser i chatten hur mycket av din gräns som är använd."),
             String(localized: "Nya rullmenyer, tydligare skrivfält och en tänkanimation som följer din rang."),
             String(localized: "Din rang har fått ett eget rörligt märke vid hälsningen som vecklas ut när du klickar."),

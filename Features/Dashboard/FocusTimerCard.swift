@@ -19,7 +19,7 @@ struct FocusTimerCard: View {
                             }
                         }
                     } label: {
-                        Text(verbatim: state.focusMethod.name)
+                        Text(verbatim: state.focusMethod.shortName)
                     }
                 }
                 TimelineView(.periodic(from: .now, by: 1)) { context in

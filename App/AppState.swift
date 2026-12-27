@@ -206,6 +206,7 @@ final class AppState {
         calendarRoles = self.defaults.dictionary(forKey: "calendarRoles") as? [String: String] ?? [:]
         calendarColors = self.defaults.dictionary(forKey: "calendarColors") as? [String: String] ?? [:]
         theme = self.defaults.string(forKey: "theme").flatMap(ThemeChoice.init) ?? .automatic
+        mascotStyle = self.defaults.string(forKey: "mascotStyle").flatMap(MascotStyle.init) ?? .viking
         zoom = self.defaults.object(forKey: "zoomLevel") as? Double ?? 1
         tutorialSeen = self.defaults.bool(forKey: "tutorialSeen")
         remindersOn = self.defaults.bool(forKey: "remindersOn")
@@ -278,6 +279,9 @@ final class AppState {
     // Appearance settings are not secrets, so UserDefaults is fine. Tests get their own, see `init`.
     var theme = ThemeChoice.automatic {
         didSet { defaults.set(theme.rawValue, forKey: "theme") }
+    }
+    var mascotStyle = MascotStyle.viking {
+        didSet { defaults.set(mascotStyle.rawValue, forKey: "mascotStyle") }
     }
     /// What the student picks, where 1 is the standard size. `scale` is what gets drawn.
     var zoom = 1.0 {

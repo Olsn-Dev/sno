@@ -43,8 +43,7 @@ struct StudyLoadCard: View {
                     Text("\(Hours.text(hours.reduce(0, +), whole: wholeHours)) h").font(.app(36, .light))
                     Text(state.countsLessons ? "schemalagt\nden här veckan" : "bokat\nden här veckan").font(.app(12)).foregroundStyle(Paint.muted)
                 }
-                Label("Pluggat den här veckan: \(FocusTimeLine.text(state.studyWeek()))", systemImage: "timer")
-                    .font(.app(12, .medium))
+                StudyTimeButton()
                 HStack(alignment: .bottom) {
                     ForEach(week.indices, id: \.self) { index in
                         let today = Swedish.calendar.isDateInToday(week[index])
@@ -61,6 +60,56 @@ struct StudyLoadCard: View {
                     }
                 }
             }
+        }
+    }
+}
+
+/// The week's study time. Click it to see each course.
+private struct StudyTimeButton: View {
+    @Environment(AppState.self) private var state
+    @State private var shown = false
+
+    var body: some View {
+        Button { shown = true } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "timer")
+                Text("Pluggat den här veckan: \(FocusTimeLine.text(state.studyWeek()))")
+                Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold))
+            }
+            .font(.app(12, .medium))
+            .lineLimit(1)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Visa pluggtiden för varje kurs")
+        .popover(isPresented: $shown) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Pluggtid per kurs").font(.app(14, .semibold))
+                if state.courses.isEmpty {
+                    Text("Inga kurser än").font(.app(12)).foregroundStyle(Paint.muted)
+                } else {
+                    Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 7) {
+                        GridRow {
+                            Text("Kurs")
+                            Text("Veckan").gridColumnAlignment(.trailing)
+                            Text("Totalt").gridColumnAlignment(.trailing)
+                        }
+                        .font(.app(11)).foregroundStyle(Paint.muted)
+                        ForEach(state.courses) { course in
+                            let time = state.focusEntries.time(for: course.id)
+                            GridRow {
+                                Text(verbatim: course.name).lineLimit(1).frame(maxWidth: 200, alignment: .leading)
+                                Text(verbatim: FocusTimeLine.text(time.week))
+                                Text(verbatim: FocusTimeLine.text(time.total))
+                            }
+                            .font(.app(12)).monospacedDigit()
+                        }
+                    }
+                }
+            }
+            .padding(14)
+            .foregroundStyle(Paint.ink)
+            .background(Paint.panel)
         }
     }
 }

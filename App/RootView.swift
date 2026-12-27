@@ -23,6 +23,7 @@ struct RootView: View {
         .environment(\.motionDisabled, state.reducedMotion || systemReduceMotion)
         .foregroundStyle(Paint.ink)
         .environment(\.theme, theme)
+        .environment(\.mascotStyle, state.mascotStyle)
         .onChange(of: state.theme, initial: true) { NSApp.appearance = state.theme.appearance }
         .onAppear(perform: installKeyMonitor)
         .onAppear { state.showTutorialIfNew() }

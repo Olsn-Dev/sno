@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(AppState.self) private var state
+    @Environment(StudyStore.self) private var study
     @State private var confirmReset = false
     @AppStorage(Hours.key) private var wholeHours = false
     @AppStorage(StudyStore.refreshKey) private var refreshLevels = true
@@ -18,6 +19,14 @@ struct SettingsView: View {
             if state.showsIntegrations {
                 IntegrationsView()
             } else {
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Din Snø").font(.app(20, .medium))
+                    HStack(spacing: 10) {
+                        ForEach(MascotStyle.allCases) { styleButton($0) }
+                    }
+                }
+            }
             HStack(alignment: .top, spacing: 18) {
                 Card {
                     VStack(alignment: .leading, spacing: 14) {
@@ -106,6 +115,34 @@ struct SettingsView: View {
         .confirmationDialog("Återställ demodata? Dina egna kurser behålls.", isPresented: $confirmReset) {
             Button("Återställ", role: .destructive) { state.reset() }
         }
+    }
+
+    private func styleButton(_ style: MascotStyle) -> some View {
+        let selected = state.mascotStyle == style
+        let open = style.isOpen(days: study.goalDays)
+        return Button { state.mascotStyle = style } label: {
+            VStack(spacing: 4) {
+                Mascot(pose: .waving, size: 74)
+                    .environment(\.mascotStyle, style)
+                    .opacity(open ? 1 : 0.3)
+                    .overlay {
+                        if !open { Image(systemName: "lock.fill").font(.system(size: 22)) }
+                    }
+                Text(verbatim: style.name).font(.app(12, .medium))
+                if !open, let rank = style.unlock {
+                    Text("Låses upp vid \(rank.name), \(rank.days) dagar")
+                        .font(.app(10)).foregroundStyle(Paint.muted)
+                }
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, minHeight: 130)
+            .background(selected ? Paint.inset : .clear, in: RoundedRectangle(cornerRadius: 18))
+            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(selected ? Paint.accentInk : .line, lineWidth: selected ? 2 : 1))
+            .contentShape(RoundedRectangle(cornerRadius: 18))
+        }
+        .buttonStyle(.plain)
+        .disabled(!open)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func themeButton(_ choice: ThemeChoice) -> some View {
