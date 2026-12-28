@@ -6,7 +6,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 - **A new launch video** that shows the app as it looks today.
 - **Level pacing:** check that the levels, much shorter in 0.4.0, really take about 10 minutes.
-- **Smaller fixes** found while using 0.4.0 day to day.
+- **Smaller fixes** found while using 0.4.1 day to day.
 
 ## Later
 
@@ -16,6 +16,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 ## Done
 
+- **0.4.1:** the update button stays on the screen.
 - **0.4.0:** levels of about ten minutes, practise what you missed on the final test, kinder grading, your own delays for the notch and music bars that need no permission unless they follow the sound.
 - **0.3.9:** calmer music bars in the notch that follow the sound and take the colors of the cover, and updating cleans up its download folder.
 - **0.3.8:** Snø in the notch, and a rank card sky that uses far less processor power.

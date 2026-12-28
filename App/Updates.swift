@@ -29,6 +29,7 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Uppdateringsknappen ligger överst, så att den alltid syns."),
             String(localized: "Nivåerna är mycket kortare, omkring 10 minuter, så att det är lätt att ta en till."),
             String(localized: "Klarar du inte slutprovet kan du träna direkt på det du missade, och rättningen är snällare."),
             String(localized: "Välj själv hur snabbt notchen öppnar och stänger."),
@@ -209,9 +210,16 @@ struct UpdatePanel: View {
     var body: some View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Snø \(Updates.currentVersion)").font(.headline)
-                ForEach(Updates.currentNews, id: \.self) { Text(verbatim: "• \($0)") }
-                Divider()
+                // Above the news, so that the button is never pushed off the screen.
                 status
+                Divider()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Updates.currentNews, id: \.self) { Text(verbatim: "• \($0)") }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(height: 220)
             }
             .font(.system(size: 12))
             .frame(width: 320, alignment: .leading)

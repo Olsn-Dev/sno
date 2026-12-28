@@ -15312,6 +15312,22 @@
           }
         }
       }
+    },
+    "Uppdateringsknappen ligger överst, så att den alltid syns." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The update button is at the top, so it is always visible."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppdateringsknappen ligger överst, så att den alltid syns."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
