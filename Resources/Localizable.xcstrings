@@ -15472,6 +15472,278 @@
           }
         }
       }
+    },
+    "Säg till Snø" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell Snø"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säg till Snø"
+          }
+        }
+      }
+    },
+    "Hur känns plugget?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How does the studying feel?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur känns plugget?"
+          }
+        }
+      }
+    },
+    "För mycket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too much"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För mycket"
+          }
+        }
+      }
+    },
+    "För lite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too little"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För lite"
+          }
+        }
+      }
+    },
+    "Ledig i dag" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off today"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ledig i dag"
+          }
+        }
+      }
+    },
+    "Det är för mycket plugg per dag." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is too much studying each day."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det är för mycket plugg per dag."
+          }
+        }
+      }
+    },
+    "Det är för lite plugg per dag." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is too little studying each day."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det är för lite plugg per dag."
+          }
+        }
+      }
+    },
+    "Jag vill vara ledig i dag." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I want today off."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jag vill vara ledig i dag."
+          }
+        }
+      }
+    },
+    "Skriv till Snø …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write to Snø …"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv till Snø …"
+          }
+        }
+      }
+    },
+    "Kursnamn och planens siffror skickas till %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Course names and the plan's numbers are sent to %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kursnamn och planens siffror skickas till %@."
+          }
+        }
+      }
+    },
+    "Ångra" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ångra"
+          }
+        }
+      }
+    },
+    "Ingen kurs har en plan än. Lägg in ett tentadatum och material först." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No course has a plan yet. Add an exam date and material first."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen kurs har en plan än. Lägg in ett tentadatum och material först."
+          }
+        }
+      }
+    },
+    "%@: %lld → %lld nivåer per dag" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$lld → %3$lld levels a day"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %lld → %lld nivåer per dag"
+          }
+        }
+      }
+    },
+    "Obs: i %@ hinns %lld nivåer inte med före tentan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note: in %1$@, %2$lld levels do not fit before the exam."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obs: i %@ hinns %lld nivåer inte med före tentan."
+          }
+        }
+      }
+    },
+    "Lediga dagar och planen är uppdaterade." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free days and the plan are updated."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lediga dagar och planen är uppdaterade."
+          }
+        }
+      }
+    },
+    "Ångrat. Planerna är som förut." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undone. The plans are as before."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ångrat. Planerna är som förut."
+          }
+        }
+      }
+    },
+    "Säg till Snø om det är för mycket eller för lite plugg, så ändras planerna." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell Snø if there is too much or too little to study, and the plans change."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säg till Snø om det är för mycket eller för lite plugg, så ändras planerna."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

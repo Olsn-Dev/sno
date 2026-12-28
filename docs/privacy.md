@@ -21,6 +21,7 @@ The chat of each course is saved on your Mac, in Snø's own folder, until you st
 | Claude | Selected pages, topics and quotes from old exams, and your answers | Mock exams, oral training, flashcards and concept map. If there is little material, all pages may be sent |
 | Claude | Your wish, the topics, how it is going and the study plan | Only if you press **Ask Claude** when changing the plan |
 | Claude | Tasks, deadlines and events | When you type a question to Snø. Events only if you have said yes |
+| Claude | What you write, course names, levels per day and left, exam dates and free weekdays | Only when you use **Tell Snø** on the dashboard |
 | Claude | The part of the screen you marked and what you write about it | Only when you send a question from the notch |
 | Claude | Email subjects | Only if you ask about email and have said yes |
 | TickTick | New and checked off tasks | Only if you have connected TickTick |

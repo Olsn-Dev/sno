@@ -118,6 +118,9 @@ final class StudyStore {
             for key in Set(guides.keys).union(oldValue.keys) where guides[key] != oldValue[key] { saveChat(key) }
         }
     }
+    /// What has been said to Snø about the plans since the app was opened, and what to take back.
+    var planTalk: [PlanTalk.Message] = []
+    var planTalkBefore: [PlanTalk.Before] = []
     /// The level test under way in a course.
     var tests: [String: LevelTest] = [:]
     /// The evaluation under way in a course.

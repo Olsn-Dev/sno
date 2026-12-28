@@ -12,6 +12,7 @@ struct DashboardView: View {
                        aside: AnyView(RankCard())) {
                 StartStudyButton()
                 ReviewButton()
+                if !state.courses.isEmpty { TellSnowButton() }
                 PillButton(title: "Ny uppgift", icon: "plus", style: .dark) { state.overlay = .newTask }
             }
             // The rank card grows over what is below.

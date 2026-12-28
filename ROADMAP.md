@@ -6,7 +6,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 - **A new launch video** that shows the app as it looks today.
 - **Level pacing:** check that the levels, much shorter in 0.4.0, really take about 10 minutes.
-- **Smaller fixes** found while using 0.4.3 day to day.
+- **Smaller fixes** found while using 0.4.4 day to day.
 
 ## Later
 
@@ -16,6 +16,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 ## Done
 
+- **0.4.4:** tell Snø from the dashboard that it is too much or too little, and every course plan changes.
 - **0.4.3:** the grading of the final test is back to the kinder rules of 0.4.0.
 - **0.4.2:** how each course is going on the dashboard, and a more balanced grading of the final test.
 - **0.4.1:** the update button stays on the screen.

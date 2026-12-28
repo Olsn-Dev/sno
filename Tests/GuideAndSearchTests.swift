@@ -242,6 +242,43 @@ import Testing
                                                                               stars: nil, daysLeft: nil, missed: 0))
     }
 
+    @Test func aWishThatItIsTooMuchGivesFewerLevelsAndCanBeUndone() async throws {
+        let store = try store()
+        let exam = Date.now.addingTimeInterval(20 * 86_400)
+        store.update("a") { study in
+            study.minutesPerDay = 135
+            for n in 1...6 { study.record(topic: "T\(n)", score: 0.5) }
+        }
+        #expect(store.levelsPerDay("a", exam: exam) == 3)
+        store.ask = { _, _, _ in #"{"reply": "Då tar vi det lugnare.", "courses": [{"number": 1, "levels_per_day": 2}]}"# }
+        await store.tellSnow("för mycket", courses: [.init(key: "a", name: "Mekanik", exam: exam)], model: .sonnet)
+        #expect(store.levelsPerDay("a", exam: exam) == 2)
+        #expect(store.study("a").minutesPerDay == 90)
+        #expect(store.planTalk.last?.text.contains("Mekanik: 3 → 2") == true)
+        store.undoPlanTalk()
+        #expect(store.levelsPerDay("a", exam: exam) == 3 && store.study("a").minutesPerDay == 135)
+    }
+
+    @Test func aWishCanGiveEveryCourseAFreeWeekday() async throws {
+        let store = try store()
+        let exam = Date.now.addingTimeInterval(20 * 86_400)
+        for key in ["a", "b"] { store.update(key) { $0.record(topic: "T", score: 0.5) } }
+        store.ask = { _, _, _ in #"{"reply": "Ok.", "commands": [{"do":"rest_weekday","weekday":"sunday"}]}"# }
+        await store.tellSnow("inget plugg på söndagar", courses: [.init(key: "a", name: "A", exam: exam),
+                             .init(key: "b", name: "B", exam: exam)], model: .sonnet)
+        #expect(store.study("a").plan.restWeekdays == [1] && store.study("b").plan.restWeekdays == [1])
+    }
+
+    @Test func aReplyThatCannotBeReadChangesNothing() async throws {
+        let store = try store()
+        let exam = Date.now.addingTimeInterval(20 * 86_400)
+        store.update("a") { $0.record(topic: "T", score: 0.5) }
+        store.ask = { _, _, _ in "Jag vet inte." }
+        await store.tellSnow("hej", courses: [.init(key: "a", name: "A", exam: exam)], model: .sonnet)
+        #expect(store.planTalkBefore.isEmpty)
+        #expect(store.problem("*", "talk") != nil)
+    }
+
     @Test func typedCommandsAreReadWithAndWithoutSwedishLetters() {
         #expect(GuideState.command(in: "/genomgång").mode == "genomgang")
         #expect(GuideState.command(in: "/quiz om kraft").mode == "quiz")
