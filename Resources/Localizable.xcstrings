@@ -15456,6 +15456,22 @@
           }
         }
       }
+    },
+    "Rättningen av slutprovet är snäll igen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The grading of the final test is kind again."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rättningen av slutprovet är snäll igen."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

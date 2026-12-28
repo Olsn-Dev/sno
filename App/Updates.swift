@@ -29,6 +29,7 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Rättningen av slutprovet är snäll igen."),
             String(localized: "Översikten visar hur det går i varje kurs."),
             String(localized: "Rättningen av slutprovet är mer balanserad."),
             String(localized: "Uppdateringsknappen ligger överst, så att den alltid syns."),
