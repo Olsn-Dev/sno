@@ -13,9 +13,10 @@ extension LessonKind {
 extension AppState {
     /// The exams ahead in the schedule, or in any calendar when none is marked as the schedule.
     func scheduledExams(now: Date = .now) -> [EventItem] {
-        let schedule = events.filter { $0.source == .timeEdit }
-        return (schedule.isEmpty ? events : schedule)
-            .filter { $0.start > now && LessonKind.isExam($0.title) }
+        // With a school schedule connected, only that one counts.
+        let hasSchedule = events.contains { $0.source == .timeEdit }
+        return examCandidates
+            .filter { (!hasSchedule || $0.source == .timeEdit) && $0.start > now }
             .sorted { $0.start < $1.start }
     }
 

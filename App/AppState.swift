@@ -38,7 +38,20 @@ final class AppState {
     /// Where the student's tasks are kept. Nil in tests, which show the example tasks instead.
     let taskFile: TaskFile?
     /// Demo or calendar events. Canvas deadlines are added when read, so a calendar refresh cannot drop them.
-    private var baseEvents = MockData.events()
+    private var baseEvents = MockData.events() {
+        didSet { examEvents = nil }
+    }
+    /// The events whose titles say exam. Looked up once for each calendar, since every course asks while drawing.
+    @ObservationIgnored private var examEvents: (canvas: Int, found: [EventItem])?
+    var examCandidates: [EventItem] {
+        // Read every time, so that a view still hears when the calendar or Canvas changes.
+        _ = baseEvents.count
+        let deadlines = canvas == nil ? 0 : canvasDeadlines.count
+        if let examEvents, examEvents.canvas == deadlines { return examEvents.found }
+        let found = events.filter { LessonKind.isExam($0.title) }
+        examEvents = (deadlines, found)
+        return found
+    }
     var events: [EventItem] {
         get { canvas == nil ? baseEvents : baseEvents.filter { $0.source != .canvas } + canvasDeadlines }
         set { baseEvents = newValue }

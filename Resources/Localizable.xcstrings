@@ -16416,6 +16416,22 @@
           }
         }
       }
+    },
+    "Översikt och Kurser går nu nästan lika snabbt att öppna som Inkorg." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard and Courses now open almost as quickly as Inbox."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Översikt och Kurser går nu nästan lika snabbt att öppna som Inkorg."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

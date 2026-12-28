@@ -125,7 +125,9 @@ final class StudyStore {
     var placements: [Placement] = [] { didSet { saveUndo() } }
     var placementsBefore: [PlacementUndo] = [] { didSet { saveUndo() } }
     /// The courses that have an exam ahead, which share the day's levels between them.
-    var activeCourses: [String] = []
+    var activeCourses: [String] = [] {
+        didSet { planCache = [:] }
+    }
     /// Set when a break was noticed, to say that the plan starts again calmly.
     var welcomeBack = false
     /// Set when something could not be written to disk.
@@ -146,7 +148,11 @@ final class StudyStore {
     @ObservationIgnored var ask: Ask = { blocks, system, model in
         try await AI.converse(blocks, system: system, model: model)
     }
-    private var studies: [String: CourseStudy] = [:]
+    private var studies: [String: CourseStudy] = [:] {
+        didSet { planCache = [:] }
+    }
+    /// The plans already worked out. A page asks for the same ones many times while it is drawn.
+    @ObservationIgnored var planCache: [PlanKey: [PlanDay]] = [:]
     /// The analysed exams of each course, read once. The plans ask for them over and over, also while drawing.
     @ObservationIgnored private var examCache: [String: [AnalysedExam]] = [:]
     private let container: ModelContainer
@@ -420,6 +426,7 @@ final class StudyStore {
     private func reload() {
         // Everything that changes an analysis ends here.
         examCache = [:]
+        planCache = [:]
         let descriptor = FetchDescriptor<StudyDocumentRecord>(sortBy: [SortDescriptor(\.addedAt)])
         documents = ((try? context.fetch(descriptor)) ?? []).map {
             StudyDocument(id: $0.id, courseKey: $0.courseKey, title: $0.title,

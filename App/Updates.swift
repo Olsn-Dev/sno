@@ -29,6 +29,7 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Översikt och Kurser går nu nästan lika snabbt att öppna som Inkorg."),
             String(localized: "Översikt och Kurser öppnas snabbt igen."),
             String(localized: "Klar för idag flyttar dagens nivåer i alla kurser."),
             String(localized: "Missade nivåer får nya dagar även efter ett pass."),

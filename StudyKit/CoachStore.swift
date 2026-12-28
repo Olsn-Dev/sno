@@ -37,6 +37,12 @@ struct Draft: Equatable {
 }
 
 /// The features that call Claude. Each one runs only when the student presses a button.
+struct PlanKey: Hashable {
+    let course: String
+    let exam: Date
+    let day: Date
+}
+
 extension StudyStore {
     func isBusy(_ courseKey: String, _ feature: String) -> Bool { busy.contains("\(courseKey)|\(feature)") }
     func problem(_ courseKey: String, _ feature: String) -> String? { problems["\(courseKey)|\(feature)"] }
@@ -440,6 +446,18 @@ extension StudyStore {
               adjustments: PlanAdjustments? = nil) -> [PlanDay] {
         let study = study(courseKey)
         guard let exam = exam ?? study.examDate else { return [] }
+        // Read also when the answer is saved, so that a view still hears when any of it changes.
+        _ = (documents.count, activeCourses.count)
+        // Nothing in a plan depends on the time of day, only on the date.
+        let key = PlanKey(course: courseKey, exam: exam, day: Swedish.calendar.startOfDay(for: now))
+        if adjustments == nil, let saved = planCache[key] { return saved }
+        let made = makePlan(courseKey, study: study, exam: exam, now: now, adjustments: adjustments)
+        if adjustments == nil { planCache[key] = made }
+        return made
+    }
+
+    private func makePlan(_ courseKey: String, study: CourseStudy, exam: Date, now: Date,
+                          adjustments: PlanAdjustments?) -> [PlanDay] {
         let topics = weightedTopics(for: courseKey)
         // The order leads to what is left. A cleared topic would otherwise come first again every day.
         let order = study.order.filter { study.passed[$0.lowercased()] == nil }
