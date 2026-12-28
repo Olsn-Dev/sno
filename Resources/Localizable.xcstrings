@@ -16400,6 +16400,22 @@
           }
         }
       }
+    },
+    "Översikt och Kurser öppnas snabbt igen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard and Courses open quickly again."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Översikt och Kurser öppnas snabbt igen."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -6,7 +6,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 - **A new launch video** that shows the app as it looks today.
 - **Level pacing:** check that the levels, much shorter in 0.4.0, really take about 10 minutes.
-- **Smaller fixes** found while using 1.0.1 day to day.
+- **Smaller fixes** found while using 1.0.2 day to day.
 
 ## Later
 
@@ -16,6 +16,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 ## Done
 
+- **1.0.2:** the dashboard and the courses open quickly again.
 - **1.0.1:** Done for today and the change of day move every level that is not cleared, also after a sitting.
 - **1.0.0:** Levels a day instead of minutes with a cap over all courses, one history for undo, a warning when an exam is too close, today's levels first on the dashboard, "one more" after a test, Done for today, study time counted during sittings, an optional daily reminder and one free day a week.
 - **0.4.5:** Tell Snø can lay out the whole week so that courses take turns, and missed levels get the day that suits best.

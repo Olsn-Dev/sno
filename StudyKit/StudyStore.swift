@@ -147,6 +147,8 @@ final class StudyStore {
         try await AI.converse(blocks, system: system, model: model)
     }
     private var studies: [String: CourseStudy] = [:]
+    /// The analysed exams of each course, read once. The plans ask for them over and over, also while drawing.
+    @ObservationIgnored private var examCache: [String: [AnalysedExam]] = [:]
     private let container: ModelContainer
     private let files: URL
     private let undoFile: URL
@@ -358,7 +360,10 @@ final class StudyStore {
 
     /// Only files that are still marked as exams count.
     func analysedExams(for courseKey: String) -> [AnalysedExam] {
-        documents(for: courseKey).filter { $0.kind == .exam && $0.isAnalysed }.compactMap { document in
+        // Read before the cache is looked in, so that a view still hears when the documents change.
+        let exams = documents(for: courseKey).filter { $0.kind == .exam && $0.isAnalysed }
+        if let cached = examCache[courseKey] { return cached }
+        let read: [AnalysedExam] = exams.compactMap { document in
             guard let record = record(document.id) else { return nil }
             let id = document.id
             let descriptor = FetchDescriptor<ExamTaskRecord>(
@@ -370,6 +375,8 @@ final class StudyStore {
             return AnalysedExam(id: id, title: document.title, maxPoints: record.statedMaxPoints,
                                 rejected: record.rejectedTasks ?? 0, wasCut: record.analysisWasCut ?? false, tasks: tasks)
         }
+        examCache[courseKey] = read
+        return read
     }
 
     private func record(_ id: UUID) -> StudyDocumentRecord? {
@@ -411,6 +418,8 @@ final class StudyStore {
     }
 
     private func reload() {
+        // Everything that changes an analysis ends here.
+        examCache = [:]
         let descriptor = FetchDescriptor<StudyDocumentRecord>(sortBy: [SortDescriptor(\.addedAt)])
         documents = ((try? context.fetch(descriptor)) ?? []).map {
             StudyDocument(id: $0.id, courseKey: $0.courseKey, title: $0.title,
