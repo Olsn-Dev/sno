@@ -16368,6 +16368,38 @@
           }
         }
       }
+    },
+    "Klar för idag flyttar dagens nivåer i alla kurser." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done for today moves today’s levels in every course."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klar för idag flyttar dagens nivåer i alla kurser."
+          }
+        }
+      }
+    },
+    "Missade nivåer får nya dagar även efter ett pass." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missed levels get new days also after a sitting."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missade nivåer får nya dagar även efter ett pass."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

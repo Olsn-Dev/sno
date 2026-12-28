@@ -311,7 +311,8 @@ import Testing
         let store = try StudyStore(folder: folder)
         store.saveNote("a", SessionNote(date: now, topics: ["Buckling"], feeling: .good, text: ""))
         #expect(store.isDone("a", now) && !store.isDone("b", now))
-        #expect(store.missedDays("a", now: now.addingTimeInterval(86_400)).isEmpty)
+        // The level was studied but not cleared, so it still gets a new day.
+        #expect(store.missedDays("a", now: now.addingTimeInterval(86_400)).map(\.topics) == [["Buckling"]])
         store.setDone("a", now, false)
         #expect(!store.isDone("a", now))
     }

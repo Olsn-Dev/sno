@@ -29,6 +29,8 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Klar för idag flyttar dagens nivåer i alla kurser."),
+            String(localized: "Missade nivåer får nya dagar även efter ett pass."),
             String(localized: "Snø 1.0: dagens nivåer ligger först på översikten, och efter ett prov kan du ta en till direkt."),
             String(localized: "Du väljer nivåer per dag. Alla kurser tillsammans ger högst 6, vilket går att ändra."),
             String(localized: "Missade dagar tappar inga nivåer, och Klar för idag flyttar det du inte hann."),

@@ -14,6 +14,8 @@ struct StudyDayLog: Codable, Equatable, Sendable, Identifiable {
     var kept: Bool?
     /// Let go after a longer break. The levels are still in the plan, which starts again from today.
     var dropped: Bool?
+    /// Ticked off by the student. A sitting also ticks a day off, and then the levels decide what was missed.
+    var byHand: Bool?
 }
 
 extension StudyStore {
@@ -45,7 +47,7 @@ extension StudyStore {
         guard let oldest = calendar.date(byAdding: .day, value: -Self.missedReach, to: today) else { return [] }
         let fixed = study(courseKey).plan.fixed
         return study(courseKey).days.filter { day in
-            guard day.date >= oldest, day.date < today, !day.done, day.dropped != true else { return false }
+            guard day.date >= oldest, day.date < today, day.byHand != true, day.dropped != true else { return false }
             guard !day.topics.allSatisfy({ isPassed(courseKey, $0) }) else { return false }
             guard day.movedTo != nil else { return true }
             // Moved as long as every level is cleared since, or still has a place of its own after that day.
@@ -64,14 +66,15 @@ extension StudyStore {
         study(courseKey).days.first { Swedish.calendar.isDate($0.date, inSameDayAs: date) && $0.done }?.topics
     }
 
-    func setDone(_ courseKey: String, _ date: Date, _ done: Bool, topics: [String] = []) {
+    func setDone(_ courseKey: String, _ date: Date, _ done: Bool, topics: [String] = [], byHand: Bool = false) {
         let day = Swedish.calendar.startOfDay(for: date)
         update(courseKey) {
             if let index = $0.days.firstIndex(where: { $0.date == day }) {
                 $0.days[index].done = done
+                if !done { $0.days[index].byHand = nil } else if byHand { $0.days[index].byHand = true }
                 if done, !topics.isEmpty { $0.days[index].topics = topics }
             } else if done {
-                $0.days.append(StudyDayLog(date: day, topics: topics, done: true))
+                $0.days.append(StudyDayLog(date: day, topics: topics, done: true, byHand: byHand ? true : nil))
                 $0.days.sort { $0.date < $1.date }
             }
         }
@@ -169,9 +172,10 @@ extension StudyStore {
                          load: load, links: study(courseKey).links, cap: dayCap)
     }
 
-    /// The levels of one course that are planned for today and not cleared. Empty when the day is done.
+    /// The levels of one course that are planned for today and not cleared. A sitting can tick off the day
+    /// without clearing them, so that does not count here.
     private func leftToday(_ courseKey: String, exam: Date?, now: Date) -> [String] {
-        guard !isDone(courseKey, now), let day = today(courseKey, exam: exam, now: now) else { return [] }
+        guard let day = today(courseKey, exam: exam, now: now) else { return [] }
         return day.topics.filter { !isPassed(courseKey, $0) }
     }
 
@@ -211,13 +215,15 @@ extension StudyStore {
             if adjustments.start == nil { adjustments.start = today }
             adjustments.fixed.merge(changed) { _, new in new }
             adjustments.fixed[today] = cleared
+            // A day that was already ticked off stays ticked off.
+            let wasDone = isDone(course.key, now)
             changePlan(course.key, to: adjustments)
             update(course.key) {
                 $0.days.removeAll { $0.date == today }
                 // With nothing cleared the day still counts against the streak, as it would tomorrow.
-                $0.days.append(cleared.isEmpty
+                $0.days.append(cleared.isEmpty && !wasDone
                     ? StudyDayLog(date: today, topics: planned, movedTo: placed.first?.date, auto: true, dropped: true)
-                    : StudyDayLog(date: today, topics: cleared, done: true))
+                    : StudyDayLog(date: today, topics: cleared.isEmpty ? planned : cleared, done: true))
                 $0.days.sort { $0.date < $1.date }
             }
             logPlan(course.key, exam: course.exam, now: now)
@@ -233,7 +239,7 @@ extension StudyStore {
     /// Run when the dashboard is shown. What it did is kept so that it can be told and taken back.
     func placeAllMissed(_ courses: [PlanTalk.Course], now: Date = .now) {
         // After a few days away nothing is piled on. The plan is already shared out from today.
-        let away = Set(courses.flatMap { missedDays($0.key, now: now).filter { $0.kept != true }.map(\.date) })
+        let away = Set(courses.flatMap { missedDays($0.key, now: now).filter { $0.kept != true && !$0.done }.map(\.date) })
         if away.count >= Self.breakDays {
             for course in courses {
                 let dates = Set(missedDays(course.key, now: now).map(\.date))
@@ -343,7 +349,7 @@ struct MissedDays: View {
                             .font(.app(12, .semibold)).frame(width: 100, alignment: .leading)
                         Text(verbatim: day.topics.joined(separator: " · ")).font(.app(12))
                         Spacer(minLength: 8)
-                        PillButton(title: "Jag gjorde det", icon: "checkmark") { store.setDone(courseKey, day.date, true) }
+                        PillButton(title: "Jag gjorde det", icon: "checkmark") { store.setDone(courseKey, day.date, true, byHand: true) }
                     }
                 }
                 if store.moveTarget(courseKey, exam: exam) != nil {

@@ -248,7 +248,7 @@ struct PlanView: View {
                                 // Only today can be ticked off ahead of time.
                                 if Swedish.calendar.isDateInToday(day.date), !day.topics.isEmpty {
                                     let done = store.isDone(courseKey, day.date)
-                                    DoneToggle(done: done) { store.setDone(courseKey, day.date, !done, topics: day.topics) }
+                                    DoneToggle(done: done) { store.setDone(courseKey, day.date, !done, topics: day.topics, byHand: true) }
                                 } else {
                                     Color.clear.frame(width: 15, height: 1)
                                 }

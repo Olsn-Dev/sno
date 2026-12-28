@@ -222,4 +222,58 @@ import Testing
         store.update("a") { $0.goals = [day(0), day(3), day(4)] }
         #expect(store.streak(["a"], now: day(4)) == 2)
     }
+
+    @Test func endingTheDayAlsoTakesCoursesThatASittingTickedOff() throws {
+        let store = try store()
+        let now = calendar.startOfDay(for: Date(timeIntervalSince1970: 1_800_000_000)).addingTimeInterval(9 * 3_600)
+        let exam = calendar.date(byAdding: .day, value: 14, to: now)!
+        let keys = ["a", "b"]
+        for key in keys {
+            store.update(key) { study in
+                study.levelsPerDay = 3
+                for number in 1...10 { study.record(topic: "\(key)\(number)", score: 0.5) }
+            }
+            store.logPlan(key, exam: exam, now: now)
+        }
+        // One level cleared in "a", and a sitting that ticked off the whole day.
+        let planned = try #require(store.today("a", exam: exam, now: now)?.topics)
+        store.update("a") {
+            $0.passed[planned[0].lowercased()] = now
+            $0.tested = now
+        }
+        store.setDone("a", now, true, topics: planned)
+        store.endDay(keys.map { PlanTalk.Course(key: $0, name: $0, exam: exam) }, now: now)
+        #expect(store.today("a", exam: exam, now: now)?.topics ?? [planned[0]] == [planned[0]])
+        #expect(store.today("b", exam: exam, now: now) == nil)
+        #expect(store.isDone("a", now))
+        let later = store.plan(for: "a", exam: exam, now: now).dropFirst().flatMap(\.topics)
+        #expect(planned.dropFirst().allSatisfy(later.contains))
+    }
+
+    @Test func aDayTickedOffByASittingStillHasItsUnclearedLevelsMovedAtMidnight() throws {
+        let store = try store()
+        let now = calendar.startOfDay(for: Date(timeIntervalSince1970: 1_800_000_000)).addingTimeInterval(9 * 3_600)
+        let exam = calendar.date(byAdding: .day, value: 14, to: now)!
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: now)!
+        store.update("a") { study in
+            study.levelsPerDay = 3
+            for number in 1...10 { study.record(topic: "a\(number)", score: 0.5) }
+        }
+        store.logPlan("a", exam: exam, now: now)
+        let planned = try #require(store.today("a", exam: exam, now: now)?.topics)
+        store.update("a") { $0.passed[planned[0].lowercased()] = now }
+        store.setDone("a", now, true, topics: planned)
+        #expect(store.missedDays("a", now: tomorrow).count == 1)
+        store.placeAllMissed([.init(key: "a", name: "A", exam: exam)], now: tomorrow)
+        #expect(!store.welcomeBack)
+        #expect(store.missedDays("a", now: tomorrow).isEmpty)
+        let coming = store.plan(for: "a", exam: exam, now: tomorrow).flatMap(\.topics)
+        #expect(planned.dropFirst().allSatisfy(coming.contains))
+
+        // What the student ticks off by hand is left alone.
+        store.undoPlacements()
+        store.update("a") { $0.days[0].kept = nil; $0.days[0].movedTo = nil }
+        store.setDone("a", now, true, byHand: true)
+        #expect(store.missedDays("a", now: tomorrow).isEmpty)
+    }
 }
