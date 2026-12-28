@@ -63,8 +63,14 @@ struct CoursesView: View {
                     Inset {
                         HStack(spacing: 8) {
                             Image(systemName: "pause.circle")
-                            Text("Pausat pass: \(paused.isLevel ? paused.topic : String(localized: "Dagens pass"))")
-                                .font(.app(13, .semibold)).lineLimit(1)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Pausat pass: \(paused.isLevel ? paused.topic : String(localized: "Dagens pass"))")
+                                    .font(.app(13, .semibold)).lineLimit(1)
+                                if paused.idle == true {
+                                    Text("Pausades efter 15 minuter utan aktivitet.")
+                                        .font(.app(11)).foregroundStyle(Paint.muted)
+                                }
+                            }
                             Spacer(minLength: 8)
                             PillButton(title: "Fortsätt", icon: "play.fill", style: .dark) {
                                 state.resumeStudy(paused)

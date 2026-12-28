@@ -200,12 +200,22 @@ struct PlanView: View {
                 DateField(label: "Tentadatum", date: Binding(
                     get: { exam ?? .now },
                     set: { date in store.update(courseKey) { $0.examDate = date } }))
-                Stepper("Minuter per dag: \(study.minutesPerDay)", value: Binding(
-                    get: { study.minutesPerDay },
-                    set: { minutes in store.update(courseKey) { $0.minutesPerDay = minutes } }), in: 45...360, step: 45)
+                Stepper("Nivåer per dag: \(study.levelsPerDay)", value: Binding(
+                    get: { study.levelsPerDay },
+                    set: { store.changePlan(courseKey, to: store.study(courseKey).plan, levels: $0) }), in: 1...PlanTalk.most)
+                    .fixedSize()
+                Stepper("Högst \(store.dayCap) om dagen i alla kurser", value: Binding(
+                    get: { store.dayCap }, set: { store.dayCap = $0 }), in: 2...24)
                     .fixedSize()
             }
             .font(.app(12))
+            if let exam {
+                let levels = store.levelsPerDay(courseKey, exam: exam)
+                if levels > 0, levels != study.levelsPerDay {
+                    Text("Just nu blir det \(levels) om dagen i den här kursen.")
+                        .font(.app(11)).foregroundStyle(Paint.muted)
+                }
+            }
             HStack(spacing: 10) {
                 PillButton(title: "Hitta automatiskt", icon: "calendar.badge.checkmark") {
                     searched = courseKey

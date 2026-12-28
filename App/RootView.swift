@@ -37,6 +37,7 @@ struct RootView: View {
             guard state.remindersOn else { return }
             state.scheduleReminders(reminders)
         }
+        .onChange(of: examsAhead, initial: true) { _, keys in study?.activeCourses = keys }
         .task(id: state.page) { await state.refreshMail() }
         .onChange(of: state.mailRead) { Task { await state.sortMail() } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -68,6 +69,12 @@ struct RootView: View {
         }
     }
 
+    private var examsAhead: [String] {
+        guard let study else { return [] }
+        return state.plannedCourses(study).filter { $0.exam.map { $0 > .now } == true }
+            .sorted { ($0.exam!, $0.key) < ($1.exam!, $1.key) }.map(\.key)
+    }
+
     private var shell: some View {
         VStack(spacing: 22) {
             TopBar()
@@ -77,7 +84,8 @@ struct RootView: View {
                         // The week view fills the window. In a very small window it scrolls instead.
                         .frame(height: state.page == .courses || state.page == .dashboard
                                || state.page == .calendar && state.calendarHeight == .fit
-                               ? max(viewport.size.height - 6, state.page == .dashboard ? 680 : 540) : nil, alignment: .top)
+                               ? max(viewport.size.height - 6, state.page != .dashboard ? 540
+                                     : viewport.size.width < DashboardView.narrow ? 1180 : 830) : nil, alignment: .top)
                         .padding(.bottom, 6)
                         .id(state.page)
                 }

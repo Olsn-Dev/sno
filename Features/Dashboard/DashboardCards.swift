@@ -138,6 +138,15 @@ struct StatusSplitCard: View {
 
 struct TodayTasksCard: View {
     @Environment(AppState.self) private var state
+    @Environment(StudyStore.self) private var store: StudyStore?
+
+    private var levelsWaiting: Bool {
+        guard let store else { return false }
+        return state.plannedCourses(store).contains { course in
+            !store.isDone(course.key, .now)
+                && store.today(course.key, exam: course.exam).map { !$0.topics.isEmpty } == true
+        }
+    }
 
     private func when(_ task: TaskItem) -> String? {
         guard let due = task.due else { return String(localized: "Inget datum") }
@@ -161,7 +170,9 @@ struct TodayTasksCard: View {
                 ScrollView {
                     VStack(spacing: 4) {
                         if listed.isEmpty, today.allSatisfy(\.done) {
-                            MascotEmpty(pose: .cheering, text: "Allt klart för i dag!", size: 72, paint: .onStrong)
+                            // With levels still waiting, only the tasks are done.
+                            MascotEmpty(pose: .cheering, text: levelsWaiting ? "Inga uppgifter i dag." : "Allt klart för i dag!",
+                                        size: 72, paint: .onStrong)
                         }
                         ForEach(today + listed) { task in
                             HStack(spacing: 12) {
@@ -247,20 +258,24 @@ struct AccordionCard: View {
         let levels = todayRows.flatMap(\.levels)
         let goal: (cleared: Int, all: Int)? = levels.isEmpty ? nil : (levels.count(where: \.cleared), levels.count)
         // Until the student picks one: today's study when there is some, otherwise the courses.
-        let open = state.dashboardSection.flatMap(Section.init) ?? (todays.isEmpty ? .courses : .today)
+        // "So it goes" already shows the courses, when there is a study database to count from.
+        let listsCourses = store == nil || state.courses.isEmpty
+        let open = state.dashboardSection.flatMap(Section.init) ?? (todays.isEmpty && listsCourses ? .courses : .today)
         Card {
             VStack(spacing: 4) {
                 header("Att plugga idag", .today, open: open, goal: goal)
                 if open == .today {
                     TodayStudyRows(rows: todayRows)
                 }
-                Divider()
-                header("Aktiva kurser", .courses, open: open)
-                if open == .courses {
-                    rows(state.courses.map { course in
-                        Row(title: course.name, detail: course.code, badge: state.badge(for: course),
-                            tasks: state.tasks(for: course).filter { !$0.done })
-                    }, icon: "book.closed")
+                if listsCourses {
+                    Divider()
+                    header("Aktiva kurser", .courses, open: open)
+                    if open == .courses {
+                        rows(state.courses.map { course in
+                            Row(title: course.name, detail: course.code, badge: state.badge(for: course),
+                                tasks: state.tasks(for: course).filter { !$0.done })
+                        }, icon: "book.closed")
+                    }
                 }
                 Divider()
                 header(state.hasCourseData ? "Kommande inlämningar" : "Kommande uppgifter", .deadlines, open: open)

@@ -44,16 +44,24 @@ struct CourseStandingCard: View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Så går det").font(.app(19, .medium))
-                ScrollView {
-                    VStack(spacing: 14) {
-                        ForEach(standings) { row($0) }
-                    }
+                // As much about each course as there is room for, and scrolling only when even that is not enough.
+                ViewThatFits(in: .vertical) {
+                    rows(compact: false, spacing: 14)
+                    rows(compact: true, spacing: 8)
+                    ScrollView { rows(compact: true, spacing: 8) }
                 }
+                .frame(maxHeight: .infinity, alignment: .top)
             }
         }
     }
 
-    private func row(_ course: CourseStanding) -> some View {
+    private func rows(compact: Bool, spacing: CGFloat) -> some View {
+        VStack(spacing: spacing) {
+            ForEach(standings) { row($0, compact: compact) }
+        }
+    }
+
+    private func row(_ course: CourseStanding, compact: Bool) -> some View {
         Button {
             state.selectedCourse = course.id
             state.page = .courses
@@ -62,6 +70,9 @@ struct CourseStandingCard: View {
                 HStack(spacing: 6) {
                     Text(verbatim: course.name).font(.app(13, .semibold)).lineLimit(1)
                     Spacer(minLength: 4)
+                    if compact, course.levels > 0 {
+                        Text(verbatim: "\(course.cleared)/\(course.levels)").font(.app(11)).foregroundStyle(Paint.muted)
+                    }
                     if let stars = course.stars {
                         Label(stars.formatted(.number.precision(.fractionLength(1))), systemImage: "star.fill")
                             .font(.app(11, .semibold)).foregroundStyle(Paint.accentInk)
@@ -77,13 +88,15 @@ struct CourseStandingCard: View {
                                 .frame(width: space.size.width * Double(course.cleared) / Double(course.levels))
                         }
                     }
-                    .frame(height: 6)
-                    HStack(spacing: 6) {
-                        Text("\(course.cleared) av \(course.levels) nivåer")
-                        Spacer(minLength: 4)
-                        status(course)
+                    .frame(height: compact ? 4 : 6)
+                    if !compact {
+                        HStack(spacing: 6) {
+                            Text("\(course.cleared) av \(course.levels) nivåer")
+                            Spacer(minLength: 4)
+                            status(course)
+                        }
+                        .font(.app(11)).foregroundStyle(Paint.muted)
                     }
-                    .font(.app(11)).foregroundStyle(Paint.muted)
                 }
             }
             .contentShape(Rectangle())

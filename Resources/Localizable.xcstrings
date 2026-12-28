@@ -15888,6 +15888,486 @@
           }
         }
       }
+    },
+    "Klar för idag" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done for today"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klar för idag"
+          }
+        }
+      }
+    },
+    "Flyttar det du inte har hunnit till andra dagar. Det du har klarat ligger kvar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moves what you have not got to onto other days. What you have cleared stays."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flyttar det du inte har hunnit till andra dagar. Det du har klarat ligger kvar."
+          }
+        }
+      }
+    },
+    "Pausades efter 15 minuter utan aktivitet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused after 15 minutes without activity."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausades efter 15 minuter utan aktivitet."
+          }
+        }
+      }
+    },
+    "Det blir %lld nivåer per pluggdag. En nivå räknas som %lld minuter för dig." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That makes %1$lld levels each study day. A level counts as %2$lld minutes for you."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det blir %lld nivåer per pluggdag. En nivå räknas som %lld minuter för dig."
+          }
+        }
+      }
+    },
+    "Inga uppgifter i dag." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tasks today."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga uppgifter i dag."
+          }
+        }
+      }
+    },
+    "En till: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One more: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En till: %@"
+          }
+        }
+      }
+    },
+    "%lld kurser har ändrats sedan dess och lämnas som de är." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld courses have changed since then and are left as they are."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kurser har ändrats sedan dess och lämnas som de är."
+          }
+        }
+      }
+    },
+    "%lld nivåer väntar i dag. En räcker för att komma igång." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld levels are waiting today. One is enough to get going."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld nivåer väntar i dag. En räcker för att komma igång."
+          }
+        }
+      }
+    },
+    "Dags för en nivå" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time for a level"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dags för en nivå"
+          }
+        }
+      }
+    },
+    "Påminn mig om dagens nivåer kl. 17" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me of today’s levels at 5 pm"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Påminn mig om dagens nivåer kl. 17"
+          }
+        }
+      }
+    },
+    "Högst %lld om dagen i alla kurser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At most %lld a day over all courses"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Högst %lld om dagen i alla kurser"
+          }
+        }
+      }
+    },
+    "Just nu blir det %lld om dagen i den här kursen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right now that makes %lld a day in this course."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just nu blir det %lld om dagen i den här kursen."
+          }
+        }
+      }
+    },
+    "Nivåer per dag: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levels a day: %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivåer per dag: %lld"
+          }
+        }
+      }
+    },
+    "%@: %lld nivåer hinns inte före tentan. Det viktigaste kommer först." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$lld levels do not fit before the exam. The most important come first."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %lld nivåer hinns inte före tentan. Det viktigaste kommer först."
+          }
+        }
+      }
+    },
+    "Bra jobbat. Vill du göra en till finns den på kursens stig." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Well done. If you want one more, it is on the course’s path."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bra jobbat. Vill du göra en till finns den på kursens stig."
+          }
+        }
+      }
+    },
+    "Dagens nivåer är klara." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s levels are done."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens nivåer är klara."
+          }
+        }
+      }
+    },
+    "Det senaste gick inte att spara. Kontrollera att disken inte är full." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The latest change could not be saved. Check that the disk is not full."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det senaste gick inte att spara. Kontrollera att disken inte är full."
+          }
+        }
+      }
+    },
+    "Höj till %lld om dagen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raise to %lld a day"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höj till %lld om dagen"
+          }
+        }
+      }
+    },
+    "Nästa nivå" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next level"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nästa nivå"
+          }
+        }
+      }
+    },
+    "Ta det viktigaste" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take the most important"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta det viktigaste"
+          }
+        }
+      }
+    },
+    "Ungefär %lld min kvar. Nästa: %@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %1$lld min left. Next: %2$@ (%3$@)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungefär %lld min kvar. Nästa: %@ (%@)"
+          }
+        }
+      }
+    },
+    "Välkommen tillbaka. Planen börjar lugnt om från i dag, inget läggs på hög." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome back. The plan starts calmly again from today, nothing is piled up."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välkommen tillbaka. Planen börjar lugnt om från i dag, inget läggs på hög."
+          }
+        }
+      }
+    },
+    "Dagen är avslutad. Resten ligger kvar i planen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The day is ended. The rest stays in the plan."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagen är avslutad. Resten ligger kvar i planen."
+          }
+        }
+      }
+    },
+    "Välj datum" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a date"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj datum"
+          }
+        }
+      }
+    },
+    "Hur många nivåer om dagen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How many levels a day?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur många nivåer om dagen?"
+          }
+        }
+      }
+    },
+    "Snø 1.0: dagens nivåer ligger först på översikten, och efter ett prov kan du ta en till direkt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø 1.0: today’s levels come first on the dashboard, and after a test you can go straight to one more."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snø 1.0: dagens nivåer ligger först på översikten, och efter ett prov kan du ta en till direkt."
+          }
+        }
+      }
+    },
+    "Du väljer nivåer per dag. Alla kurser tillsammans ger högst 6, vilket går att ändra." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You choose levels a day. All courses together give at most 6, which can be changed."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du väljer nivåer per dag. Alla kurser tillsammans ger högst 6, vilket går att ändra."
+          }
+        }
+      }
+    },
+    "Missade dagar tappar inga nivåer, och Klar för idag flyttar det du inte hann." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missed days lose no levels, and Done for today moves what you did not get to."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missade dagar tappar inga nivåer, och Klar för idag flyttar det du inte hann."
+          }
+        }
+      }
+    },
+    "Pluggtiden räknas medan ett pass pågår, och passet pausas efter 15 minuter utan aktivitet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Study time counts while a sitting is under way, and it pauses after 15 minutes of no activity."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pluggtiden räknas medan ett pass pågår, och passet pausas efter 15 minuter utan aktivitet."
+          }
+        }
+      }
+    },
+    "Valfri påminnelse om dagens nivåer, och en missad dag i veckan bryter inte sviten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An optional reminder of today’s levels, and one missed day a week does not break the streak."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valfri påminnelse om dagens nivåer, och en missad dag i veckan bryter inte sviten."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

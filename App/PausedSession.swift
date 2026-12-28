@@ -15,6 +15,8 @@ struct PausedSession: Codable, Equatable {
     var method: String?
     /// A final test that was halfway.
     var test: LevelTest?
+    /// Paused by itself because the Mac was left alone.
+    var idle: Bool?
 
     static let key = "pausedSessions"
     private static let activeKey = "activeSession"
@@ -59,11 +61,12 @@ extension AppState {
     }
 
     /// Puts the sitting aside. The clock stops, and the time away is not study time.
-    func pauseStudy(test: LevelTest? = nil, now: Date = .now) {
+    func pauseStudy(test: LevelTest? = nil, idle: Bool = false, now: Date = .now) {
         // What the timer has counted so far belongs to the sitting.
         logFocus(now: now)
         guard let session = studySession else { return }
         var paused = PausedSession(session, at: now)
+        paused.idle = idle ? true : nil
         if let test, test.topic == session.topic, test.results == nil, !test.questions.isEmpty { paused.test = test }
         // A timer that runs for something else is left alone.
         if session.timed != false, focusCourse == session.courseKey, focus.elapsed(at: now) > 0 {

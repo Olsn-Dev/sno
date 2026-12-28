@@ -93,8 +93,15 @@ extension StudyStore {
             for day in met { planned[day] = true }
         }
         var count = 0
+        // One missed day each week is let through, so that a single bad day does not end the streak.
+        var spared: Set<Date> = []
         for date in planned.keys.sorted(by: >) {
-            if planned[date] == true { count += 1 } else if date != today { break }
+            if planned[date] == true {
+                count += 1
+            } else if date != today {
+                guard let week = calendar.dateInterval(of: .weekOfYear, for: date)?.start,
+                      spared.insert(week).inserted else { break }
+            }
         }
         return count
     }

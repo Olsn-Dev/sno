@@ -279,9 +279,21 @@ struct CourseStudy: Codable, Equatable, Sendable {
     var oral: OralSession?
     var links: [ConceptLink] = []
     var examDate: Date?
-    var minutesPerDay = 90
+    /// Levels on each day of study.
+    var levelsPerDay = 2
+    /// The same in the 45 minutes a level used to be counted as.
+    var minutesPerDay: Int {
+        get { levelsPerDay * 45 }
+        set { levelsPerDay = max(1, newValue / 45) }
+    }
+    /// The most levels a day over all courses. Kept with the game, not with a course.
+    var dayCap: Int?
+    /// The number of levels out of reach that the student has chosen to live with.
+    var acceptedShortfall: Int?
     var plan = PlanAdjustments()
     var planUndo: [PlanAdjustments] = []
+    /// The levels a day that went with each of the plans in `planUndo`, counted from the end.
+    var levelUndo: [Int] = []
     var cardsCoverage: Coverage?
     var mapCoverage: Coverage?
     /// Gradings of whole exams, keyed by the exam's id.
@@ -338,10 +350,12 @@ struct CourseStudy: Codable, Equatable, Sendable {
         oral = try values.decodeIfPresent(OralSession.self, forKey: .oral)
         links = try values.decodeIfPresent([ConceptLink].self, forKey: .links) ?? []
         examDate = try values.decodeIfPresent(Date.self, forKey: .examDate)
-        minutesPerDay = try values.decodeIfPresent(Int.self, forKey: .minutesPerDay) ?? 90
         // Never a reason to call the whole course unreadable.
         plan = (try? values.decodeIfPresent(PlanAdjustments.self, forKey: .plan)) ?? PlanAdjustments()
         planUndo = (try? values.decodeIfPresent([PlanAdjustments].self, forKey: .planUndo)) ?? []
+        levelUndo = (try? values.decodeIfPresent([Int].self, forKey: .levelUndo)) ?? []
+        dayCap = (try? values.decodeIfPresent(Int.self, forKey: .dayCap)) ?? nil
+        acceptedShortfall = (try? values.decodeIfPresent(Int.self, forKey: .acceptedShortfall)) ?? nil
         cardsCoverage = try values.decodeIfPresent(Coverage.self, forKey: .cardsCoverage)
         mapCoverage = try values.decodeIfPresent(Coverage.self, forKey: .mapCoverage)
         attempts = try values.decodeIfPresent([String: ExamAttempt].self, forKey: .attempts) ?? [:]
@@ -363,7 +377,16 @@ struct CourseStudy: Codable, Equatable, Sendable {
         recapped = (try? values.decodeIfPresent(Date.self, forKey: .recapped)) ?? nil
         levelDays = (try? values.decodeIfPresent([Date].self, forKey: .levelDays)) ?? []
         levelMinutes = (try? values.decodeIfPresent([Int].self, forKey: .levelMinutes)) ?? []
+        if let saved = try values.decodeIfPresent(Int.self, forKey: .levelsPerDay) {
+            levelsPerDay = saved
+        } else {
+            // Saved as minutes before. Divided by what a level counted as, which gives the amount that was asked for.
+            let old = try decoder.container(keyedBy: Minutes.self).decodeIfPresent(Int.self, forKey: .minutesPerDay) ?? 90
+            levelsPerDay = max(1, old / StudyPlan.minutesPerSession)
+        }
     }
+
+    private enum Minutes: String, CodingKey { case minutesPerDay }
 
     func dueCards(at now: Date = .now) -> [Flashcard] {
         cards.filter { $0.due <= now }.sorted {

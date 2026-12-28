@@ -3,7 +3,7 @@ import Foundation
 /// "Säg till Snø": one wish about how much to study, answered by the AI and applied to every course plan.
 /// The AI only asks for changes. The app makes them, and says itself what became different.
 enum PlanTalk {
-    struct Course: Equatable, Sendable {
+    struct Course: Codable, Equatable, Sendable {
         let key: String
         let name: String
         let exam: Date?
@@ -16,11 +16,14 @@ enum PlanTalk {
     }
 
     /// What a course was like before, so that a change can be taken back.
-    struct Before: Equatable, Sendable {
+    struct Before: Codable, Equatable, Sendable {
         let key: String
         let exam: Date
-        let minutesPerDay: Int
+        let levelsPerDay: Int
         let plan: PlanAdjustments
+        /// How it was left. Taking back is only done while it still is, so that later changes are not lost.
+        var after: PlanAdjustments?
+        var levelsAfter: Int?
     }
 
     static let most = 8
@@ -97,7 +100,7 @@ extension StudyStore {
     }
 
     /// Levels not yet cleared that no day of the plan brings up.
-    private func leftOut(_ key: String, exam: Date, now: Date) -> Int {
+    func leftOut(_ key: String, exam: Date, now: Date = .now) -> Int {
         let coming = Set(plan(for: key, exam: exam, now: now).flatMap(\.topics))
         return topicNames(for: key).count { !isPassed(key, $0) && !coming.contains($0) }
     }
@@ -145,7 +148,8 @@ extension StudyStore {
         let today = Swedish.calendar.startOfDay(for: now)
         for (index, item) in planned.enumerated() {
             let key = item.course.key
-            let old = PlanTalk.Before(key: key, exam: item.exam, minutesPerDay: study(key).minutesPerDay, plan: study(key).plan)
+            let old = PlanTalk.Before(key: key, exam: item.exam, levelsPerDay: study(key).levelsPerDay, plan: study(key).plan)
+            let history = (plans: study(key).planUndo, levels: study(key).levelUndo)
             let first = week(key, exam: item.exam, now: now)
             let missing = leftOut(key, exam: item.exam, now: now)
             if let weekdays = wanted.days[index + 1] {
@@ -163,7 +167,7 @@ extension StudyStore {
             var levels = levelsPerDay(key, exam: item.exam, now: now)
             if let new = wanted.levels[index + 1], new != levels {
                 levels = new
-                update(key) { $0.minutesPerDay = new * StudyPlan.minutesPerSession }
+                changePlan(key, to: study(key).plan, levels: new)
             }
             let asked = PlanAdvice.commands(from: reply, topics: [], days: plan(for: key, exam: item.exam, now: now))
             if let adjusted = study(key).plan.applying(asked, now: now, days: {
@@ -177,18 +181,26 @@ extension StudyStore {
                 let asked = levels
                 while leftOut(key, exam: item.exam, now: now) > missing, levels < PlanTalk.most {
                     levels += 1
-                    update(key) { $0.minutesPerDay = levels * StudyPlan.minutesPerSession }
+                    changePlan(key, to: study(key).plan, levels: levels)
                 }
                 // When not even that helps, what was asked for stands and the warning says the rest.
                 if levels > asked, leftOut(key, exam: item.exam, now: now) > missing {
-                    update(key) { $0.minutesPerDay = asked * StudyPlan.minutesPerSession }
+                    changePlan(key, to: study(key).plan, levels: asked)
                 }
             }
             let last = week(key, exam: item.exam, now: now)
             totals = (totals.old + first.levels, totals.new + last.levels)
             days = (days.old.union(first.days), days.new.union(last.days))
-            guard study(key).minutesPerDay != old.minutesPerDay || study(key).plan != old.plan else { continue }
-            before.append(old)
+            guard study(key).levelsPerDay != old.levelsPerDay || study(key).plan != old.plan else { continue }
+            // Everything one wish did to a course is one step back.
+            update(key) {
+                $0.planUndo = Array((history.plans + [old.plan]).suffix(20))
+                $0.levelUndo = Array((history.levels + [old.levelsPerDay]).suffix(20))
+            }
+            var changed = old
+            changed.after = study(key).plan
+            changed.levelsAfter = study(key).levelsPerDay
+            before.append(changed)
             let names = last.days.sorted { (Swedish.calendar.component(.weekday, from: $0) + 5) % 7
                                          < (Swedish.calendar.component(.weekday, from: $1) + 5) % 7 }
                 .map { Swedish.string($0, .dateTime.weekday(.abbreviated)) }.joined(separator: ", ")
@@ -215,14 +227,17 @@ extension StudyStore {
 
     /// Takes back the latest change, in every course it touched.
     func undoPlanTalk() {
+        var kept = 0
         for old in planTalkBefore {
-            update(old.key) {
-                $0.minutesPerDay = old.minutesPerDay
-                $0.plan = old.plan
+            guard study(old.key).plan == old.after, study(old.key).levelsPerDay == old.levelsAfter else {
+                kept += 1
+                continue
             }
+            changePlan(old.key, to: old.plan, levels: old.levelsPerDay)
             logPlan(old.key, exam: old.exam)
         }
+        if kept > 0 { say(String(localized: "\(kept) kurser har ändrats sedan dess och lämnas som de är.")) }
         planTalkBefore = []
-        say(String(localized: "Ångrat. Planerna är som förut."))
+        if kept == 0 { say(String(localized: "Ångrat. Planerna är som förut.")) }
     }
 }

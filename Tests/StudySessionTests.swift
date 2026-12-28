@@ -204,6 +204,75 @@ import Testing
         #expect(store.missedDays("a", now: now.addingTimeInterval(86_400)).isEmpty)
     }
 
+    @Test func endingTheDayKeepsWhatWasClearedAndMovesTheRest() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try StudyStore(folder: folder)
+        let exam = now.addingTimeInterval(20 * 86_400)
+        store.update("a") { study in
+            study.minutesPerDay = 90
+            for n in 1...6 { study.record(topic: "T\(n)", score: 0.5) }
+        }
+        store.logPlan("a", exam: exam, now: now)
+        let planned = try #require(store.today("a", exam: exam, now: now)?.topics)
+        #expect(planned.count == 2)
+        store.update("a") {
+            $0.passed[planned[0].lowercased()] = now
+            $0.tested = now
+        }
+        let courses = [PlanTalk.Course(key: "a", name: "A", exam: exam)]
+        #expect(store.canEndDay(courses, now: now))
+        store.endDay(courses, now: now)
+        #expect(store.doneTopics("a", now) == [planned[0]])
+        #expect(store.placements.map(\.topic) == [planned[1]])
+        #expect(store.placements.allSatisfy { $0.date > now })
+        #expect(!store.canEndDay(courses, now: now))
+        #expect(store.missedDays("a", now: now.addingTimeInterval(86_400)).isEmpty)
+        store.undoPlacements()
+        #expect(store.doneTopics("a", now) == nil)
+        #expect(store.today("a", exam: exam, now: now)?.topics == planned)
+    }
+
+    @Test func endingADayWithNothingClearedStillNotesTheDay() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try StudyStore(folder: folder)
+        let exam = now.addingTimeInterval(20 * 86_400)
+        store.update("a") { study in
+            study.minutesPerDay = 45
+            for n in 1...3 { study.record(topic: "T\(n)", score: 0.5) }
+        }
+        store.logPlan("a", exam: exam, now: now)
+        store.endDay([.init(key: "a", name: "A", exam: exam)], now: now)
+        store.logPlan("a", exam: exam, now: now)
+        #expect(store.today("a", exam: exam, now: now) == nil)
+        #expect(store.study("a").days.first { $0.date == Swedish.calendar.startOfDay(for: now) }?.auto == true)
+        #expect(store.streak(["a"], now: now.addingTimeInterval(86_400)) == 0)
+        #expect(store.missedDays("a", now: now.addingTimeInterval(86_400)).isEmpty)
+    }
+
+    @Test func whatCanBeTakenBackIsStillThereAfterARestart() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let exam = Date.now.addingTimeInterval(20 * 86_400)
+        let courses = [PlanTalk.Course(key: "a", name: "A", exam: exam)]
+        do {
+            let store = try StudyStore(folder: folder)
+            store.update("a") { study in
+                study.minutesPerDay = 45
+                for n in 1...3 { study.record(topic: "T\(n)", score: 0.5) }
+            }
+            store.logPlan("a", exam: exam)
+            store.endDay(courses)
+            #expect(!store.placements.isEmpty)
+        }
+        let again = try StudyStore(folder: folder)
+        #expect(!again.placements.isEmpty)
+        again.undoPlacements()
+        #expect(again.today("a", exam: exam) != nil)
+        #expect(try StudyStore(folder: folder).placements.isEmpty)
+    }
+
     @Test func aDayMadeFreeIsNotMissed() throws {
         let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         defer { try? FileManager.default.removeItem(at: folder) }

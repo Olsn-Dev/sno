@@ -98,15 +98,16 @@ enum StudyPlan {
     static func make(topics: [PlanTopic], from now: Date, exam: Date, minutesPerDay: Int,
                      adjustments: PlanAdjustments = PlanAdjustments(), calendar: Calendar = .current,
                      order: [String] = [], minutesPerLevel: Int = minutesPerSession, open: Int? = nil,
-                     uncleared: Set<String> = []) -> [PlanDay] {
+                     uncleared: Set<String> = [], seen: [String: Int] = [:], finished: Set<String> = [], limit: ((Date) -> Int?)? = nil) -> [PlanDay] {
         let today = calendar.startOfDay(for: now)
-        let start = min(today, adjustments.start.map { calendar.startOfDay(for: $0) } ?? today)
-        let available = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: exam)).day ?? 0
+        // Always shared out from today. Counting from an earlier day put levels on days that had already been.
+        let available = calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: exam)).day ?? 0
         guard available > 0, !topics.isEmpty else { return [] }
         let count = min(available, longest)
-        let dates = (0..<count).map { calendar.date(byAdding: .day, value: available - count + $0, to: start) ?? start }
+        let dates = (0..<count).map { calendar.date(byAdding: .day, value: available - count + $0, to: today) ?? today }
         func rests(_ date: Date) -> Bool {
             adjustments.restDates.contains(date) || adjustments.restWeekdays.contains(calendar.component(.weekday, from: date))
+                && adjustments.studyDates?.contains(date) != true
         }
         let studyDates = dates.filter { !rests($0) }
         let rehearsal = studyDates.count > 1 ? studyDates.last : nil
@@ -115,14 +116,17 @@ enum StudyPlan {
         let studyDays = max(1, studyDates.count - (rehearsal == nil ? 0 : 1))
         let needed = ((open ?? topics.count) + studyDays - 1) / studyDays
         let sessions = max(1, min(usual, max(minutesPerDay / max(minutesPerSession, minutesPerLevel), needed)))
+        // When not everything fits, what counts most goes first, not the order the approach asks for.
+        let order = uncleared.count > studyDays * sessions ? [] : order
         // An unknown topic is treated as half known.
         let need = topics.map { max(0.1, $0.weight) * (adjustments.focus[$0.name] ?? 1) * (1.2 - ($0.mastery ?? 0.5)) }
-        var given = Array(repeating: 0, count: topics.count)
+        // How often a topic has already come up, so that repeats go on taking turns from one day to the next.
+        var given = topics.map { seen[$0.name] ?? 0 }
         let days = dates.map { date in
             if rests(date) { return PlanDay(date: date, topics: [], isRehearsal: false, isRest: true) }
             if date == rehearsal { return PlanDay(date: date, topics: [], isRehearsal: true) }
             var chosen: [String] = []
-            for _ in 0..<min(sessions, topics.count) {
+            for _ in 0..<min(sessions, limit.flatMap { $0(date) } ?? sessions, topics.count) {
                 // With an order of its own, every topic comes once in that order before need decides.
                 let first = order.lazy.compactMap { name in topics.firstIndex { $0.name == name } }
                     .first { given[$0] == 0 && !chosen.contains(topics[$0].name) }
@@ -139,9 +143,30 @@ enum StudyPlan {
             return PlanDay(date: date, topics: chosen, isRehearsal: false)
         }
         // Days set by hand come last, so that moving one does not reshuffle the others.
-        return days.filter { $0.date >= today }.map { day in
+        var planned = days.map { day in
             guard let set = adjustments.fixed[day.date], !day.isRehearsal, !(day.isRest && set.isEmpty) else { return day }
-            return PlanDay(date: day.date, topics: set, isRehearsal: false)
+            // A level cleared since the day was set does not come back while others are still waiting.
+            // What was cleared today stays, since today is where it is kept.
+            let waiting = uncleared.isEmpty ? set : set.filter { !finished.contains($0) }
+            guard !waiting.isEmpty || set.isEmpty else { return day }
+            return PlanDay(date: day.date, topics: waiting, isRehearsal: false)
         }
+        // A day set by hand takes the place of what was shared out to it. A level that was only there gets the
+        // place of something that comes back anyway, on the earliest such day, so that no day grows.
+        let open = planned.indices.filter {
+            !planned[$0].isRest && !planned[$0].isRehearsal && adjustments.fixed[planned[$0].date] == nil
+        }
+        var times = Dictionary(planned.flatMap(\.topics).map { ($0, 1) }, uniquingKeysWith: +)
+        for name in topics.map(\.name) where uncleared.contains(name) && times[name] == nil {
+            guard let (day, place) = open.lazy.compactMap({ day in
+                planned[day].topics.lastIndex { !uncleared.contains($0) || times[$0, default: 0] > 1 }.map { (day, $0) }
+            }).first else { break }
+            var changed = planned[day].topics
+            times[changed[place], default: 0] -= 1
+            changed[place] = name
+            times[name] = 1
+            planned[day] = PlanDay(date: planned[day].date, topics: changed, isRehearsal: false)
+        }
+        return planned
     }
 }

@@ -2,6 +2,15 @@ import SwiftUI
 
 struct DashboardView: View {
     @Environment(AppState.self) private var state
+    @Environment(StudyStore.self) private var store: StudyStore?
+
+    private func todayLevels(_ store: StudyStore) -> [(course: PlanTalk.Course, level: TodayLevel)] {
+        // The nearest exam first, so that "next" is the most urgent one.
+        state.plannedCourses(store).sorted { ($0.exam ?? .distantFuture) < ($1.exam ?? .distantFuture) }.flatMap { course -> [(course: PlanTalk.Course, level: TodayLevel)] in
+            guard let today = store.today(course.key, exam: course.exam), !today.isRehearsal else { return [] }
+            return store.todayLevels(today, exam: course.exam).map { (course, $0) }
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -9,50 +18,133 @@ struct DashboardView: View {
                        subtitle: state.hasCourseData
                         ? Text("Deadlines i veckan: \(state.deadlinesThisWeek). Vi tar en i taget.")
                         : Text("Uppgifter i dag: \(state.tasks.filter { !$0.done && $0.isDue(on: .now) }.count). Vi tar en i taget."),
-                       aside: AnyView(RankCard())) {
-                StartStudyButton()
-                ReviewButton()
-                if !state.courses.isEmpty { TellSnowButton() }
-                PillButton(title: "Ny uppgift", icon: "plus", style: .dark) { state.overlay = .newTask }
+                       aside: AnyView(RankCard()), keepsTitle: true) {
+                WrappingRow {
+                    StartStudyButton()
+                    ReviewButton()
+                    if !state.courses.isEmpty { TellSnowButton() }
+                    EndDayButton()
+                    PillButton(title: "Ny uppgift", icon: "plus", style: .dark) { state.overlay = .newTask }
+                }
             }
             // The rank card grows over what is below.
             .zIndex(1)
             PlacedMissed()
-            KPIRow().entrance(0)
-            HStack(alignment: .top, spacing: 18) {
-                Grid(horizontalSpacing: 18, verticalSpacing: 18) {
-                    GridRow {
-                        Group {
-                            if state.courses.isEmpty { MailNeedsCard() } else { CourseStandingCard() }
-                        }
-                        .entrance(1)
-                        StudyLoadCard().entrance(2)
-                        FocusTimerCard().entrance(3)
-                    }
-                    .frame(minHeight: 236, maxHeight: .infinity)
-                    GridRow {
-                        AccordionCard().entrance(4)
-                        MiniWeekCard().entrance(5).gridCellColumns(2)
-                    }
-                    .frame(minHeight: 236, maxHeight: .infinity)
+            if let store { PlanNotices(store: store, courses: state.plannedCourses(store)) }
+            // With levels to do today they come first. The counts of tasks say less than the cards below.
+            if let store, !state.hasCourseData, !todayLevels(store).isEmpty {
+                TodayBar(store: store, levels: todayLevels(store)).entrance(0)
+            } else {
+                KPIRow().entrance(0)
+            }
+            GeometryReader { space in
+                cards(narrow: space.size.width < Self.narrow)
+            }
+        }
+    }
+
+    /// Below this the three columns get too thin to read, so there are two and the page scrolls.
+    static let narrow: CGFloat = 1150
+
+    private func cards(narrow: Bool) -> some View {
+        HStack(alignment: .top, spacing: 18) {
+            Grid(horizontalSpacing: 18, verticalSpacing: 18) {
+                if narrow {
+                    row { standing; StudyLoadCard().entrance(2) }
+                    row { FocusTimerCard().entrance(3); AccordionCard().entrance(4) }
+                    row { MiniWeekCard().entrance(5).gridCellColumns(2) }
+                } else {
+                    row { standing; StudyLoadCard().entrance(2); FocusTimerCard().entrance(3) }
+                    row { AccordionCard().entrance(4); MiniWeekCard().entrance(5).gridCellColumns(2) }
                 }
-                VStack(spacing: 14) {
-                    Group {
-                        if state.hasCourseData {
-                            StatusSplitCard()
-                        } else if !state.courses.isEmpty && state.mailConnected {
-                            MailBriefCard()
-                        } else {
-                            NextEventsCard()
-                        }
+            }
+            VStack(spacing: 14) {
+                Group {
+                    if state.hasCourseData {
+                        StatusSplitCard()
+                    } else if !state.courses.isEmpty && state.mailConnected {
+                        MailBriefCard()
+                    } else {
+                        NextEventsCard()
                     }
-                    .frame(height: 128)
-                    TodayTasksCard()
                 }
-                .padding(16)
-                .frame(minWidth: 280, idealWidth: 370, maxWidth: 370, maxHeight: .infinity)
-                .frost()
-                .entrance(6)
+                .frame(height: 128)
+                TodayTasksCard()
+            }
+            .padding(16)
+            .frame(minWidth: 280, idealWidth: narrow ? 280 : 370, maxWidth: narrow ? 280 : 370, maxHeight: .infinity)
+            .frost()
+            .entrance(6)
+        }
+    }
+
+    private func row(@ViewBuilder _ content: () -> some View) -> some View {
+        GridRow { content() }.frame(minHeight: 236, maxHeight: .infinity)
+    }
+
+    private var standing: some View {
+        Group {
+            if state.courses.isEmpty { MailNeedsCard() } else { CourseStandingCard() }
+        }
+        .entrance(1)
+    }
+}
+
+/// A row of buttons that goes on to a new line, against the right edge, instead of squeezing them.
+private struct WrappingRow: Layout {
+    var spacing: CGFloat = 12
+
+    private func lines(_ subviews: Subviews, width: CGFloat) -> [[(view: LayoutSubview, size: CGSize)]] {
+        var lines: [[(view: LayoutSubview, size: CGSize)]] = [[]]
+        var used: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if !lines[lines.count - 1].isEmpty, used + spacing + size.width > width {
+                lines.append([])
+                used = 0
+            }
+            used += (lines[lines.count - 1].isEmpty ? 0 : spacing) + size.width
+            lines[lines.count - 1].append((view, size))
+        }
+        return lines
+    }
+
+    private func width(of line: [(view: LayoutSubview, size: CGSize)]) -> CGFloat {
+        line.reduce(0) { $0 + $1.size.width } + spacing * CGFloat(max(0, line.count - 1))
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let lines = lines(subviews, width: proposal.width ?? .infinity)
+        let heights = lines.map { $0.map(\.size.height).max() ?? 0 }
+        return CGSize(width: lines.map(width).max() ?? 0,
+                      height: heights.reduce(0, +) + spacing * CGFloat(max(0, lines.count - 1)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for line in lines(subviews, width: bounds.width) {
+            let height = line.map(\.size.height).max() ?? 0
+            var x = bounds.maxX - width(of: line)
+            for item in line {
+                item.view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(item.size))
+                x += item.size.width + spacing
+            }
+            y += height + spacing
+        }
+    }
+}
+
+/// For when there will be no more studying today.
+private struct EndDayButton: View {
+    @Environment(AppState.self) private var state
+    @Environment(StudyStore.self) private var store: StudyStore?
+
+    var body: some View {
+        if let store {
+            let courses = state.plannedCourses(store)
+            if store.canEndDay(courses) {
+                PillButton(title: "Klar för idag", icon: "moon") { store.endDay(courses) }
+                    .help("Flyttar det du inte har hunnit till andra dagar. Det du har klarat ligger kvar.")
             }
         }
     }
@@ -67,12 +159,15 @@ private struct PlacedMissed: View {
         if let store {
             let courses = state.plannedCourses(store)
             Group {
-                if !store.placements.isEmpty {
+                if !store.placements.isEmpty || !store.placementsBefore.isEmpty {
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: "arrow.turn.down.right").foregroundStyle(Paint.accent)
                         VStack(alignment: .leading, spacing: 2) {
                             ForEach(Array(store.placements.prefix(3).enumerated()), id: \.offset) { _, placed in
                                 Text("\(placed.topic) (\(placed.course)) ligger nu på \(Swedish.string(placed.date, .dateTime.weekday(.wide).day().month()))")
+                            }
+                            if store.placements.isEmpty {
+                                Text("Dagen är avslutad. Resten ligger kvar i planen.")
                             }
                             if store.placements.count > 3 {
                                 Text("+ \(store.placements.count - 3) till").foregroundStyle(Paint.muted)
@@ -80,7 +175,9 @@ private struct PlacedMissed: View {
                         }
                         .font(.app(12))
                         Spacer(minLength: 8)
-                        PillButton(title: "Ångra", icon: "arrow.uturn.backward") { store.undoPlacements() }
+                        if store.canUndoPlacements {
+                            PillButton(title: "Ångra", icon: "arrow.uturn.backward") { store.undoPlacements() }
+                        }
                         PillButton(title: "Okej") { store.forgetPlacements() }
                     }
                     .padding(12)

@@ -443,23 +443,66 @@ extension StudyStore {
         let topics = weightedTopics(for: courseKey)
         // The order leads to what is left. A cleared topic would otherwise come first again every day.
         let order = study.order.filter { study.passed[$0.lowercased()] == nil }
-        return StudyPlan.make(topics: topics, from: now, exam: exam, minutesPerDay: study.minutesPerDay,
+        let today = Swedish.calendar.startOfDay(for: now)
+        let repeated = study.days.filter { $0.done && $0.date < today }.flatMap(\.topics)
+            .filter { study.passed[$0.lowercased()] != nil }
+        return StudyPlan.make(topics: topics, from: now, exam: exam, minutesPerDay: study.levelsPerDay * StudyPlan.minutesPerSession,
                               adjustments: adjustments ?? study.plan, calendar: Swedish.calendar, order: order,
-                              minutesPerLevel: study.minutesPerLevel,
                               open: topics.count { study.passed[$0.name.lowercased()] == nil },
-                              uncleared: Set(topics.map(\.name).filter { study.passed[$0.lowercased()] == nil }))
+                              uncleared: Set(topics.map(\.name).filter { study.passed[$0.lowercased()] == nil }),
+                              seen: Dictionary(repeated.map { ($0, 1) }, uniquingKeysWith: +),
+                              finished: Set(topics.map(\.name).filter { study.passed[$0.lowercased()].map { $0 < today } == true }),
+                              limit: { self.share(of: courseKey, on: $0) })
     }
 
-    func changePlan(_ courseKey: String, to adjustments: PlanAdjustments) {
+    static let usualCap = 6
+
+    var dayCap: Int {
+        get { study(Self.gameKey).dayCap ?? Self.usualCap }
+        set { update(Self.gameKey) { $0.dayCap = newValue } }
+    }
+
+    /// What one course gets of the day's levels when the courses together want more than the cap. They are dealt
+    /// out one at a time, so that every course gets something before any gets much.
+    func share(of courseKey: String, on date: Date) -> Int? {
+        guard activeCourses.contains(courseKey) else { return nil }
+        let weekday = Swedish.calendar.component(.weekday, from: date)
+        let sharing = activeCourses.filter { key in
+            // A course without material has nothing to take a share for.
+            guard !topicNames(for: key).isEmpty else { return false }
+            let plan = study(key).plan
+            return !plan.restDates.contains(date)
+                && (!plan.restWeekdays.contains(weekday) || plan.studyDates?.contains(date) == true)
+        }
+        var given: [String: Int] = [:]
+        var left = dayCap
+        while left > 0 {
+            let waiting = sharing.filter { given[$0, default: 0] < study($0).levelsPerDay }
+            guard !waiting.isEmpty else { break }
+            for key in waiting.prefix(left) {
+                given[key, default: 0] += 1
+                left -= 1
+            }
+        }
+        // Never nothing: a course that is studied that day has at least one level.
+        return max(1, given[courseKey] ?? 1)
+    }
+
+    /// Every change of a plan and of how much goes through here, so that there is one history to take back from.
+    func changePlan(_ courseKey: String, to adjustments: PlanAdjustments, levels: Int? = nil) {
         update(courseKey) {
             $0.planUndo = Array(($0.planUndo + [$0.plan]).suffix(20))
+            $0.levelUndo = Array(($0.levelUndo + [$0.levelsPerDay]).suffix(20))
             $0.plan = adjustments
+            if let levels { $0.levelsPerDay = min(PlanTalk.most, max(1, levels)) }
         }
     }
 
     func undoPlan(_ courseKey: String) {
         update(courseKey) {
-            if let last = $0.planUndo.popLast() { $0.plan = last }
+            guard let last = $0.planUndo.popLast() else { return }
+            $0.plan = last
+            if let levels = $0.levelUndo.popLast() { $0.levelsPerDay = levels }
         }
     }
 

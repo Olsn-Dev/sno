@@ -14,6 +14,11 @@ struct SafetyCard: View {
                 Toggle("Påminn mig kvällen före deadlines och tentor", isOn: Binding(
                     get: { state.remindersOn }, set: { on in Task { await state.setReminders(on) } }))
                     .font(.app(13))
+                if state.remindersOn {
+                    Toggle("Påminn mig om dagens nivåer kl. 17", isOn: Binding(
+                        get: { state.dailyReminderOn }, set: { state.dailyReminderOn = $0 }))
+                        .font(.app(13))
+                }
                 if let problem = state.reminderProblem {
                     Text(verbatim: problem).font(.app(12)).foregroundStyle(Paint.warning)
                 }

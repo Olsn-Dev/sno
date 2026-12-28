@@ -218,6 +218,7 @@ final class AppState {
         zoom = self.defaults.object(forKey: "zoomLevel") as? Double ?? 1
         tutorialSeen = self.defaults.bool(forKey: "tutorialSeen")
         remindersOn = self.defaults.bool(forKey: "remindersOn")
+        dailyReminderOn = self.defaults.bool(forKey: "dailyReminderOn")
         notchOn = self.defaults.bool(forKey: "notchOn")
         notchFollowsMusic = self.defaults.bool(forKey: "notchFollowsMusic")
         notchOpenDelay = self.defaults.object(forKey: "notchOpenDelay") as? Double ?? 0.2
@@ -328,7 +329,13 @@ final class AppState {
     @ObservationIgnored var focusLogged: TimeInterval = 0
     /// When the student last did something in a course, for the study time.
     @ObservationIgnored var lastStudied: Date?
+    /// How far the sitting under way has been counted as study time.
+    @ObservationIgnored var countedTo: Date?
     /// Reminders in macOS. Off until the student turns them on.
+    /// The optional reminder of today's levels. Only used while reminders are on.
+    var dailyReminderOn = false {
+        didSet { defaults.set(dailyReminderOn, forKey: "dailyReminderOn") }
+    }
     var remindersOn = false {
         didSet { defaults.set(remindersOn, forKey: "remindersOn") }
     }

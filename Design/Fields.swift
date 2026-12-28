@@ -31,6 +31,8 @@ struct DateField: View {
     let label: LocalizedStringKey
     @Binding var date: Date
     var withTime = false
+    /// No date is chosen yet, so none is shown. The calendar still opens on `date`.
+    var unset = false
     @State private var open = false
     @State private var month = Date.now
 
@@ -45,8 +47,12 @@ struct DateField: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "calendar")
-                    Text(verbatim: Swedish.string(date, .dateTime.weekday(.abbreviated).day().month(.abbreviated).year())
-                         + (withTime ? " · " + Swedish.time(date) : ""))
+                    if unset {
+                        Text("Välj datum")
+                    } else {
+                        Text(verbatim: Swedish.string(date, .dateTime.weekday(.abbreviated).day().month(.abbreviated).year())
+                             + (withTime ? " · " + Swedish.time(date) : ""))
+                    }
                 }
                 .font(.app(13, .medium))
                 .padding(.horizontal, 14).frame(height: 34)

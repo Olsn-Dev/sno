@@ -1,13 +1,41 @@
 import SwiftUI
 
-/// Snø keeps the study time by itself: working on a course counts, without starting the timer.
+/// Snø keeps the study time by itself. A sitting under way counts as long as the Mac is in use, and working
+/// on a course outside a sitting counts too.
 extension AppState {
     /// A longer silence than this was a break, and none of it counts.
     static let longestPause: TimeInterval = 5 * 60
 
+    /// This long without touching the Mac and the sitting under way is paused.
+    static let idleLimit: TimeInterval = 15 * 60
+
+    /// Called every half minute. `idle` is the time since the Mac was last touched. A quiet stretch counts once
+    /// the student is back, so reading is study time, and it counts for nothing when the sitting gets paused.
+    func tickStudy(idle: TimeInterval, test: LevelTest? = nil, now: Date = .now) {
+        guard let session = studySession else { return }
+        let active = now.addingTimeInterval(-idle)
+        let from = max(countedTo ?? session.startedAt, session.startedAt)
+        // The second test is for a Mac that slept, where nothing ticked in the meantime.
+        guard idle < Self.idleLimit, active.timeIntervalSince(from) < Self.idleLimit else {
+            pauseStudy(test: test, idle: true, now: now)
+            setStudyTool(.path, for: session.courseKey)
+            return
+        }
+        let seconds = Int(active.timeIntervalSince(from))
+        guard seconds >= 1 else { return }
+        countedTo = active
+        // The timer counts its own work, and its breaks are breaks.
+        if focus.isRunning { return }
+        focusEntries.add(seconds: seconds, course: session.courseKey, at: now)
+        focusFile?.save(focusEntries)
+        addLevelTime(seconds, course: session.courseKey)
+    }
+
     /// Called when the student does something in a course. The time since the last time is added to it.
     func studied(_ course: String, now: Date = .now) {
         defer { lastStudied = now }
+        // A sitting under way is counted by the clock.
+        guard studySession == nil else { return }
         // The timer counts its own work, so nothing is counted twice.
         if focus.isRunning && focusPlan.phase(at: focus.elapsed(at: now)).isWork { return }
         guard let last = lastStudied else { return }

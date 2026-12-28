@@ -120,10 +120,16 @@ final class StudyStore {
     }
     /// What has been said to Snø about the plans since the app was opened, and what to take back.
     var planTalk: [PlanTalk.Message] = []
-    var planTalkBefore: [PlanTalk.Before] = []
-    /// Missed levels that the app has given new days since it was opened.
-    var placements: [Placement] = []
-    var placementsBefore: [PlacementUndo] = []
+    var planTalkBefore: [PlanTalk.Before] = [] { didSet { saveUndo() } }
+    /// Levels that have been given new days, and what to take back.
+    var placements: [Placement] = [] { didSet { saveUndo() } }
+    var placementsBefore: [PlacementUndo] = [] { didSet { saveUndo() } }
+    /// The courses that have an exam ahead, which share the day's levels between them.
+    var activeCourses: [String] = []
+    /// Set when a break was noticed, to say that the plan starts again calmly.
+    var welcomeBack = false
+    /// Set when something could not be written to disk.
+    var saveFailed = false
     /// The level test under way in a course.
     var tests: [String: LevelTest] = [:]
     /// The evaluation under way in a course.
@@ -143,10 +149,12 @@ final class StudyStore {
     private var studies: [String: CourseStudy] = [:]
     private let container: ModelContainer
     private let files: URL
+    private let undoFile: URL
     var context: ModelContext { container.mainContext }
 
     init(folder: URL) throws {
         files = folder.appending(path: "Files", directoryHint: .isDirectory)
+        undoFile = folder.appending(path: "undo.json")
         try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
         container = try ModelContainer(
             for: StudyDocumentRecord.self, StudyPageRecord.self, ExamTaskRecord.self,
@@ -154,6 +162,7 @@ final class StudyStore {
             configurations: ModelConfiguration(url: folder.appending(path: "Study.store")))
         reload()
         loadChats()
+        loadUndo()
         for record in (try? context.fetch(FetchDescriptor<CourseStudyRecord>())) ?? [] {
             if let study = try? JSONDecoder().decode(CourseStudy.self, from: record.data) {
                 studies[record.courseKey] = study
@@ -161,6 +170,27 @@ final class StudyStore {
                 unreadable.insert(record.courseKey)
             }
         }
+    }
+
+    /// What can still be taken back. It outlives the app, but not the day: by then the plan has moved on,
+    /// and going back would undo more than the one change.
+    private struct Undo: Codable {
+        var saved: Date
+        var talk: [PlanTalk.Before]
+        var placements: [Placement]
+        var placed: [PlacementUndo]
+    }
+
+    private func saveUndo() {
+        let undo = Undo(saved: .now, talk: planTalkBefore, placements: placements, placed: placementsBefore)
+        try? JSONEncoder().encode(undo).write(to: undoFile, options: .atomic)
+    }
+
+    private func loadUndo() {
+        guard let data = try? Data(contentsOf: undoFile), let undo = try? JSONDecoder().decode(Undo.self, from: data),
+              Swedish.calendar.isDateInToday(undo.saved) else { return }
+        // All read before the first is set, since each one saves them all.
+        (planTalkBefore, placements, placementsBefore) = (undo.talk, undo.placements, undo.placed)
     }
 
     func study(_ courseKey: String) -> CourseStudy { studies[courseKey] ?? CourseStudy() }
@@ -177,7 +207,12 @@ final class StudyStore {
         } else {
             context.insert(CourseStudyRecord(courseKey: courseKey, data: data))
         }
-        try? context.save()
+        do {
+            try context.save()
+            saveFailed = false
+        } catch {
+            saveFailed = true
+        }
     }
 
     /// Nil when the study database cannot be opened. The rest of the app works without it.

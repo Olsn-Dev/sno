@@ -51,6 +51,18 @@ enum Reminders {
     }
 }
 
+extension Reminders {
+    /// The daily one, at five in the afternoon, only for days with something to do.
+    static func levels(_ days: [Date: Int], now: Date) -> [Reminder] {
+        days.compactMap { day, count in
+            guard let at = Swedish.calendar.date(bySettingHour: 17, minute: 0, second: 0, of: day), at > now else { return nil }
+            return Reminder(id: "levels-\(Int(day.timeIntervalSince1970))", title: String(localized: "Dags för en nivå"),
+                            body: String(localized: "\(count) nivåer väntar i dag. En räcker för att komma igång."), date: at)
+        }
+        .sorted { $0.date < $1.date }
+    }
+}
+
 struct ReminderClient: Sendable {
     /// Asks macOS for permission, the first time with a question to the student.
     var authorize: @Sendable () async -> Bool
@@ -91,7 +103,23 @@ final class ReminderPresenter: NSObject, UNUserNotificationCenterDelegate, Senda
 extension AppState {
     func reminders(study: StudyStore?, now: Date = .now) -> [Reminder] {
         guard remindersOn, hasOwnData else { return [] }
-        return Reminders.plan(Overview.items(state: self, study: study, now: now), now: now)
+        var all = Reminders.plan(Overview.items(state: self, study: study, now: now), now: now)
+        if dailyReminderOn, let study { all += Reminders.levels(levelsAhead(study, now: now), now: now) }
+        return all
+    }
+
+    /// How many levels the plans put on each of the coming seven days, without what is done today.
+    func levelsAhead(_ study: StudyStore, now: Date = .now) -> [Date: Int] {
+        var count: [Date: Int] = [:]
+        let calendar = Swedish.calendar
+        let end = calendar.date(byAdding: .day, value: 7, to: calendar.startOfDay(for: now))!
+        for course in plannedCourses(study) {
+            for day in study.plan(for: course.key, exam: course.exam, now: now)
+            where day.date < end && !day.topics.isEmpty && !study.isDone(course.key, day.date) {
+                count[day.date, default: 0] += day.topics.count
+            }
+        }
+        return count
     }
 
     /// One exchange at a time, and only the latest list, so that two cannot mix.

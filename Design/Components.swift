@@ -25,24 +25,49 @@ struct PageHeader<Trailing: View>: View {
     var subtitle: Text?
     /// Something that stands right after the greeting.
     var aside: AnyView?
+    /// Keeps the greeting on one line, so that it is the buttons that give way when room is short.
+    var keepsTitle = false
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 12) {
-            Button { state.overlay = .clade } label: {
-                Mascot(pose: state.mascotPose, size: 92).contentShape(Rectangle())
+        if keepsTitle {
+            // The buttons stand beside the greeting when there is room, and otherwise on a row of their own.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .bottom, spacing: 12) {
+                    greeting
+                    Spacer()
+                    trailing.fixedSize()
+                }
+                VStack(alignment: .trailing, spacing: 12) {
+                    HStack(alignment: .bottom, spacing: 12) {
+                        greeting
+                        Spacer(minLength: 0)
+                    }
+                    trailing
+                }
             }
-            .buttonStyle(.plain)
-            .help(Text("Fråga Snø"))
-            .accessibilityLabel(Text("Fråga Snø"))
-            VStack(alignment: .leading, spacing: 4) {
-                title.font(.app(46, .light))
-                subtitle?.font(.app(14)).foregroundStyle(Paint.muted)
+        } else {
+            HStack(alignment: .bottom, spacing: 12) {
+                greeting
+                Spacer()
+                trailing
             }
-            aside.padding(.leading, 12)
-            Spacer()
-            trailing
         }
+    }
+
+    @ViewBuilder private var greeting: some View {
+        Button { state.overlay = .clade } label: {
+            Mascot(pose: state.mascotPose, size: 92).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(Text("Fråga Snø"))
+        .accessibilityLabel(Text("Fråga Snø"))
+        VStack(alignment: .leading, spacing: 4) {
+            title.font(.app(46, .light))
+            subtitle?.font(.app(14)).foregroundStyle(Paint.muted)
+        }
+        .fixedSize(horizontal: keepsTitle, vertical: false)
+        aside.padding(.leading, 12)
     }
 }
 

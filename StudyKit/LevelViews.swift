@@ -241,6 +241,11 @@ struct LevelTestSheet: View {
 
     private var answers: [String] { store.tests[courseKey]?.answers ?? [] }
 
+    private func nextLevel(after topic: String) -> String? {
+        let exam = state.examDate(for: courseKey, chosen: store.study(courseKey).examDate)
+        return store.levels(for: courseKey, exam: exam).first { $0 != topic && !store.isPassed(courseKey, $0) }
+    }
+
     private func answer(_ index: Int) -> Binding<String> {
         Binding(get: { answers.indices.contains(index) ? answers[index] : "" },
                 set: {
@@ -328,6 +333,17 @@ struct LevelTestSheet: View {
                         PillButton(title: "Träna på det jag missade", icon: "graduationcap", style: .dark) {
                             dismiss()
                             practise()
+                        }
+                    }
+                    if test.passed, let next = nextLevel(after: test.topic) {
+                        PillButton(title: "En till: \(next)", icon: "play.fill", style: .dark) {
+                            dismiss()
+                            // The sitting of the cleared level is over, not put aside.
+                            if let session = state.studySession {
+                                store.guides[session.chatKey] = nil
+                                state.studySession = nil
+                            }
+                            state.beginLevel(next, course: courseKey)
                         }
                     }
                     PillButton(title: "Nytt prov", icon: "arrow.clockwise") {

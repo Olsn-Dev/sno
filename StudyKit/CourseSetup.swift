@@ -53,7 +53,8 @@ struct CourseSetupView: View {
                 }
             }
             .frame(maxWidth: 560, alignment: .leading)
-            .frame(maxWidth: .infinity)
+            // To the left, under the tabs, like the rest of the course page.
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 8)
         }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.pdf], allowsMultipleSelection: true) { result in
@@ -70,7 +71,7 @@ struct CourseSetupView: View {
         switch step {
         case 1: "När är tentan?"
         case 2: "Lägg till ditt material"
-        case 3: "Hur mycket vill du plugga per dag?"
+        case 3: "Hur många nivåer om dagen?"
         default: "Din bana"
         }
     }
@@ -100,7 +101,7 @@ struct CourseSetupView: View {
                 // Stays here until "Nästa", so that the calendar is not closed by the first click in it.
                 chosenStep = 1
                 store.update(courseKey) { $0.examDate = date }
-            }))
+            }), unset: exam == nil)
             .font(.app(13))
         if let found = state.scheduledExam(for: courseKey) {
             Text("I schemat: \(found.title), \(Swedish.string(found.start, .dateTime.day().month(.wide))) kl. \(Swedish.time(found.start))")
@@ -128,9 +129,9 @@ struct CourseSetupView: View {
     }
 
     private var timeStep: some View {
-        Stepper("Minuter per dag: \(store.study(courseKey).minutesPerDay)", value: Binding(
-            get: { store.study(courseKey).minutesPerDay },
-            set: { minutes in store.update(courseKey) { $0.minutesPerDay = minutes } }), in: 45...360, step: 45)
+        Stepper("Nivåer per dag: \(store.study(courseKey).levelsPerDay)", value: Binding(
+            get: { store.study(courseKey).levelsPerDay },
+            set: { levels in store.update(courseKey) { $0.levelsPerDay = levels } }), in: 1...PlanTalk.most)
             .fixedSize()
             .font(.app(13))
     }

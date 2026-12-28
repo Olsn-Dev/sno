@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var observers: [NSObjectProtocol] = []
     private var openMain: (() -> Void)?
     private var refreshing: Task<Void, Never>?
+    private var counting: Task<Void, Never>?
 
     /// Called by the app once its data is there. Not under tests.
     func start(state: AppState, study: StudyStore?) {
@@ -55,6 +56,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 Task { @MainActor in await self?.state?.refreshCalendar() }
             })
         setNotch(state?.notchOn == true)
+        // Here and not in a window, so that study time goes on when the main window is closed.
+        counting = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(30))
+                guard let state = self?.state else { continue }
+                let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState,
+                                                                   eventType: CGEventType(rawValue: ~0)!)
+                state.tickStudy(idle: idle, test: state.studySession.flatMap { self?.study?.tests[$0.courseKey] })
+            }
+        }
         // So that Snø does not speak of what has been ticked off elsewhere while the window is closed.
         refreshing = Task { [weak self] in
             while !Task.isCancelled {

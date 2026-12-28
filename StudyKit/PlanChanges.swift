@@ -2,11 +2,13 @@ import Foundation
 
 /// What the student has changed in a study plan. The plan itself is still worked out, with these on top.
 struct PlanAdjustments: Codable, Equatable, Sendable {
-    /// Counted from here once something is changed, so that the days do not shift from one day to the next.
+    /// When the plan was first changed. The days are no longer counted from here, see `StudyPlan.make`.
     var start: Date?
     /// Weekdays without study, 1 for Sunday as in `Calendar`.
     var restWeekdays: Set<Int> = []
     var restDates: Set<Date> = []
+    /// Single days studied although their weekday is free.
+    var studyDates: Set<Date>?
     /// How much a topic counts, beside what the old exams and the answers say.
     var focus: [String: Double] = [:]
     /// Days set by hand, by their date. An empty list is a day whose pass was moved away.
@@ -42,15 +44,20 @@ extension PlanAdjustments {
                 done = result.restWeekdays.remove(day) != nil || done
             case .restDate(let date):
                 result.fixed[date] = nil
-                done = result.restDates.insert(date).inserted || done
+                let was = result.studyDates?.remove(date) != nil
+                done = result.restDates.insert(date).inserted || was || done
             case .studyDate(let date):
-                done = result.restDates.remove(date) != nil || done
+                if result.restDates.remove(date) != nil { done = true }
+                if result.restWeekdays.contains(calendar.component(.weekday, from: date)) {
+                    done = result.studyDates == nil || !result.studyDates!.contains(date) || done
+                    result.studyDates = (result.studyDates ?? []).union([date])
+                }
             case .move(let from, let to):
                 let plan = days(result)
                 guard from != to, let source = plan.first(where: { $0.date == from }), !source.topics.isEmpty,
                       let target = plan.first(where: { $0.date == to }), !target.isRehearsal else { continue }
                 result.fixed[from] = []
-                result.fixed[to] = target.topics + source.topics
+                result.fixed[to] = target.topics + source.topics.filter { !target.topics.contains($0) }
                 done = true
             case .focus(let topic, let more):
                 result.focus[topic] = min(4, max(0.25, (result.focus[topic] ?? 1) * (more ? 2 : 0.5)))

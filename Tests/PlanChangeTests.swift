@@ -41,11 +41,15 @@ import Testing
     }
 
     @Test func aMoveChangesOnlyTheTwoDays() throws {
+        let before = plan()
         let changed = plan(try #require(change("flytta tisdag till torsdag")))
-        let different = zip(plan(), changed).filter { $0 != $1 }.map(\.1.date)
-        #expect(different == [day(5), day(7)])
+        let different = zip(before, changed).filter { $0 != $1 }.map(\.1.date)
+        #expect(different.allSatisfy([day(5), day(7)].contains))
         #expect(changed.first { $0.date == day(5) }?.topics.isEmpty == true)
-        #expect(changed.first { $0.date == day(7) }?.topics.count == 2)
+        // The same topic is not put on a day twice.
+        let moved = try #require(before.first { $0.date == day(5) }?.topics)
+        let there = try #require(before.first { $0.date == day(7) }?.topics)
+        #expect(changed.first { $0.date == day(7) }?.topics == there + moved.filter { !there.contains($0) })
     }
 
     @Test func aMovedFromDayThatIsAlsoFreeSaysSo() throws {
@@ -66,9 +70,13 @@ import Testing
         #expect(read("jag vill aldrig plugga på fredagar").commands.isEmpty)
     }
 
-    @Test func daysStayPutFromOneDayToTheNext() throws {
-        let adjusted = try #require(change("mer tid på vridning"))
-        #expect(plan(adjusted, now: 6) == plan(adjusted, now: 4).filter { $0.date >= day(6) })
+    /// What is not set by hand is shared out again each day, so that nothing falls behind the calendar.
+    @Test func whatWasSetStaysFromOneDayToTheNext() throws {
+        let adjusted = try #require(change("flytta torsdag till fredag och inget plugg på lördagar"))
+        let later = plan(adjusted, now: 6)
+        #expect(later.first { $0.date == day(8) }?.topics == plan(adjusted).first { $0.date == day(8) }?.topics)
+        #expect(later.first { $0.date == day(7) }?.topics.isEmpty == true)
+        #expect(later.first { $0.date == day(9) }?.isRest == true)
     }
 
     @Test func aFreeLastDayMovesTheRehearsal() throws {
