@@ -21,7 +21,7 @@ struct DashboardView: View {
                 Grid(horizontalSpacing: 18, verticalSpacing: 18) {
                     GridRow {
                         Group {
-                            if state.hasCourseData { CourseProgressCard() } else { MailNeedsCard() }
+                            if state.courses.isEmpty { MailNeedsCard() } else { CourseStandingCard() }
                         }
                         .entrance(1)
                         StudyLoadCard().entrance(2)
@@ -36,7 +36,13 @@ struct DashboardView: View {
                 }
                 VStack(spacing: 14) {
                     Group {
-                        if state.hasCourseData { StatusSplitCard() } else { NextEventsCard() }
+                        if state.hasCourseData {
+                            StatusSplitCard()
+                        } else if !state.courses.isEmpty && state.mailConnected {
+                            MailBriefCard()
+                        } else {
+                            NextEventsCard()
+                        }
                     }
                     .frame(height: 128)
                     TodayTasksCard()

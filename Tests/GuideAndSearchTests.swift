@@ -229,6 +229,19 @@ import Testing
         try StudyStore(folder: URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory))
     }
 
+    @Test func theStandingCountsClearedLevelsAndStars() async throws {
+        let store = try store()
+        store.ask = { _, _, _ in (1...5).map { _ in "=== bedömning\nstjärnor: 4\nOk." }.joined(separator: "\n") }
+        store.tests["a"] = LevelTest(topic: "Moment", questions: Array(repeating: "?", count: 5))
+        await store.gradeTest(courseKey: "a", answers: Array(repeating: "svar", count: 5), model: .sonnet)
+        let standing = store.standing("a", name: "Mekanik", exam: Date.now.addingTimeInterval(10 * 86_400))
+        #expect(standing.cleared == 1 && standing.levels == 1)
+        #expect(standing.stars == 4)
+        #expect(standing.daysLeft == 10)
+        #expect(store.standing("b", name: "Tom", exam: nil) == CourseStanding(id: "b", name: "Tom", cleared: 0, levels: 0,
+                                                                              stars: nil, daysLeft: nil, missed: 0))
+    }
+
     @Test func typedCommandsAreReadWithAndWithoutSwedishLetters() {
         #expect(GuideState.command(in: "/genomgång").mode == "genomgang")
         #expect(GuideState.command(in: "/quiz om kraft").mode == "quiz")

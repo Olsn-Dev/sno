@@ -1,29 +1,5 @@
 import SwiftUI
 
-struct CourseProgressCard: View {
-    @Environment(AppState.self) private var state
-
-    var body: some View {
-        let average = state.courses.map(\.progress).reduce(0, +) / Double(max(1, state.courses.count))
-        Card {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("KURSFRAMSTEG").font(.app(11, .semibold)).foregroundStyle(Paint.muted)
-                Text(average, format: .percent.precision(.fractionLength(0))).font(.app(32, .medium))
-                HStack(alignment: .bottom) {
-                    ForEach(Array(state.courses.prefix(6).enumerated()), id: \.element.id) { index, course in
-                        VStack(spacing: 8) {
-                            PillBar(fraction: course.progress, fill: index == 0 ? .accent : .strong, width: 28)
-                            Text(verbatim: String(course.name.prefix(4))).font(.app(11, index == 0 ? .bold : .regular))
-                        }
-                        .frame(maxWidth: .infinity)
-                        .help(course.name)
-                    }
-                }
-            }
-        }
-    }
-}
-
 struct StudyLoadCard: View {
     @Environment(AppState.self) private var state
     @AppStorage(Hours.key) private var wholeHours = false
@@ -462,6 +438,35 @@ struct MailNeedsCard: View {
                 Spacer(minLength: 0)
             }
         }
+    }
+}
+
+/// The mail that needs the student, in the small box once the courses have taken the larger one.
+struct MailBriefCard: View {
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        let waiting = state.mails.filter { MailFilter.isCalm($0) }.sorted { $0.date > $1.date }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Väntar på dig").font(.app(18, .medium))
+                Spacer()
+                CircleButton(icon: "arrow.up.right", label: "Öppna inkorgen", size: 26) { state.page = .inbox }
+            }
+            if waiting.isEmpty {
+                Text("Inga mejl behöver dig.").font(.app(12)).foregroundStyle(Paint.muted)
+            }
+            ForEach(waiting.prefix(2)) { mail in
+                HStack {
+                    Text(mail.subject).font(.app(13, .medium)).lineLimit(1)
+                    Spacer(minLength: 6)
+                    Text(mail.sender).font(.app(11)).foregroundStyle(Paint.muted).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 6)
     }
 }
 
