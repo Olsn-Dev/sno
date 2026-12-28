@@ -17,6 +17,7 @@ struct DashboardView: View {
             }
             // The rank card grows over what is below.
             .zIndex(1)
+            PlacedMissed()
             KPIRow().entrance(0)
             HStack(alignment: .top, spacing: 18) {
                 Grid(horizontalSpacing: 18, verticalSpacing: 18) {
@@ -52,6 +53,46 @@ struct DashboardView: View {
                 .frame(minWidth: 280, idealWidth: 370, maxWidth: 370, maxHeight: .infinity)
                 .frost()
                 .entrance(6)
+            }
+        }
+    }
+}
+
+/// Gives missed levels new days, and says so.
+private struct PlacedMissed: View {
+    @Environment(AppState.self) private var state
+    @Environment(StudyStore.self) private var store: StudyStore?
+
+    var body: some View {
+        if let store {
+            let courses = state.plannedCourses(store)
+            Group {
+                if !store.placements.isEmpty {
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "arrow.turn.down.right").foregroundStyle(Paint.accent)
+                        VStack(alignment: .leading, spacing: 2) {
+                            ForEach(Array(store.placements.prefix(3).enumerated()), id: \.offset) { _, placed in
+                                Text("\(placed.topic) (\(placed.course)) ligger nu på \(Swedish.string(placed.date, .dateTime.weekday(.wide).day().month()))")
+                            }
+                            if store.placements.count > 3 {
+                                Text("+ \(store.placements.count - 3) till").foregroundStyle(Paint.muted)
+                            }
+                        }
+                        .font(.app(12))
+                        Spacer(minLength: 8)
+                        PillButton(title: "Ångra", icon: "arrow.uturn.backward") { store.undoPlacements() }
+                        PillButton(title: "Okej") { store.forgetPlacements() }
+                    }
+                    .padding(12)
+                    .frost()
+                } else {
+                    Color.clear.frame(height: 0).padding(.bottom, -20)
+                }
+            }
+            // Again when a course or an exam date arrives, and on a new day.
+            .task(id: courses.map { "\($0.key)|\($0.exam?.timeIntervalSince1970 ?? 0)" }.joined()
+                  + "\(Swedish.calendar.startOfDay(for: .now).timeIntervalSince1970)") {
+                store.placeAllMissed(courses)
             }
         }
     }

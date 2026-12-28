@@ -446,7 +446,8 @@ extension StudyStore {
         return StudyPlan.make(topics: topics, from: now, exam: exam, minutesPerDay: study.minutesPerDay,
                               adjustments: adjustments ?? study.plan, calendar: Swedish.calendar, order: order,
                               minutesPerLevel: study.minutesPerLevel,
-                              open: topics.count { study.passed[$0.name.lowercased()] == nil })
+                              open: topics.count { study.passed[$0.name.lowercased()] == nil },
+                              uncleared: Set(topics.map(\.name).filter { study.passed[$0.lowercased()] == nil }))
     }
 
     func changePlan(_ courseKey: String, to adjustments: PlanAdjustments) {

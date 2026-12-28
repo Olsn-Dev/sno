@@ -97,7 +97,8 @@ enum StudyPlan {
     /// Gives more time to what is worth more and what the student knows less. The last day of study is a rehearsal.
     static func make(topics: [PlanTopic], from now: Date, exam: Date, minutesPerDay: Int,
                      adjustments: PlanAdjustments = PlanAdjustments(), calendar: Calendar = .current,
-                     order: [String] = [], minutesPerLevel: Int = minutesPerSession, open: Int? = nil) -> [PlanDay] {
+                     order: [String] = [], minutesPerLevel: Int = minutesPerSession, open: Int? = nil,
+                     uncleared: Set<String> = []) -> [PlanDay] {
         let today = calendar.startOfDay(for: now)
         let start = min(today, adjustments.start.map { calendar.startOfDay(for: $0) } ?? today)
         let available = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: exam)).day ?? 0
@@ -125,7 +126,11 @@ enum StudyPlan {
                 // With an order of its own, every topic comes once in that order before need decides.
                 let first = order.lazy.compactMap { name in topics.firstIndex { $0.name == name } }
                     .first { given[$0] == 0 && !chosen.contains(topics[$0].name) }
-                let next = first ?? topics.indices.filter { !chosen.contains(topics[$0].name) }
+                // Everything not yet cleared comes up once before anything is repeated.
+                let unseen = topics.indices.filter {
+                    given[$0] == 0 && uncleared.contains(topics[$0].name) && !chosen.contains(topics[$0].name)
+                }.max { need[$0] < need[$1] }
+                let next = first ?? unseen ?? topics.indices.filter { !chosen.contains(topics[$0].name) }
                     .max { need[$0] / Double(given[$0] + 1) < need[$1] / Double(given[$1] + 1) }
                 guard let next else { break }
                 given[next] += 1

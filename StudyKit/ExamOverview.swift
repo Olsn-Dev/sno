@@ -161,7 +161,7 @@ struct NextStepButton: View {
     var body: some View {
         let (title, icon): (String, String) = switch step {
         case .analyse(let count): (String(localized: "Analysera tentorna (\(count))"), "sparkles")
-        case .moveMissed(let count): (String(localized: "Flytta missade pass (\(count))"), "arrow.turn.down.right")
+        case .moveMissed(let count): (String(localized: "Lägg ut missade pass (\(count))"), "arrow.turn.down.right")
         case .today(let today): (String(localized: "Börja dagens pass: \(today.topics.joined(separator: " · "))"), "play.fill")
         case .rehearsal: (String(localized: "Genrep: rätta en gammal tenta"), "checkmark.seal")
         case .reviewCards(let count): (String(localized: "Repetera kort (\(count))"), "rectangle.on.rectangle")
@@ -174,8 +174,7 @@ struct NextStepButton: View {
     private func take() {
         switch step {
         case .analyse: open(.exams)
-        case .moveMissed: store.moveMissed(courseKey, exam: state.examDate(for: courseKey,
-                                                                         chosen: store.study(courseKey).examDate))
+        case .moveMissed: store.placeMissed(courseKey, among: state.plannedCourses(store), automatic: false)
         case .today(let today): state.beginStudy(today)
         case .rehearsal(let today):
             state.beginStudy(today)

@@ -121,6 +121,9 @@ final class StudyStore {
     /// What has been said to Snø about the plans since the app was opened, and what to take back.
     var planTalk: [PlanTalk.Message] = []
     var planTalkBefore: [PlanTalk.Before] = []
+    /// Missed levels that the app has given new days since it was opened.
+    var placements: [Placement] = []
+    var placementsBefore: [PlacementUndo] = []
     /// The level test under way in a course.
     var tests: [String: LevelTest] = [:]
     /// The evaluation under way in a course.

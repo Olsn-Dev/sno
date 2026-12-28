@@ -254,7 +254,7 @@ import Testing
         await store.tellSnow("för mycket", courses: [.init(key: "a", name: "Mekanik", exam: exam)], model: .sonnet)
         #expect(store.levelsPerDay("a", exam: exam) == 2)
         #expect(store.study("a").minutesPerDay == 90)
-        #expect(store.planTalk.last?.text.contains("Mekanik: 3 → 2") == true)
+        #expect(store.planTalk.last?.text.contains("2 nivåer per gång") == true)
         store.undoPlanTalk()
         #expect(store.levelsPerDay("a", exam: exam) == 3 && store.study("a").minutesPerDay == 135)
     }
@@ -267,6 +267,50 @@ import Testing
         await store.tellSnow("inget plugg på söndagar", courses: [.init(key: "a", name: "A", exam: exam),
                              .init(key: "b", name: "B", exam: exam)], model: .sonnet)
         #expect(store.study("a").plan.restWeekdays == [1] && store.study("b").plan.restWeekdays == [1])
+    }
+
+    @Test func coursesCanTakeTurnsAndTheWeekGetsLighter() async throws {
+        let store = try store()
+        let exam = Date.now.addingTimeInterval(30 * 86_400)
+        for key in ["a", "b"] {
+            store.update(key) { study in
+                study.minutesPerDay = 45
+                for n in 1...5 { study.record(topic: "\(key)\(n)", score: 0.5) }
+            }
+        }
+        let courses = [PlanTalk.Course(key: "a", name: "A", exam: exam), .init(key: "b", name: "B", exam: exam)]
+        let before = courses.reduce(0) { $0 + store.week($1.key, exam: exam).levels }
+        store.ask = { _, _, _ in
+            #"{"reply": "Ok.", "courses": [{"number": 1, "weekdays": ["monday","thursday"], "levels_per_day": 2},"#
+                + #" {"number": 2, "weekdays": ["tuesday","friday"], "levels_per_day": 2}]}"#
+        }
+        await store.tellSnow("det är orimligt mycket", courses: courses, model: .sonnet)
+        #expect(store.study("a").plan.restWeekdays == [1, 3, 4, 6, 7])
+        #expect(courses.reduce(0) { $0 + store.week($1.key, exam: exam).levels } < before)
+        // Every level still comes up before the exam.
+        for key in ["a", "b"] {
+            #expect(Set(store.plan(for: key, exam: exam).flatMap(\.topics)).count == 5)
+        }
+        store.undoPlanTalk()
+        #expect(store.study("a").plan.restWeekdays.isEmpty && store.study("b").minutesPerDay == 45)
+    }
+
+    @Test func aWeekThatCannotFitDoesNotRaiseTheLevelsForNothing() async throws {
+        let store = try store()
+        let calendar = Swedish.calendar
+        let exam = calendar.date(byAdding: .day, value: 2, to: calendar.startOfDay(for: .now))!
+        store.update("a") { study in
+            study.minutesPerDay = 90
+            for n in 1...6 { study.record(topic: "T\(n)", score: 0.5) }
+        }
+        // A weekday that does not come before the exam.
+        let late = PlanTalk.weekdays[calendar.component(.weekday, from: calendar.date(byAdding: .day, value: 3, to: .now)!) - 1]
+        store.ask = { _, _, _ in
+            #"{"reply": "Ok.", "courses": [{"number": 1, "weekdays": [""# + late + #""], "levels_per_day": 1}]}"#
+        }
+        await store.tellSnow("för mycket", courses: [.init(key: "a", name: "A", exam: exam)], model: .sonnet)
+        #expect(store.study("a").minutesPerDay == 45)
+        #expect(store.planTalk.last?.text.contains("före tentan") == true)
     }
 
     @Test func aReplyThatCannotBeReadChangesNothing() async throws {

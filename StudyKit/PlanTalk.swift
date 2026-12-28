@@ -27,13 +27,20 @@ enum PlanTalk {
 
     static var system: String {
         """
-        You are Snø, helping a student who wants to change how much they study. Reply with JSON only:
-        {"reply": "...", "courses": [{"number": 1, "levels_per_day": 2}], "commands": []}
-        "reply" is one or two short, warm sentences in \(AppLanguage.current.promptName). The app lists the exact
-        changes itself, so give no numbers there, and never claim a change you did not ask for.
-        "courses" holds only the courses whose number of levels a day should change, from 1 to \(most). A level
-        takes about 10 minutes. When the student says it is too much, take about one level a day off each course
-        that has more than one. A course cannot have fewer than one a day: offer free days instead.
+        You are Snø, helping a student who wants to change how much they study and how the week is laid out.
+        Reply with JSON only:
+        {"reply": "...", "courses": [{"number": 1, "weekdays": ["monday","thursday"], "levels_per_day": 2}], "commands": []}
+        "reply" is one to three short, warm sentences in \(AppLanguage.current.promptName) that say the idea behind the
+        new layout. The app lists the exact changes itself, so give no numbers there, and never claim a change you
+        did not ask for.
+        "courses" holds only the courses to change. "weekdays" are all the weekdays that course is studied from
+        now on. "levels_per_day" is from 1 to \(most) and counts on each of those days. A level takes about 10 minutes.
+        When the student says it is too much, or that there are too many sittings, rebuild the whole week: let the
+        courses take turns on different weekdays instead of all running every day, gather a few levels of one
+        course on each of its days, keep at least one weekday free, and make the levels a week clearly fewer in
+        total than now. Keep each course on at least two days a week, so that its topics stay spread out. A course
+        with an exam soon needs more days than one far off. When the student wants more, do the opposite. Change
+        only what the wish asks for when it is about one thing, such as one course or one day.
         "commands" applies to every course. Allowed commands:
         {"do":"rest_weekday","weekday":"monday"}, {"do":"study_weekday","weekday":"monday"},
         {"do":"rest_date","date":"yyyy-mm-dd"}, {"do":"study_date","date":"yyyy-mm-dd"},
@@ -43,25 +50,35 @@ enum PlanTalk {
         """
     }
 
+    static let weekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
+
     struct Wanted: Equatable {
         var reply: String
-        /// Levels a day by the course's number in the prompt.
+        /// Levels on each study day, by the course's number in the prompt.
         var levels: [Int: Int]
+        /// The weekdays a course is studied, 1 for Sunday, by the same number.
+        var days: [Int: Set<Int>]
     }
 
     static func read(_ reply: String) -> Wanted? {
         struct Reply: Decodable {
             struct Course: Decodable {
                 let number: Int
-                let levels_per_day: Int
+                let levels_per_day: Int?
+                let weekdays: [String]?
             }
             let reply: String
             let courses: [Course]?
         }
         guard let start = reply.firstIndex(of: "{"), let end = reply.lastIndex(of: "}"), start < end,
               let found = try? JSONDecoder().decode(Reply.self, from: Data(reply[start...end].utf8)) else { return nil }
-        let levels = (found.courses ?? []).map { ($0.number, min(most, max(1, $0.levels_per_day))) }
-        return Wanted(reply: String(found.reply.prefix(600)), levels: Dictionary(levels) { _, last in last })
+        var wanted = Wanted(reply: String(found.reply.prefix(600)), levels: [:], days: [:])
+        for course in found.courses ?? [] {
+            if let levels = course.levels_per_day { wanted.levels[course.number] = min(most, max(1, levels)) }
+            let days = Set((course.weekdays ?? []).compactMap { weekdays.firstIndex(of: $0.lowercased()).map { $0 + 1 } })
+            if !days.isEmpty { wanted.days[course.number] = days }
+        }
+        return wanted
     }
 }
 
@@ -69,6 +86,14 @@ extension StudyStore {
     /// The levels on the next day of study, which is what the student feels.
     func levelsPerDay(_ key: String, exam: Date, now: Date = .now) -> Int {
         plan(for: key, exam: exam, now: now).first { !$0.isRest && !$0.isRehearsal }?.topics.count ?? 0
+    }
+
+    /// What the coming seven days hold for one course: the days with something to do and the number of levels.
+    func week(_ key: String, exam: Date, now: Date = .now) -> (days: [Date], levels: Int) {
+        let calendar = Swedish.calendar
+        let end = calendar.date(byAdding: .day, value: 7, to: calendar.startOfDay(for: now))!
+        let coming = plan(for: key, exam: exam, now: now).filter { $0.date < end && !$0.topics.isEmpty }
+        return (coming.map(\.date), coming.reduce(0) { $0 + $1.topics.count })
     }
 
     /// Levels not yet cleared that no day of the plan brings up.
@@ -90,13 +115,16 @@ extension StudyStore {
             return say(String(localized: "Ingen kurs har en plan än. Lägg in ett tentadatum och material först."))
         }
         await perform("*", "talk") {
-            var lines = ["Today: \(PlanAdvice.day(now))", "Courses:"]
+            var lines = ["Today: \(PlanAdvice.day(now)) (\(PlanTalk.weekdays[Swedish.calendar.component(.weekday, from: now) - 1]))",
+                         "Courses:"]
             for (index, item) in planned.enumerated() {
                 let open = topicNames(for: item.course.key).count { !isPassed(item.course.key, $0) }
-                let free = study(item.course.key).plan.restWeekdays.sorted()
-                lines.append("\(index + 1). \(item.course.name): \(levelsPerDay(item.course.key, exam: item.exam, now: now)) "
-                             + "levels a day, \(open) levels left, exam \(PlanAdvice.day(item.exam))"
-                             + (free.isEmpty ? "" : ", free weekdays (1 = Sunday) \(free)"))
+                let free = study(item.course.key).plan.restWeekdays
+                let days = (1...7).filter { !free.contains($0) }.map { PlanTalk.weekdays[$0 - 1] }
+                lines.append("\(index + 1). \(item.course.name): studied \(days.joined(separator: " ")), "
+                             + "\(levelsPerDay(item.course.key, exam: item.exam, now: now)) levels on each, "
+                             + "\(week(item.course.key, exam: item.exam, now: now).levels) levels in the coming week, "
+                             + "\(open) levels left to clear, exam \(PlanAdvice.day(item.exam))")
             }
             lines += earlier
             lines.append("Student: \(wish)")
@@ -112,35 +140,72 @@ extension StudyStore {
                        to planned: [(course: PlanTalk.Course, exam: Date)], now: Date) -> [String] {
         var lines: [String] = []
         var before: [PlanTalk.Before] = []
-        var freeDays = false
+        var totals = (old: 0, new: 0)
+        var days = (old: Set<Date>(), new: Set<Date>())
+        let today = Swedish.calendar.startOfDay(for: now)
         for (index, item) in planned.enumerated() {
             let key = item.course.key
             let old = PlanTalk.Before(key: key, exam: item.exam, minutesPerDay: study(key).minutesPerDay, plan: study(key).plan)
-            let levels = levelsPerDay(key, exam: item.exam, now: now)
+            let first = week(key, exam: item.exam, now: now)
             let missing = leftOut(key, exam: item.exam, now: now)
+            if let weekdays = wanted.days[index + 1] {
+                var adjusted = study(key).plan
+                let rest = Set(1...7).subtracting(weekdays)
+                if rest != adjusted.restWeekdays {
+                    adjusted.restWeekdays = rest
+                    // Days set by hand belonged to the old week.
+                    adjusted.fixed = adjusted.fixed.filter { $0.key < today }
+                    // The new week is laid out from today, not from when the old one began.
+                    adjusted.start = today
+                    changePlan(key, to: adjusted)
+                }
+            }
+            var levels = levelsPerDay(key, exam: item.exam, now: now)
             if let new = wanted.levels[index + 1], new != levels {
+                levels = new
                 update(key) { $0.minutesPerDay = new * StudyPlan.minutesPerSession }
             }
-            let days = plan(for: key, exam: item.exam, now: now)
-            let asked = PlanAdvice.commands(from: reply, topics: [], days: days)
+            let asked = PlanAdvice.commands(from: reply, topics: [], days: plan(for: key, exam: item.exam, now: now))
             if let adjusted = study(key).plan.applying(asked, now: now, days: {
                 self.plan(for: key, exam: item.exam, now: now, adjustments: $0)
             }) {
                 changePlan(key, to: adjusted)
-                freeDays = true
             }
+            // A lighter week must not push levels past the exam.
+            if wanted.days[index + 1] != nil || wanted.levels[index + 1] != nil {
+                levels = max(1, levels)
+                let asked = levels
+                while leftOut(key, exam: item.exam, now: now) > missing, levels < PlanTalk.most {
+                    levels += 1
+                    update(key) { $0.minutesPerDay = levels * StudyPlan.minutesPerSession }
+                }
+                // When not even that helps, what was asked for stands and the warning says the rest.
+                if levels > asked, leftOut(key, exam: item.exam, now: now) > missing {
+                    update(key) { $0.minutesPerDay = asked * StudyPlan.minutesPerSession }
+                }
+            }
+            let last = week(key, exam: item.exam, now: now)
+            totals = (totals.old + first.levels, totals.new + last.levels)
+            days = (days.old.union(first.days), days.new.union(last.days))
             guard study(key).minutesPerDay != old.minutesPerDay || study(key).plan != old.plan else { continue }
             before.append(old)
-            let new = levelsPerDay(key, exam: item.exam, now: now)
-            if new != levels { lines.append(String(localized: "\(item.course.name): \(levels) → \(new) nivåer per dag")) }
+            let names = last.days.sorted { (Swedish.calendar.component(.weekday, from: $0) + 5) % 7
+                                         < (Swedish.calendar.component(.weekday, from: $1) + 5) % 7 }
+                .map { Swedish.string($0, .dateTime.weekday(.abbreviated)) }.joined(separator: ", ")
+            let each = levelsPerDay(key, exam: item.exam, now: now)
+            lines.append(String(localized: "\(item.course.name): \(names) · \(each) nivåer per gång (\(first.levels) → \(last.levels) i veckan)"))
             let left = leftOut(key, exam: item.exam, now: now)
             if left > missing {
                 lines.append(String(localized: "Obs: i \(item.course.name) hinns \(left) nivåer inte med före tentan."))
             }
             logPlan(key, exam: item.exam, now: now)
         }
-        if freeDays { lines.append(String(localized: "Lediga dagar och planen är uppdaterade.")) }
-        if !before.isEmpty { planTalkBefore = before }
+        if !before.isEmpty {
+            planTalkBefore = before
+            lines.append(String(localized: "Hela veckan: \(totals.old) → \(totals.new) nivåer, \(days.old.count) → \(days.new.count) pluggdagar."))
+        } else if !wanted.days.isEmpty || !wanted.levels.isEmpty {
+            lines.append(String(localized: "Mindre än så går inte utan att nivåer missas före tentan. Flytta tentadatumet om du siktar på omtentan."))
+        }
         return lines
     }
 

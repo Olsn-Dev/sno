@@ -29,6 +29,8 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Kurserna kan turas om, så att veckan blir lättare."),
+            String(localized: "Missade nivåer läggs på den dag som passar bäst."),
             String(localized: "Säg till Snø om det är för mycket eller för lite plugg, så ändras planerna."),
             String(localized: "Rättningen av slutprovet är snäll igen."),
             String(localized: "Översikten visar hur det går i varje kurs."),

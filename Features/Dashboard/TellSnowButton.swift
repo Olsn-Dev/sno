@@ -1,6 +1,16 @@
 import SwiftUI
 
 /// Opens a small chat where the student says how the plan feels.
+extension AppState {
+    /// Every course with the date its plan counts towards.
+    func plannedCourses(_ store: StudyStore) -> [PlanTalk.Course] {
+        courses.map {
+            PlanTalk.Course(key: $0.id, name: $0.name,
+                            exam: examDate(for: $0.id, chosen: store.study($0.id).examDate))
+        }
+    }
+}
+
 struct TellSnowButton: View {
     @Environment(StudyStore.self) private var store: StudyStore?
     @State private var shown = false
@@ -24,10 +34,7 @@ struct TellSnowView: View {
 
     private func send(_ text: String) {
         guard !waiting else { return }
-        let courses = state.courses.map {
-            PlanTalk.Course(key: $0.id, name: $0.name,
-                            exam: state.examDate(for: $0.id, chosen: store.study($0.id).examDate))
-        }
+        let courses = state.plannedCourses(store)
         wish = ""
         Task { await store.tellSnow(text, courses: courses, model: .forTask(.assistant, preferred: preferred)) }
     }

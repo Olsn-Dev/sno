@@ -15744,6 +15744,150 @@
           }
         }
       }
+    },
+    "Kurserna kan turas om, så att veckan blir lättare." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courses can take turns, which makes the week lighter."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurserna kan turas om, så att veckan blir lättare."
+          }
+        }
+      }
+    },
+    "Missade nivåer läggs på den dag som passar bäst." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missed levels go to the day that suits best."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missade nivåer läggs på den dag som passar bäst."
+          }
+        }
+      }
+    },
+    "%@: %@ · %lld nivåer per gång (%lld → %lld i veckan)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ · %3$lld levels each time (%4$lld → %5$lld a week)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ · %lld nivåer per gång (%lld → %lld i veckan)"
+          }
+        }
+      }
+    },
+    "Hela veckan: %lld → %lld nivåer, %lld → %lld pluggdagar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The whole week: %1$lld → %2$lld levels, %3$lld → %4$lld study days."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hela veckan: %lld → %lld nivåer, %lld → %lld pluggdagar."
+          }
+        }
+      }
+    },
+    "Mindre än så går inte utan att nivåer missas före tentan. Flytta tentadatumet om du siktar på omtentan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Less than that would leave levels out before the exam. Move the exam date if you aim for the resit."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindre än så går inte utan att nivåer missas före tentan. Flytta tentadatumet om du siktar på omtentan."
+          }
+        }
+      }
+    },
+    "Lägg ut på bästa dagarna" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place on the best days"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg ut på bästa dagarna"
+          }
+        }
+      }
+    },
+    "Lägg ut missade pass (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place missed sessions (%lld)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg ut missade pass (%lld)"
+          }
+        }
+      }
+    },
+    "%@ (%@) ligger nu på %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@) is now on %3$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@) ligger nu på %@"
+          }
+        }
+      }
+    },
+    "+ %lld till" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ %lld more"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ %lld till"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -87,7 +87,7 @@ extension StudyStore {
             let study = study(key)
             let cleared = (study.levelDays + study.passed.values).map { calendar.startOfDay(for: $0) }
             let met = Set(study.goals + cleared)
-            for day in study.days where day.date <= today && day.movedTo == nil && !day.topics.isEmpty {
+            for day in study.days where day.date <= today && (day.movedTo == nil || day.auto == true) && !day.topics.isEmpty {
                 planned[day.date] = (planned[day.date] ?? false) || met.contains(day.date)
             }
             for day in met { planned[day] = true }

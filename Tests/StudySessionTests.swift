@@ -127,11 +127,81 @@ import Testing
         store.logPlan("a", exam: exam, now: tomorrow)
         #expect(store.missedDays("a", now: tomorrow).map(\.topics) == [["Buckling"]])
         store.update("a") { $0.days[$0.days.firstIndex { !$0.done }!].topics = ["Torsion"] }
-        #expect(store.moveMissed("a", exam: exam, now: tomorrow))
+        let courses = [PlanTalk.Course(key: "a", name: "A", exam: exam)]
+        #expect(!store.placeMissed("a", among: courses, automatic: false, now: tomorrow).isEmpty)
         #expect(store.missedDays("a", now: tomorrow).isEmpty)
-        #expect(store.plan(for: "a", exam: exam, now: tomorrow).first?.topics.contains("Torsion") == true)
+        #expect(store.plan(for: "a", exam: exam, now: tomorrow).contains { $0.topics.contains("Torsion") })
         store.undoPlan("a")
         #expect(store.missedDays("a", now: tomorrow).map(\.topics) == [["Torsion"]])
+    }
+
+    @Test func missedLevelsGoToTheLightestDaysAndCanBePutBack() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try StudyStore(folder: folder)
+        let exam = now.addingTimeInterval(20 * 86_400)
+        for key in ["a", "b"] {
+            store.update(key) { study in
+                study.minutesPerDay = 45
+                study.record(topic: "\(key)1", score: 0.5)
+            }
+        }
+        let calendar = Swedish.calendar
+        let yesterday = calendar.startOfDay(for: now)
+        let today = calendar.date(byAdding: .day, value: 1, to: yesterday)!
+        let free = calendar.date(byAdding: .day, value: 8, to: yesterday)!
+        store.logPlan("a", exam: exam, now: now)
+        // A level of its own, so that it is not on the coming days already.
+        store.update("a") { $0.days[0].topics = ["Missad"] }
+        // The other course leaves one day empty, which makes it the lightest.
+        store.update("b") { study in
+            study.plan.start = yesterday
+            study.plan.fixed[free] = []
+        }
+        let courses = [PlanTalk.Course(key: "a", name: "A", exam: exam), .init(key: "b", name: "B", exam: exam)]
+        store.placeAllMissed(courses, now: today)
+        #expect(store.placements.map(\.date) == [free])
+        #expect(store.missedDays("a", now: today).isEmpty)
+        store.undoPlacements()
+        #expect(store.missedDays("a", now: today).map(\.topics) == [["Missad"]])
+        store.placeAllMissed(courses, now: today)
+        #expect(store.placements.isEmpty)
+    }
+
+    @Test func aLevelMissedSeveralDaysIsPlacedOnceAndSoon() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try StudyStore(folder: folder)
+        let exam = now.addingTimeInterval(40 * 86_400)
+        for key in ["a", "b"] {
+            store.update(key) { study in
+                study.minutesPerDay = 45
+                study.record(topic: "\(key)1", score: 0.5)
+            }
+        }
+        let calendar = Swedish.calendar
+        let first = calendar.startOfDay(for: now)
+        func day(_ number: Int) -> Date { calendar.date(byAdding: .day, value: number, to: first)! }
+        store.update("a") { $0.days = (0..<3).map { StudyDayLog(date: day($0), topics: ["Missad"]) } }
+        // A much lighter day three weeks out is left alone.
+        store.update("b") { $0.plan.fixed[day(24)] = [] }
+        let courses = [PlanTalk.Course(key: "a", name: "A", exam: exam), .init(key: "b", name: "B", exam: exam)]
+        let placed = store.placeMissed("a", among: courses, automatic: true, now: day(3))
+        #expect(placed.count == 1)
+        #expect(placed.allSatisfy { $0.date <= day(10) })
+        #expect(store.study("a").plan.fixed.count == 1)
+        #expect(store.missedDays("a", now: day(3)).isEmpty)
+    }
+
+    @Test func aDayWhoseLevelsWereClearedSinceIsNotMissed() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try StudyStore(folder: folder)
+        store.update("a") {
+            $0.days = [StudyDayLog(date: Swedish.calendar.startOfDay(for: now), topics: ["Klar"])]
+            $0.passed["klar"] = now
+        }
+        #expect(store.missedDays("a", now: now.addingTimeInterval(86_400)).isEmpty)
     }
 
     @Test func aDayMadeFreeIsNotMissed() throws {
