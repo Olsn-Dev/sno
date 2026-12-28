@@ -357,7 +357,8 @@ extension StudyStore {
         tests[courseKey] = LevelTest(topic: topic, questions: [])
         await perform(courseKey, "level") {
             let material = await levelMaterial(courseKey, about: topic)
-            let prompt = LevelTest.questionPrompt(topic: topic, material: material)
+            let prompt = LevelTest.questionPrompt(topic: topic, material: material,
+                                                  steps: study(courseKey).levelPlans[topic.lowercased()]?.steps ?? [])
             guard let questions = LevelTest.questions(from: try await ask([.text(prompt)], LevelTest.system, model))
             else { throw CoachError.unconfirmed }
             tests[courseKey] = LevelTest(topic: topic, questions: questions)

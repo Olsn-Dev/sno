@@ -1,3 +1,4 @@
+import Synchronization
 import AppKit
 import Testing
 @testable import Sno
@@ -259,6 +260,27 @@ import Testing
         await store.gradeTest(courseKey: "a", answers: Array(repeating: "svar", count: 5), model: .sonnet)
         #expect(store.tests["a"]?.passed == passes)
         #expect(store.isPassed("a", "moment") == passes)
+    }
+
+    @Test func theTestKeepsToTheStepsOfTheLevel() {
+        let planned = LevelTest.questionPrompt(topic: "Moment", material: "", steps: ["Hävarm", "Jämvikt"])
+        #expect(planned.contains("Ask only about what these steps cover:\n- Hävarm\n- Jämvikt"))
+        #expect(!LevelTest.questionPrompt(topic: "Moment", material: "").contains("steps"))
+    }
+
+    @Test func theMissedQuestionsArePractisedInTheChat() async throws {
+        let store = try store()
+        var test = LevelTest(topic: "Moment", questions: ["q1", "q2", "q3", "q4", "q5"])
+        test.results = [5, 2, 5, 3, 1].map { LevelTest.Result(verdict: "", feedback: "f\($0)", stars: $0) }
+        store.tests["a"] = test
+        let asked = Mutex("")
+        store.ask = { _, system, _ in asked.withLock { $0 = system }; return "Vi börjar." }
+        await store.practiseMissed(courseKey: "a", model: .sonnet, resistance: .normal)
+        let system = asked.withLock { $0 }
+        #expect(system.contains("Fråga: q2") && system.contains("Fråga: q4") && system.contains("Fråga: q5"))
+        #expect(!system.contains("Fråga: q1"))
+        #expect(store.guides["a"]?.recapLeft == 8)
+        #expect(store.chats["a"]?.last?.guided == true)
     }
 
     @Test func aCutOffGradingGivesNoResult() {

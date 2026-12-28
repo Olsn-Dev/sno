@@ -2,17 +2,41 @@ import Foundation
 
 /// A short warm up on what went worst last time, before going on.
 struct Recap: Equatable, Codable, Sendable {
-    /// It takes a few replies, one question at a time.
-    static let replies = 4
+    /// One question and the reply to it, so that it does not make a level long.
+    static let replies = 2
 
     var topics: [String]
     /// Questions the student got wrong, from the cards made of them.
     var missed: [String]
+    /// Set when it is the questions just missed on the final test that are practised.
+    var fromTest: Bool?
+
+    /// What went wrong on a graded test, to practise until it sits. Nil when nothing did.
+    static func missed(on test: LevelTest) -> Recap? {
+        guard let results = test.results else { return nil }
+        let missed = zip(test.questions.indices, results).compactMap { index, result -> String? in
+            guard result.rating <= 3, test.answers.indices.contains(index) else { return nil }
+            let answer = test.answers[index].isEmpty ? "(inget svar)" : test.answers[index]
+            return "Fråga: \(test.questions[index].prefix(300))\nStudentens svar: \(answer.prefix(300))\n"
+                + "Rättningen: \(result.feedback.prefix(500))"
+        }
+        return missed.isEmpty ? nil : Recap(topics: [test.topic], missed: missed, fromTest: true)
+    }
+
+    /// Room for a couple of replies to each missed question.
+    var length: Int { fromTest == true ? missed.count * 3 : Self.replies }
 
     var rules: String {
-        var text = "\n\n# Repetition först\nBörja med en kort repetition innan du går vidare: 2–3 frågor, en i taget. "
+        if fromTest == true {
+            return "\n\n# Öva på det missade\nStudenten klarade inte slutprovet om " + topics.joined(separator: ", ")
+                + ". Träna på det som missades, ett i taget, före allt annat och även om planen är klar. Börja direkt "
+                + "med det första: förklara kort vad som saknades och ställ sedan en ny fråga om samma sak, inte "
+                + "provfrågan igen. Gå vidare när studenten har förstått. Sätt ready till true först när allt är "
+                + "genomgånget, och hänvisa då till slutprovet.\n" + missed.map { "- \($0)" }.joined(separator: "\n")
+        }
+        var text = "\n\n# Repetition först\nBörja med en kort repetition innan du går vidare: en enda fråga. "
             + "Studenten hade svårast för det här senast: " + topics.joined(separator: ", ")
-            + ". Säg det, och att det är en repetition, och gå vidare när frågorna är klara. Vill studenten hoppa över den, gör det direkt."
+            + ". Säg det, och att det är en repetition, och gå vidare när frågan är klar. Vill studenten hoppa över den, gör det direkt."
         if !missed.isEmpty {
             text += "\nStudenten svarade fel på det här tidigare:\n" + missed.map { "- \($0.prefix(300))" }.joined(separator: "\n")
         }

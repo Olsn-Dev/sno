@@ -195,7 +195,7 @@ extension NotchView {
     var musicRow: some View {
         let music = model.music
         return HStack(spacing: 10) {
-            NotchBars(music: music, fallback: accent, still: still)
+            NotchBars(music: music, fallback: accent, still: still, follows: state.notchFollowsMusic)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: music.track?.title ?? "").font(.app(11, .semibold)).lineLimit(1)
                 Text(verbatim: music.refused ? String(localized: "Tillåt Snø under Integritet och säkerhet, Automation.")
@@ -224,7 +224,7 @@ extension NotchView {
         HStack {
             snow(.calm, 26)
             Spacer()
-            NotchBars(music: model.music, fallback: accent, still: still)
+            NotchBars(music: model.music, fallback: accent, still: still, follows: state.notchFollowsMusic)
         }
         .padding(.horizontal, 12)
         .frame(maxHeight: .infinity)

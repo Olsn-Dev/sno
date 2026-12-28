@@ -269,9 +269,9 @@ final class NotchController {
                 return
             }
             guard opening == nil else { return }
-            opening = Task { [weak self] in
-                // Passing by does not open it.
-                try? await Task.sleep(for: .milliseconds(200))
+            opening = Task { [weak self, delay = state.notchOpenDelay] in
+                // With a delay, passing by does not open it.
+                try? await Task.sleep(for: .seconds(delay))
                 guard !Task.isCancelled else { return }
                 self?.model.mode = .menu
                 self?.opening = nil
@@ -281,8 +281,8 @@ final class NotchController {
                 closing?.cancel()
                 closing = nil
             } else if closing == nil {
-                closing = Task { [weak self] in
-                    try? await Task.sleep(for: .milliseconds(400))
+                closing = Task { [weak self, delay = state.notchClosingDelay] in
+                    try? await Task.sleep(for: .seconds(delay))
                     guard !Task.isCancelled, let self else { return }
                     if self.model.mode == .menu { self.model.close() }
                     self.closing = nil

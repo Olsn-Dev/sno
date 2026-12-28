@@ -15056,6 +15056,262 @@
           }
         }
       }
+    },
+    "Klarar du inte slutprovet kan du träna direkt på det du missade, och rättningen är snällare." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you do not pass the final test you can practise what you missed right away, and the grading is kinder."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klarar du inte slutprovet kan du träna direkt på det du missade, och rättningen är snällare."
+          }
+        }
+      }
+    },
+    "Välj själv hur snabbt notchen öppnar och stänger." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose how quickly the notch opens and closes."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj själv hur snabbt notchen öppnar och stänger."
+          }
+        }
+      }
+    },
+    "Staplarna i notchen gungar av sig själva. Slå på Följ musiken om de ska följa ljudet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bars in the notch sway by themselves. Turn on Follow the music to have them follow the sound."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staplarna i notchen gungar av sig själva. Slå på Följ musiken om de ska följa ljudet."
+          }
+        }
+      }
+    },
+    "Träna på det jag missade" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Practise what I missed"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Träna på det jag missade"
+          }
+        }
+      }
+    },
+    "Träna mig på det jag missade på slutprovet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Train me on what I missed on the final test."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Träna mig på det jag missade på slutprovet."
+          }
+        }
+      }
+    },
+    "Följ musiken" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow the music"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Följ musiken"
+          }
+        }
+      }
+    },
+    "Staplarna rör sig efter ljudet. Kräver att Snø får spela in systemljud." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bars move with the sound. Needs permission for Snø to record system audio."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staplarna rör sig efter ljudet. Kräver att Snø får spela in systemljud."
+          }
+        }
+      }
+    },
+    "Öppna efter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open after"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna efter"
+          }
+        }
+      }
+    },
+    "Hur länge muspekaren vilar på notchen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long the pointer rests on the notch"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur länge muspekaren vilar på notchen"
+          }
+        }
+      }
+    },
+    "Samma fördröjning för stängning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same delay for closing"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samma fördröjning för stängning"
+          }
+        }
+      }
+    },
+    "Notchen stänger lika snabbt som den öppnar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The notch closes as quickly as it opens"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notchen stänger lika snabbt som den öppnar"
+          }
+        }
+      }
+    },
+    "Stäng efter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close after"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stäng efter"
+          }
+        }
+      }
+    },
+    "Hur länge muspekaren har lämnat menyn" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long the pointer has been away from the menu"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur länge muspekaren har lämnat menyn"
+          }
+        }
+      }
+    },
+    "Direkt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instantly"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkt"
+          }
+        }
+      }
+    },
+    "%@ s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ s"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ s"
+          }
+        }
+      }
+    },
+    "Nivåerna är mycket kortare, omkring 10 minuter, så att det är lätt att ta en till." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levels are much shorter, about 10 minutes, so it is easy to take one more."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivåerna är mycket kortare, omkring 10 minuter, så att det är lätt att ta en till."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

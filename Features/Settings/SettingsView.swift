@@ -61,6 +61,22 @@ struct SettingsView: View {
                         row("Snø i notchen", "Meny vid skärmens överkant. Snø ligger kvar när fönstret stängs.") {
                             toggle("Snø i notchen", $state.notchOn)
                         }
+                        if state.notchOn {
+                            row("Följ musiken", "Staplarna rör sig efter ljudet. Kräver att Snø får spela in systemljud.") {
+                                toggle("Följ musiken", $state.notchFollowsMusic)
+                            }
+                            row("Öppna efter", "Hur länge muspekaren vilar på notchen") {
+                                delaySlider("Öppna efter", $state.notchOpenDelay)
+                            }
+                            row("Samma fördröjning för stängning", "Notchen stänger lika snabbt som den öppnar") {
+                                toggle("Samma fördröjning för stängning", $state.notchCloseAsOpen)
+                            }
+                            if !state.notchCloseAsOpen {
+                                row("Stäng efter", "Hur länge muspekaren har lämnat menyn") {
+                                    delaySlider("Stäng efter", $state.notchCloseDelay)
+                                }
+                            }
+                        }
                         row("Minska rörelse", "Hoppa över animationerna. Systeminställningen gäller alltid.") {
                             toggle("Minska rörelse", $state.reducedMotion)
                         }
@@ -188,6 +204,25 @@ struct SettingsView: View {
 
     private func toggle(_ label: LocalizedStringKey, _ isOn: Binding<Bool>) -> some View {
         Toggle(label, isOn: isOn).labelsHidden().toggleStyle(.switch).tint(Paint.accentInk)
+    }
+
+    /// 0 to 1 second in tenths. Rounded here, since a slider with steps draws a mark for each.
+    private func delaySlider(_ label: LocalizedStringKey, _ seconds: Binding<Double>) -> some View {
+        HStack(spacing: 10) {
+            Slider(value: Binding(get: { seconds.wrappedValue }, set: { seconds.wrappedValue = ($0 * 10).rounded() / 10 }),
+                   in: 0...1) { Text(label) }
+                .labelsHidden()
+                .tint(Paint.accentInk)
+                .frame(width: 170)
+            Group {
+                if seconds.wrappedValue == 0 {
+                    Text("Direkt")
+                } else {
+                    Text("\(seconds.wrappedValue.formatted(.number.precision(.fractionLength(1)))) s")
+                }
+            }
+            .font(.app(12)).monospacedDigit().frame(width: 48, alignment: .trailing)
+        }
     }
 
     private func shortcut(_ keys: String, _ title: LocalizedStringKey) -> some View {

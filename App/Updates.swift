@@ -29,6 +29,10 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Nivåerna är mycket kortare, omkring 10 minuter, så att det är lätt att ta en till."),
+            String(localized: "Klarar du inte slutprovet kan du träna direkt på det du missade, och rättningen är snällare."),
+            String(localized: "Välj själv hur snabbt notchen öppnar och stänger."),
+            String(localized: "Staplarna i notchen gungar av sig själva. Slå på Följ musiken om de ska följa ljudet."),
             String(localized: "Musiken i notchen har lugnare staplar som följer ljudet och tar färg från omslaget."),
             String(localized: "Uppdateringen tar nu bort sin tomma mapp i Hämtade filer."),
             String(localized: "Snø kan nu bo vid skärmens överkant: skanna uppgifter, fråga om det du ser, snabbfråga och musik. Slå på Snø i notchen under Inställningar."),

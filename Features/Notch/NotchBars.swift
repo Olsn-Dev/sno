@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// Six thin bars that grow from the middle with the music, in the colours of its cover.
+/// Six thin bars that sway from the middle while music plays, in the colours of its cover. They follow the
+/// sound itself only when asked to, since that takes a permission.
 struct NotchBars: View {
     let music: NotchMusic
     /// Used until the cover is known, or when there is none.
     let fallback: Color
     let still: Bool
+    let follows: Bool
     @State private var listening = false
 
     private static let height: CGFloat = 16
@@ -23,7 +25,7 @@ struct NotchBars: View {
         let moving = music.playing && !still
         TimelineView(.animation(minimumInterval: 1 / 30, paused: !moving)) { context in
             let levels = !moving ? (still ? Self.resting : [Float](repeating: 0, count: NotchSpectrum.bars))
-                : music.sound.levels ?? Self.idle(at: context.date)
+                : (follows ? music.sound.levels : nil) ?? Self.sway(at: context.date)
             HStack(spacing: Self.gap) {
                 ForEach(0..<NotchSpectrum.bars, id: \.self) { bar in
                     Capsule().frame(width: Self.width,
@@ -36,8 +38,8 @@ struct NotchBars: View {
         .foregroundStyle(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing))
         .animation(.easeInOut(duration: 0.6), value: music.tints)
         .accessibilityHidden(true)
-        .onAppear { listen(moving) }
-        .onChange(of: moving) { _, moving in listen(moving) }
+        .onAppear { listen(moving && follows) }
+        .onChange(of: moving && follows) { _, on in listen(on) }
         .onDisappear { listen(false) }
     }
 
@@ -47,9 +49,15 @@ struct NotchBars: View {
         if on { music.listen() } else { music.stopListening() }
     }
 
-    /// A low, slow swell for when the sound cannot be heard, so that it still reads as playing.
-    private static func idle(at date: Date) -> [Float] {
+    /// A soft motion of its own. Each bar mixes two slow waves, so that the pattern does not soon repeat.
+    static func sway(at date: Date) -> [Float] {
         let time = date.timeIntervalSinceReferenceDate
-        return (0..<NotchSpectrum.bars).map { Float(0.14 + 0.1 * sin(time * 2 - Double($0) * 0.8)) }
+        return (0..<NotchSpectrum.bars).map { bar in
+            let n = Double(bar)
+            let wave = 0.65 * sin(time * (2.3 + 0.47 * n) + n * 1.9) + 0.35 * sin(time * (3.9 - 0.31 * n) + n * 0.7)
+            // The middle bars reach higher than the outer ones.
+            let reach = 0.55 + 0.25 * sin(.pi * (n + 0.5) / Double(NotchSpectrum.bars))
+            return Float(0.12 + reach * (0.5 + 0.5 * wave))
+        }
     }
 }

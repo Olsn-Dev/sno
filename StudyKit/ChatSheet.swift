@@ -250,6 +250,19 @@ extension StudyStore {
                     chat: chat)
     }
 
+    /// After a failed final test: guided learning goes on, or starts, with what was missed.
+    func practiseMissed(courseKey: String, model: ClaudeModel, resistance: Resistance, chat: String? = nil) async {
+        guard let test = tests[courseKey], let recap = Recap.missed(on: test) else { return }
+        let chat = chat ?? courseKey
+        var state = guides[chat] ?? GuideState(start: chats[chat]?.count ?? 0)
+        state.mode = "genomgang"
+        state.recap = recap
+        state.recapLeft = recap.length
+        guides[chat] = state
+        await guide(String(localized: "Träna mig på det jag missade på slutprovet."), courseKey: courseKey, model: model,
+                    resistance: resistance, topic: test.topic, chat: chat)
+    }
+
     func guide(_ message: String, courseKey: String, model: ClaudeModel, resistance: Resistance, topic: String,
                chat: String? = nil, repeating: Bool = false) async {
         let chat = chat ?? courseKey
@@ -291,7 +304,7 @@ extension StudyStore {
             if let recap { system += recap.rules }
             let reply = Guide.reply(try await self.ask([.text(prompt)], system, model))
             if let recap {
-                let left = (started != nil ? Recap.replies : state.recapLeft ?? 0) - 1
+                let left = (started?.length ?? state.recapLeft ?? 0) - 1
                 guides[chat]?.recap = left > 0 ? recap : nil
                 guides[chat]?.recapLeft = left > 0 ? left : nil
                 update(courseKey) { $0.recapped = .now }
@@ -411,7 +424,9 @@ struct ChatView: View {
             }
         }
         .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)) }
-        .sheet(isPresented: $testing) { LevelTestSheet(courseKey: courseKey, store: store) }
+        .sheet(isPresented: $testing) {
+            LevelTestSheet(courseKey: courseKey, store: store, practise: practiseMissed)
+        }
         .confirmationDialog("Börja en ny chatt? Den här tas bort.", isPresented: $confirmClear) {
             Button("Ny chatt", role: .destructive) { store.clearChat(chat) }
         }
@@ -469,6 +484,14 @@ struct ChatView: View {
         store.runChat(chat) {
             await store.guide(String(localized: "Repetera det jag hade svårast för."), courseKey: courseKey, model: model,
                               resistance: resistance, topic: topic, chat: chat, repeating: true)
+        }
+    }
+
+    private func practiseMissed() {
+        state.studied(courseKey)
+        let chat = chat
+        store.runChat(chat) {
+            await store.practiseMissed(courseKey: courseKey, model: model, resistance: resistance, chat: chat)
         }
     }
 

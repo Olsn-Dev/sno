@@ -219,6 +219,10 @@ final class AppState {
         tutorialSeen = self.defaults.bool(forKey: "tutorialSeen")
         remindersOn = self.defaults.bool(forKey: "remindersOn")
         notchOn = self.defaults.bool(forKey: "notchOn")
+        notchFollowsMusic = self.defaults.bool(forKey: "notchFollowsMusic")
+        notchOpenDelay = self.defaults.object(forKey: "notchOpenDelay") as? Double ?? 0.2
+        notchCloseDelay = self.defaults.object(forKey: "notchCloseDelay") as? Double ?? 0.4
+        notchCloseAsOpen = self.defaults.bool(forKey: "notchCloseAsOpen")
         focusFile = testing ? nil : .standard
         focusEntries = focusFile?.load() ?? []
         if !testing { reminderClient = .live }
@@ -337,6 +341,21 @@ final class AppState {
     var notchOn = false {
         didSet { defaults.set(notchOn, forKey: "notchOn") }
     }
+    /// The bars in the notch move with the sound itself. Off until asked for, since it takes a permission.
+    var notchFollowsMusic = false {
+        didSet { defaults.set(notchFollowsMusic, forKey: "notchFollowsMusic") }
+    }
+    /// Seconds the mouse rests on the notch before it opens, and away from the menu before it closes.
+    var notchOpenDelay = 0.2 {
+        didSet { defaults.set(notchOpenDelay, forKey: "notchOpenDelay") }
+    }
+    var notchCloseDelay = 0.4 {
+        didSet { defaults.set(notchCloseDelay, forKey: "notchCloseDelay") }
+    }
+    var notchCloseAsOpen = false {
+        didSet { defaults.set(notchCloseAsOpen, forKey: "notchCloseAsOpen") }
+    }
+    var notchClosingDelay: Double { notchCloseAsOpen ? notchOpenDelay : notchCloseDelay }
     var tutorialSeen = false {
         didSet { defaults.set(tutorialSeen, forKey: "tutorialSeen") }
     }

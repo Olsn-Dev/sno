@@ -233,6 +233,8 @@ struct LevelMapView: View {
 struct LevelTestSheet: View {
     let courseKey: String
     let store: StudyStore
+    /// Takes the student back to the chat to practise what was missed.
+    let practise: () -> Void
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var state
@@ -321,8 +323,16 @@ struct LevelTestSheet: View {
                 }
                 .disabled(store.isBusy(courseKey, "level"))
             } else if let test, !store.isBusy(courseKey, "level") {
-                PillButton(title: "Nytt prov", icon: "arrow.clockwise") {
-                    Task { await store.startTest(courseKey: courseKey, topic: test.topic, model: model) }
+                HStack(spacing: 8) {
+                    if !test.passed, Recap.missed(on: test) != nil {
+                        PillButton(title: "Träna på det jag missade", icon: "graduationcap", style: .dark) {
+                            dismiss()
+                            practise()
+                        }
+                    }
+                    PillButton(title: "Nytt prov", icon: "arrow.clockwise") {
+                        Task { await store.startTest(courseKey: courseKey, topic: test.topic, model: model) }
+                    }
                 }
             }
         }
