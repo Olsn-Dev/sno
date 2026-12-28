@@ -6,7 +6,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 - **A new launch video** that shows the app as it looks today.
 - **Level pacing:** check that the new, shorter levels really take about 45 minutes and tune the plan from there.
-- **Smaller fixes** found while using 0.3.8 day to day.
+- **Smaller fixes** found while using 0.3.9 day to day.
 
 ## Later
 
@@ -16,6 +16,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 ## Done
 
+- **0.3.9:** calmer music bars in the notch that follow the sound and take the colors of the cover, and updating cleans up its download folder.
 - **0.3.8:** Snø in the notch, and a rank card sky that uses far less processor power.
 - **0.3.7:** the winter path, one to five stars on the final test, voice and personality for Snø, shorter levels that follow your pace.
 - **0.3.6:** an approach for each course, steps inside a level and repetition of what was hardest.

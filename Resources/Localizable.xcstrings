@@ -15024,6 +15024,38 @@
           }
         }
       }
+    },
+    "Musiken i notchen har lugnare staplar som följer ljudet och tar färg från omslaget." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music in the notch has calmer bars that follow the sound and take their color from the cover."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musiken i notchen har lugnare staplar som följer ljudet och tar färg från omslaget."
+          }
+        }
+      }
+    },
+    "Uppdateringen tar nu bort sin tomma mapp i Hämtade filer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updating now removes its empty folder in Downloads."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppdateringen tar nu bort sin tomma mapp i Hämtade filer."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

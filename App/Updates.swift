@@ -29,6 +29,8 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Musiken i notchen har lugnare staplar som följer ljudet och tar färg från omslaget."),
+            String(localized: "Uppdateringen tar nu bort sin tomma mapp i Hämtade filer."),
             String(localized: "Snø kan nu bo vid skärmens överkant: skanna uppgifter, fråga om det du ser, snabbfråga och musik. Slå på Snø i notchen under Inställningar."),
             String(localized: "Rangkortets snö drar mycket mindre processorkraft."),
             String(localized: "Banan har blivit ett vinterlandskap, och slutprovet ger 1–5 stjärnor per uppgift med vad du kan göra bättre."),
@@ -181,8 +183,13 @@ extension AppState {
     func checkForUpdate() async {
         // Tests run inside the app and stay off the network.
         // The build being worked on is never offered the published app.
-        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil, AppIdentity.id != "dev.olsn.sno.test",
-              case .latest(let release) = await Updates.check(),
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil, AppIdentity.id != "dev.olsn.sno.test"
+        else { return }
+        // Versions up to 0.3.8 left the folder of their download behind, so the new one takes it away.
+        for name in ["Sno-v\(Updates.currentVersion)", "Sno-\(Updates.currentVersion)"] {
+            Installer.removeIfEmpty(URL.downloadsDirectory.appending(path: name, directoryHint: .isDirectory))
+        }
+        guard case .latest(let release) = await Updates.check(),
               Updates.isNewer(release.version, than: Updates.currentVersion) else { return }
         update = release
     }

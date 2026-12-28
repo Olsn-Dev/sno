@@ -53,7 +53,11 @@ answer is marked as coming from the web.
 
 Off until you turn it on under Settings. Marking part of the screen needs macOS's permission for screen recording; Snø
 takes a picture only when you choose to mark something. Spotify and Music tell the whole Mac what they are playing, and
-Snø shows it without saving it. The buttons for pause and next track ask macOS for permission to control the player.
+Snø shows it without saving it. The buttons for pause and next track ask macOS for permission to control the player,
+and so does reading the song's cover, whose colors the bars take. Snø asks Spotify for the address of the cover and
+fetches the picture from Spotify's picture server. So that the bars move with the music, Snø listens to the sound of
+Spotify or Music while the bars are on the screen. That needs macOS's permission for system audio recording. The sound
+is only measured on your Mac, never saved or sent.
 
 ## What the TickTick connection changes
 

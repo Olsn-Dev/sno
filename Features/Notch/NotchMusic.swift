@@ -1,7 +1,7 @@
 import AppKit
 
 /// What Spotify or Music is playing. Both tell the whole Mac when it changes, which needs no permission.
-/// Only the buttons ask for one.
+/// The cover's colours and the buttons ask one permission, and hearing the sound asks another.
 @MainActor @Observable
 final class NotchMusic {
     enum Player: String, CaseIterable, Sendable {
@@ -25,7 +25,19 @@ final class NotchMusic {
         case playPause = "playpause", next = "next track", previous = "previous track"
     }
 
-    var track: Track?
+    var track: Track? {
+        didSet {
+            if Self.song(track) != Self.song(oldValue) { fetchTints() }
+            // The bars stay while one player takes over from the other.
+            if listeners > 0, track?.player != oldValue?.player { tap() }
+        }
+    }
+    /// The colours of the cover, empty until it is read.
+    var tints: [NotchArtwork.Tint] = []
+    @ObservationIgnored let sound = NotchTap()
+    @ObservationIgnored private var listeners = 0
+    @ObservationIgnored private var listening: Task<Void, Never>?
+    @ObservationIgnored private var fetching: Task<Void, Never>?
     var playing: Bool { track?.playing == true }
     /// Set when macOS does not let Snø steer the player.
     var refused = false
@@ -42,6 +54,59 @@ final class NotchMusic {
     nonisolated static func shown(after new: Track?, from player: Player, before: Track?) -> Track? {
         if let new, new.playing || before == nil || before?.player == player || before?.playing == false { return new }
         return before?.player == player ? nil : before
+    }
+
+    nonisolated private static func song(_ track: Track?) -> [String] {
+        track.map { [$0.player.rawValue, $0.title, $0.artist] } ?? []
+    }
+
+    private func fetchTints() {
+        fetching?.cancel()
+        guard let player = track?.player, !NSRunningApplication.runningApplications(withBundleIdentifier: player.rawValue).isEmpty
+        else { return tints = [] }
+        fetching = Task {
+            var found = await NotchArtwork.load(player)
+            // The cover is not always there the moment the song changes.
+            if found.isEmpty, !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(2))
+                found = await NotchArtwork.load(player)
+            }
+            if !Task.isCancelled { tints = found }
+        }
+    }
+
+    /// Bars are on the screen. Two can be for a moment, while one menu turns into another.
+    func listen() {
+        listeners += 1
+        if listeners == 1 { tap() }
+    }
+
+    private func tap() {
+        listening?.cancel()
+        sound.stop()
+        guard let player = track?.player else { return }
+        listening = Task {
+            // The player may not have opened its sound yet, and a tap made before the permission was given,
+            // or before the sound moved elsewhere, stays silent. So a silent one is made again, less and less often.
+            var wait = 3
+            var running = false
+            while !Task.isCancelled {
+                if running, sound.levels != nil {
+                    wait = 3
+                } else {
+                    running = sound.start(bundleID: player.rawValue)
+                }
+                try? await Task.sleep(for: .seconds(wait))
+                if sound.levels == nil { wait = min(wait * 2, 30) }
+            }
+        }
+    }
+
+    func stopListening() {
+        listeners = max(0, listeners - 1)
+        guard listeners == 0 else { return }
+        listening?.cancel()
+        sound.stop()
     }
 
     func start() {
@@ -71,7 +136,10 @@ final class NotchMusic {
             NSWorkspace.shared.notificationCenter.removeObserver(observer)
         }
         observers = []
+        listeners = 0
         track = nil
+        listening?.cancel()
+        sound.stop()
     }
 
     func send(_ command: Command) {

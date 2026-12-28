@@ -195,7 +195,7 @@ extension NotchView {
     var musicRow: some View {
         let music = model.music
         return HStack(spacing: 10) {
-            bars(music.playing).frame(width: 18, height: 14)
+            NotchBars(music: music, fallback: accent, still: still)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: music.track?.title ?? "").font(.app(11, .semibold)).lineLimit(1)
                 Text(verbatim: music.refused ? String(localized: "Tillåt Snø under Integritet och säkerhet, Automation.")
@@ -220,25 +220,11 @@ extension NotchView {
         .accessibilityLabel(label)
     }
 
-    /// Four bars that move while something plays, and stand still with less motion.
-    func bars(_ playing: Bool) -> some View {
-        TimelineView(.animation(minimumInterval: 1 / 12, paused: !playing || still)) { context in
-            let time = context.date.timeIntervalSinceReferenceDate
-            HStack(alignment: .bottom, spacing: 2) {
-                ForEach(0..<4, id: \.self) { index in
-                    let height = playing && !still ? 0.35 + 0.65 * abs(sin(time * (3.1 + Double(index) * 0.9) + Double(index))) : [0.5, 0.9, 0.65, 0.4][index]
-                    Capsule().fill(accent).frame(width: 2.5, height: 13 * height)
-                }
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
     var musicEars: some View {
         HStack {
-            snow(.waving, 26)
+            snow(.calm, 26)
             Spacer()
-            bars(true)
+            NotchBars(music: model.music, fallback: accent, still: still)
         }
         .padding(.horizontal, 12)
         .frame(maxHeight: .infinity)

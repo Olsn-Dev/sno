@@ -2,6 +2,23 @@
   "sourceLanguage": "sv",
   "version": "1.0",
   "strings": {
+    "NSAudioCaptureUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snø lyssnar på det Spotify eller Musik spelar för att staplarna i notchen ska röra sig till musiken. Inget ljud sparas eller skickas."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snø listens to what Spotify or Music plays so that the bars in the notch move with the music. No audio is saved or sent."
+          }
+        }
+      }
+    },
     "NSCalendarsFullAccessUsageDescription": {
       "extractionState": "manual",
       "localizations": {
@@ -25,13 +42,13 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snø läser dina inkorgar i Mail för att visa dem, och pausar eller byter låt i Spotify och Musik när du ber om det. Appen raderar, flyttar eller skickar ingenting."
+            "value": "Snø läser dina inkorgar i Mail för att visa dem, och pausar eller byter låt i Spotify och Musik när du ber om det. Den läser också omslaget till låten för staplarnas färg. Appen raderar, flyttar eller skickar ingenting."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snø reads your inboxes in Mail to show them, and pauses or skips songs in Spotify and Music when you ask. The app does not delete, move or send anything."
+            "value": "Snø reads your inboxes in Mail to show them, and pauses or skips songs in Spotify and Music when you ask. It also reads the song's cover to color the bars. The app does not delete, move or send anything."
           }
         }
       }

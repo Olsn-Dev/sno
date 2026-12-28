@@ -29,9 +29,19 @@ enum Installer {
         guard let zip = await Updates.download(release) else { throw Problem.download }
         try await replace(Bundle.main.bundleURL, with: zip, release: release,
                           identifier: AppIdentity.id, current: Updates.currentVersion)
-        // Only the file that was just fetched.
+        // Only the file that was just fetched, and its folder if nothing else is in it.
         try? FileManager.default.removeItem(at: zip)
+        removeIfEmpty(zip.deletingLastPathComponent())
         relaunch(Bundle.main.bundleURL)
+    }
+
+    /// A folder that holds nothing but what Finder puts there itself. Anything else keeps it.
+    static func removeIfEmpty(_ folder: URL) {
+        let files = FileManager.default
+        guard files.fileExists(atPath: folder.path),
+              let found = try? files.contentsOfDirectory(atPath: folder.path),
+              found.allSatisfy({ $0 == ".DS_Store" }) else { return }
+        try? files.removeItem(at: folder)
     }
 
     static func matches(_ data: Data, digest: String?) -> Bool {

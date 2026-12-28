@@ -22,6 +22,42 @@ struct NotchExtrasTests {
         #expect(NotchMusic.shown(after: music, from: .music, before: nil) == music)
     }
 
+    @Test func theBarsFollowTheBeatWithoutStayingAtTheTop() {
+        var spectrum = NotchSpectrum(rate: 48000)
+        func tone(_ volume: Double) -> [Float] {
+            (0..<NotchSpectrum.size).map { Float(volume * sin(2 * .pi * 1200 * Double($0) / 48000)) }
+        }
+        var heights: [Float] = []
+        // Two beats a second, each dying away, for eight seconds.
+        for step in 0..<400 {
+            spectrum.take(tone(0.5 * exp(-Double(step % 25) / 6) + 0.05), seconds: 0.02)
+            if step >= 200 { heights.append(spectrum.levels[3]) }
+        }
+        #expect(heights.max()! > 0.6 && heights.max()! < 0.98)
+        #expect(heights.max()! - heights.min()! > 0.3 && heights.min()! < 0.4)
+        #expect(spectrum.levels[0] < 0.1 && spectrum.levels[5] < 0.1)
+        // A tone that just goes on settles low.
+        for _ in 0..<500 { spectrum.take(tone(0.5), seconds: 0.02) }
+        #expect(abs(spectrum.levels[3] - 0.33) < 0.05)
+        for _ in 0..<150 { spectrum.take(tone(0), seconds: 0.02) }
+        #expect(spectrum.levels.allSatisfy { $0 < 0.01 })
+    }
+
+    @Test func theBarsTakeTheColourOfTheCover() throws {
+        func cover(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) throws -> CGImage {
+            let context = try #require(CGContext(data: nil, width: 32, height: 32, bitsPerComponent: 8, bytesPerRow: 0,
+                                                 space: CGColorSpaceCreateDeviceRGB(),
+                                                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.setFillColor(red: r, green: g, blue: b, alpha: 1)
+            context.fill(CGRect(x: 0, y: 0, width: 32, height: 32))
+            return try #require(context.makeImage())
+        }
+        // Dark blue is lifted to show on black.
+        let blue = try #require(NotchArtwork.tints(of: cover(0.05, 0.1, 0.4)).first)
+        #expect(blue.hue > 0.55 && blue.hue < 0.72 && blue.brightness >= 0.9)
+        #expect(NotchArtwork.tints(of: try cover(0.3, 0.3, 0.3)).first?.saturation == 0)
+    }
+
     @Test func onlyPdfFilesAreTaken() {
         let urls = [URL(filePath: "/a/Fö 7.PDF"), URL(filePath: "/a/bild.png"), URL(string: "https://x.se/a.pdf")!]
         #expect(NotchDrop.pdfs(in: urls) == [urls[0]])

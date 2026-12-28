@@ -17,7 +17,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.3.8</string>
+	<string>0.3.9</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -30,11 +30,13 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>23</string>
+	<string>24</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Snø läser dina inkorgar i Mail för att visa dem, och pausar eller byter låt i Spotify och Musik när du ber om det. Appen raderar, flyttar eller skickar ingenting.</string>
+	<string>Snø läser dina inkorgar i Mail för att visa dem, och pausar eller byter låt i Spotify och Musik när du ber om det. Den läser också omslaget till låten för staplarnas färg. Appen raderar, flyttar eller skickar ingenting.</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Snø lyssnar på det Spotify eller Musik spelar för att staplarna i notchen ska röra sig till musiken. Inget ljud sparas eller skickas.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Snø läser dina händelser för att visa schemat. Appen ändrar eller tar inte bort något.</string>
 </dict>

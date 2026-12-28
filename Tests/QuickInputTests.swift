@@ -139,6 +139,21 @@ import Testing
 }
 
 @Suite struct InstallerTests {
+    @Test func onlyAnEmptyDownloadFolderIsRemoved() throws {
+        let files = FileManager.default
+        let folder = files.temporaryDirectory.appending(path: "sno-test-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try files.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: folder) }
+        let other = folder.appending(path: "anteckningar.txt")
+        try Data("a".utf8).write(to: other)
+        Installer.removeIfEmpty(folder)
+        #expect(files.fileExists(atPath: other.path))
+        try files.removeItem(at: other)
+        try Data().write(to: folder.appending(path: ".DS_Store"))
+        Installer.removeIfEmpty(folder)
+        #expect(!files.fileExists(atPath: folder.path))
+    }
+
     @Test func onlyTheAnnouncedFileIsAccepted() {
         let data = Data("abc".utf8)
         #expect(Installer.matches(data, digest: "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"))

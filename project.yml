@@ -40,11 +40,12 @@ targets:
         CFBundleDisplayName: $(APP_NAME)
         CFBundleName: $(APP_NAME)
         CFBundleDevelopmentRegion: en
-        CFBundleShortVersionString: "0.3.8"
-        CFBundleVersion: "23"
+        CFBundleShortVersionString: "0.3.9"
+        CFBundleVersion: "24"
         LSApplicationCategoryType: public.app-category.productivity
         NSCalendarsFullAccessUsageDescription: Snø läser dina händelser för att visa schemat. Appen ändrar eller tar inte bort något.
-        NSAppleEventsUsageDescription: Snø läser dina inkorgar i Mail för att visa dem, och pausar eller byter låt i Spotify och Musik när du ber om det. Appen raderar, flyttar eller skickar ingenting.
+        NSAppleEventsUsageDescription: Snø läser dina inkorgar i Mail för att visa dem, och pausar eller byter låt i Spotify och Musik när du ber om det. Den läser också omslaget till låten för staplarnas färg. Appen raderar, flyttar eller skickar ingenting.
+        NSAudioCaptureUsageDescription: Snø lyssnar på det Spotify eller Musik spelar för att staplarna i notchen ska röra sig till musiken. Inget ljud sparas eller skickas.
         CFBundleURLTypes:
           - CFBundleURLName: dev.olsn.sno.oauth
             CFBundleURLSchemes: [dev.olsn.sno]
