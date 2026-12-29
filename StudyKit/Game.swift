@@ -75,7 +75,12 @@ extension StudyStore {
         }
     }
 
-    var goalDays: Int { study(Self.gameKey).goals.count }
+    /// The days that count towards the rank: the same as for the streak, those with a cleared level or a
+    /// rehearsal, over all courses.
+    var goalDays: Int {
+        Set(studies.values.flatMap { $0.goals + $0.levelDays + $0.passed.values }
+            .map { Swedish.calendar.startOfDay(for: $0) }).count
+    }
 
     /// Study days in a row, over the courses given. One cleared level is enough for a day. Only planned days
     /// can break it, so a rest day breaks nothing, and today breaks nothing while there is still time.

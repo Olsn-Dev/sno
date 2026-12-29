@@ -16432,6 +16432,22 @@
           }
         }
       }
+    },
+    "En dag med en klarad nivå räknas nu även till rangen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A day with a cleared level now counts towards your rank too."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En dag med en klarad nivå räknas nu även till rangen."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

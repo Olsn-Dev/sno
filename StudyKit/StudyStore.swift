@@ -148,7 +148,7 @@ final class StudyStore {
     @ObservationIgnored var ask: Ask = { blocks, system, model in
         try await AI.converse(blocks, system: system, model: model)
     }
-    private var studies: [String: CourseStudy] = [:] {
+    private(set) var studies: [String: CourseStudy] = [:] {
         didSet { planCache = [:] }
     }
     /// The plans already worked out. A page asks for the same ones many times while it is drawn.
@@ -414,6 +414,14 @@ final class StudyStore {
             clearChat(key)
         }
         analysis[courseKey] = nil
+        // The days studied stay counted towards the rank when the course goes.
+        if courseKey != Self.gameKey {
+            let course = study(courseKey)
+            let days = (course.goals + course.levelDays + course.passed.values).map { Swedish.calendar.startOfDay(for: $0) }
+            if !days.isEmpty {
+                update(Self.gameKey) { game in game.goals = Array(Set(game.goals + days)).sorted() }
+            }
+        }
         studies[courseKey] = nil
         try? context.delete(model: CourseStudyRecord.self, where: #Predicate { $0.courseKey == courseKey })
         try? context.save()

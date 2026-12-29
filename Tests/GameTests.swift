@@ -36,7 +36,7 @@ import Testing
         #expect(store.levels(for: "a", exam: exam)[2] == "C")
     }
 
-    @Test func theDayIsMetOnlyWhenEveryLevelIsCleared() throws {
+    @Test func theDayIsTickedOffOnlyWhenEveryLevelIsClearedButOneLevelCountsForTheRank() throws {
         let store = try store()
         course(store)
         store.logPlan("a", exam: exam)
@@ -46,7 +46,7 @@ import Testing
             $0.passed[topics[0].lowercased()] = now
         }
         store.meetGoalIfCleared("a", exam: exam)
-        #expect(store.goalDays == 0)
+        #expect(store.goalDays == 1)
         #expect(!store.isDone("a", now))
 
         store.update("a") { for topic in topics { $0.passed[topic.lowercased()] = now } }
