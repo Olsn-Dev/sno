@@ -7,11 +7,12 @@ Snø has no server and collects nothing. What you put in is saved on your Mac.
 Where the table says Claude, it goes to the AI you have picked under Settings: Claude (Anthropic) or Gemini through
 Antigravity (Google). Picking another one clears the chat with Snø and asks again before events, tasks or email
 subjects are sent. A conversation already started in the study tutor is sent along with your next question in it.
-The chat of each course is saved on your Mac, in Snø's own folder, until you start a new one or remove the course.
+The chat of each course is saved on your Mac, in Snø's own folder, until you start a new one or remove the course. Pictures you attach are saved with it and removed with it.
 
 | To | What | When |
 | --- | --- | --- |
 | Claude (Anthropic) | The question, relevant pages of the course material, and for grading your solution and photos | When you use the study tutor |
+| Claude | Pictures and PDF pages you attach in the chat, the latest ones also with your follow-up questions | Only when you press Send, in the chat or in the notch |
 | Claude | More pages of the material | When the first ones were not enough, at most two more rounds |
 | Claude, and its web search | The question and the course's name, nothing from the material | When the material does not have the answer and web search is on in Settings |
 | Claude | What you write in guided mode, earlier turns of that round and pages about the topic | While guided mode is on |
@@ -48,7 +49,8 @@ answer is marked as coming from the web.
 - **Mail:** the app does not delete, move, mark or send anything. If Mail is closed, it is started hidden in the background.
 - **Scanned pages:** PDF pages without text of their own are read with Apple's text recognition on the computer. The text
   is saved with the rest of the file, and is sent to your AI in the same way as other course material.
-- **Screenshots:** the text is read with Apple's text recognition on the computer. The image is not saved.
+- **Screenshots you import courses or tasks from:** the text is read with Apple's text recognition on the computer. The
+  image is not saved.
 
 ## Snø in the notch
 
@@ -78,5 +80,5 @@ so location and other metadata do not come along. Practice tasks are written by 
 
 ## Backup
 
-The backup is saved where you choose. It holds courses, files, tasks, focus time and appearance, but no keys, email
+The backup is saved where you choose. It holds courses, files, chats with their pictures, tasks, focus time and appearance, but no keys, email
 or connections. The file is **not encrypted**, so keep it where only you can reach it.

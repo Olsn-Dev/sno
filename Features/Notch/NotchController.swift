@@ -111,6 +111,9 @@ final class NotchController {
         } else if let file = preview?.split(separator: ":", maxSplits: 1), file.count == 2, file[0] == "ask",
                   let picture = FileManager.default.contents(atPath: String(file[1])) {
             model.show(picture: picture)
+        } else if let file = preview?.split(separator: ":", maxSplits: 1), file[0] == "chat" {
+            model.openChat()
+            if file.count == 2 { Task { model.chat.add(await ChatPictures.read([URL(filePath: String(file[1]))])) } }
         } else if let preview, let picture = FileManager.default.contents(atPath: preview) {
             Task { await model.read(picture, forCourses: UserDefaults.standard.bool(forKey: "notchPreviewCourses")) }
         }
@@ -178,6 +181,7 @@ final class NotchController {
             _ = model.mode
             _ = model.ears
             _ = model.ask.started
+            _ = model.chat.step
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.modeChanged()
@@ -213,6 +217,7 @@ final class NotchController {
     private func takeKeys() {
         guard let panel else { return }
         let wants = model.mode == .typing || model.mode == .ask && model.ask.started
+            || model.mode == .chat && model.chat.step != .choose
         guard wants != panel.takesKeys else { return }
         panel.takesKeys = wants
         if wants {

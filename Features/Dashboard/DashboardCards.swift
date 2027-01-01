@@ -485,7 +485,7 @@ struct MailBriefCard: View {
     }
 }
 
-/// Takes the place of the submission statistics until Canvas can fill them.
+/// Takes the place of the submission statistics until Campus can fill them.
 struct NextEventsCard: View {
     @Environment(AppState.self) private var state
 

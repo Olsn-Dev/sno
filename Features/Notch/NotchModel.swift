@@ -8,6 +8,8 @@ enum NotchMode: Equatable {
     case peek(Nudge)
     /// A task being written, a card to repeat, a file over the notch and a question about the screen.
     case typing, card, drop, ask
+    /// A picture for the chat the student is in.
+    case chat
 
     /// A scan and its answer stay until the student is done with them.
     var stays: Bool { self != .closed && self != .menu }
@@ -36,7 +38,7 @@ enum NotchDrop {
 }
 
 /// What a marked part of the screen is for.
-enum NotchPurpose { case tasks, courses, question }
+enum NotchPurpose { case tasks, courses, question, chat }
 
 struct NotchTask: Identifiable {
     let id = UUID()
@@ -50,7 +52,7 @@ struct NotchTask: Identifiable {
 final class NotchModel {
     var mode = NotchMode.closed
     /// While the student marks a part of the screen.
-    @ObservationIgnored private(set) var picking = false
+    @ObservationIgnored var picking = false
     var tasks: [NotchTask] = []
     var course: String?
     var courses: [CourseScan.Found] = []
@@ -61,10 +63,11 @@ final class NotchModel {
     var cardGraded = false
     var files: [URL] = []
     let ask = NotchAsk()
+    let chat = NotchChat()
     let music = NotchMusic()
 
-    private let state: AppState
-    private let study: StudyStore?
+    let state: AppState
+    let study: StudyStore?
     /// Brings the main window back.
     @ObservationIgnored var openMain: () -> Void = {}
     @ObservationIgnored weak var nudger: NotchNudger?
@@ -82,6 +85,7 @@ final class NotchModel {
         card = nil
         files = []
         ask.clear()
+        chat.clear()
     }
 
     /// Whether the shape reaches out beside the notch while it is closed.
@@ -95,7 +99,7 @@ final class NotchModel {
         default: courses.count
         }
         return NotchView.size(mode, geometry: geometry, rows: rows, ears: ears, music: music.track != nil,
-                              started: ask.started)
+                              started: ask.started, chat: chat.step)
     }
 
     // MARK: A task in one's own words
@@ -196,11 +200,16 @@ final class NotchModel {
             let outcome = await ScreenRegion.pick()
             picking = false
             switch outcome {
-            case .cancelled: return
+            case .cancelled:
+                // Back to what was being written.
+                if purpose == .chat { mode = .chat }
             case .notAllowed:
                 mode = .message(String(localized: "Tillåt Snø under Systeminställningar, Integritet och säkerhet, Skärminspelning. Starta sedan om appen."))
             case .picture(let data):
-                if purpose == .question {
+                if purpose == .chat {
+                    chat.add([SolutionImages.jpeg(of: data)].compactMap { $0 })
+                    mode = .chat
+                } else if purpose == .question {
                     show(picture: data)
                 } else {
                     await read(data, forCourses: purpose == .courses)

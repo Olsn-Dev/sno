@@ -37,23 +37,23 @@ final class AppState {
     }
     /// Where the student's tasks are kept. Nil in tests, which show the example tasks instead.
     let taskFile: TaskFile?
-    /// Demo or calendar events. Canvas deadlines are added when read, so a calendar refresh cannot drop them.
+    /// Demo or calendar events. Campus deadlines are added when read, so a calendar refresh cannot drop them.
     private var baseEvents = MockData.events() {
         didSet { examEvents = nil }
     }
     /// The events whose titles say exam. Looked up once for each calendar, since every course asks while drawing.
-    @ObservationIgnored private var examEvents: (canvas: Int, found: [EventItem])?
+    @ObservationIgnored private var examEvents: (campus: Int, found: [EventItem])?
     var examCandidates: [EventItem] {
-        // Read every time, so that a view still hears when the calendar or Canvas changes.
+        // Read every time, so that a view still hears when the calendar or Campus changes.
         _ = baseEvents.count
-        let deadlines = canvas == nil ? 0 : canvasDeadlines.count
-        if let examEvents, examEvents.canvas == deadlines { return examEvents.found }
+        let deadlines = campus == nil ? 0 : campusDeadlines.count
+        if let examEvents, examEvents.campus == deadlines { return examEvents.found }
         let found = events.filter { LessonKind.isExam($0.title) }
         examEvents = (deadlines, found)
         return found
     }
     var events: [EventItem] {
-        get { canvas == nil ? baseEvents : baseEvents.filter { $0.source != .canvas } + canvasDeadlines }
+        get { campus == nil ? baseEvents : baseEvents.filter { $0.source != .campus } + campusDeadlines }
         set { baseEvents = newValue }
     }
     var mails = MockData.mails()
@@ -118,10 +118,26 @@ final class AppState {
     }
     var mailLoading = false
     var mailRead: Date?
-    let canvasServices: CanvasServices
-    var canvas: CanvasSnapshot?
-    var canvasProblem: String?
-    var canvasSyncing = false
+    let campusServices: CampusServices
+    var campus: CampusSnapshot?
+    var campusProblem: String?
+    var campusSyncing = false
+    /// Entered once on this Mac, see `DeveloperAccess`.
+    var developerUnlocked = false {
+        didSet { defaults.set(developerUnlocked, forKey: "developerUnlocked") }
+    }
+    /// Turned on under the developer functions.
+    var campusOn = false {
+        didSet { defaults.set(campusOn, forKey: "campusOn") }
+    }
+    /// Disconnected, and the student has not yet confirmed that the key is removed in Campus too.
+    var campusKeyLeft = false {
+        didSet { defaults.set(campusKeyLeft, forKey: "campusKeyLeft") }
+    }
+    /// The course each Campus course is shown in: one of the student's own, or itself when it is to stand alone.
+    var campusLinks: [String: String] = [:] {
+        didSet { defaults.set(campusLinks, forKey: "campusLinks") }
+    }
     var materialCourses: Set<String> = []
     /// False until the study material has been read, so that nothing is hidden on a guess.
     var materialKnown = false
@@ -167,7 +183,7 @@ final class AppState {
     /// True in the running app, which shows only the student's own data. Tests keep the examples.
     var isLive: Bool { taskFile != nil }
     /// Whether there is anything to say about submissions, grades and progress.
-    var hasCourseData: Bool { !isLive || canvas != nil }
+    var hasCourseData: Bool { !isLive || campus != nil }
     /// Synced courses the student has removed, which a new sync must not bring back.
     var dismissedCourses: Set<String> = [] {
         didSet { defaults.set(Array(dismissedCourses), forKey: "dismissedCourses") }
@@ -211,7 +227,7 @@ final class AppState {
     }
 
     init(store: CourseStore? = nil, calendar: CalendarClient? = nil, defaults: UserDefaults? = nil,
-         canvas canvasServices: CanvasServices? = nil, mail: MailClient? = nil,
+         campus campusServices: CampusServices? = nil, mail: MailClient? = nil,
          mailModel: LocalModel? = nil, taskFile: TaskFile? = nil,
          tickTick: TickTickServices? = nil) {
         // Tests run inside the app and must not see the student's calendar or settings.
@@ -221,7 +237,7 @@ final class AppState {
         mailClient = mail ?? (testing ? .none : .live())
         self.taskFile = taskFile ?? (testing ? nil : .standard)
         self.mailModel = mailModel ?? (testing ? .none : .apple)
-        self.canvasServices = canvasServices ?? (testing ? .none() : .live())
+        self.campusServices = campusServices ?? (testing ? .none() : .live())
         self.defaults = defaults ?? (testing ? UserDefaults(suiteName: "SnoTests-\(UUID().uuidString)")! : .standard)
         calendarConnected = self.defaults.bool(forKey: "calendarConnected")
         calendarRoles = self.defaults.dictionary(forKey: "calendarRoles") as? [String: String] ?? [:]
@@ -280,7 +296,11 @@ final class AppState {
                 self.defaults.set(true, forKey: "ownTasks")
             }
         }
-        loadCanvasCache()
+        developerUnlocked = self.defaults.bool(forKey: "developerUnlocked")
+        campusOn = self.defaults.bool(forKey: "campusOn")
+        campusKeyLeft = self.defaults.bool(forKey: "campusKeyLeft")
+        campusLinks = self.defaults.dictionary(forKey: "campusLinks") as? [String: String] ?? [:]
+        loadCampusCache()
         reloadCourses()
         if !testing { noteVersion(Updates.currentVersion) }
         restoreTabs()
@@ -304,7 +324,12 @@ final class AppState {
     }
 
     func deleteCourse(_ key: String) {
-        if key.hasPrefix("canvas:") { dismissedCourses.insert(key) }
+        if key.hasPrefix("campus:") { dismissedCourses.insert(key) }
+        // What Campus showed in the course goes with it, instead of coming back as a course of its own.
+        for (found, own) in campusLinks where own == key {
+            dismissedCourses.insert(found)
+            campusLinks[found] = nil
+        }
         store.delete(key)
         pausedSessions.removeAll { $0.courseKey == key }
         reloadCourses()

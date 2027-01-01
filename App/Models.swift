@@ -70,7 +70,7 @@ enum TaskSection: CaseIterable {
     }
 }
 
-enum EventSource: CaseIterable { case timeEdit, appleCalendar, canvas }
+enum EventSource: CaseIterable { case timeEdit, appleCalendar, campus }
 
 struct EventItem: Identifiable {
     var id = UUID().uuidString

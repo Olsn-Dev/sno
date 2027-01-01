@@ -28,7 +28,7 @@ struct EventStyle {
         switch source {
         case .timeEdit: EventStyle(fill: AnyShapeStyle(Paint.inset), text: AnyShapeStyle(Paint.ink), name: "TimeEdit")
         case .appleCalendar: EventStyle(fill: AnyShapeStyle(Paint.strong), text: AnyShapeStyle(Paint.onStrong), name: "Apple Kalender")
-        case .canvas: EventStyle(fill: AnyShapeStyle(Paint.accent), text: AnyShapeStyle(Paint.onAccent), name: "Canvas-deadline")
+        case .campus: EventStyle(fill: AnyShapeStyle(Paint.accent), text: AnyShapeStyle(Paint.onAccent), name: "Inlämning")
         }
     }
 

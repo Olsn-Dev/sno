@@ -1,12 +1,14 @@
 import SwiftUI
 
 struct IntegrationsView: View {
+    @Environment(AppState.self) private var state
+
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             AppleCalendarCard().entrance(0)
             AppleMailCard().entrance(0)
             TickTickCard().entrance(0)
-            CanvasCard().entrance(0)
+            if state.campusOn { CampusCard().entrance(0) }
         }
     }
 }

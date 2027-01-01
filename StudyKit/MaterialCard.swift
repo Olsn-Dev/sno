@@ -30,8 +30,8 @@ struct MaterialCard: View {
                 HStack {
                     Text("Kursmaterial").font(.app(20, .medium))
                     Spacer()
-                    if store != nil, state.canvas != nil, courseKey.hasPrefix("canvas:") {
-                        PillButton(title: "Hämta från Studium", icon: "arrow.down.circle") { browsing = true }
+                    if CampusFilesSheet.available, store != nil, state.campus != nil, courseKey.hasPrefix("campus:") {
+                        PillButton(title: "Hämta från kursplattformen", icon: "arrow.down.circle") { browsing = true }
                     }
                 }
                 content
@@ -50,7 +50,7 @@ struct MaterialCard: View {
             if case .success(let urls) = result { add(urls, as: pickedKind) }
         }
         .sheet(isPresented: $browsing) {
-            if let store { CanvasFilesSheet(courseKey: courseKey, store: store).environment(state) }
+            if let store { CampusFilesSheet(courseKey: courseKey, store: store).environment(state) }
         }
         .sheet(item: $reading) { document in
             PageTextSheet(document: document, pages: store?.pages(of: document.id) ?? [])

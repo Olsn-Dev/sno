@@ -19,7 +19,7 @@ struct NotchView: View {
     var still: Bool { state.reducedMotion || systemReduceMotion }
 
     static func size(_ mode: NotchMode, geometry: NotchGeometry, rows: Int, ears: Bool, music: Bool = false,
-                     started: Bool = false) -> CGSize {
+                     started: Bool = false, chat: NotchChat.Step = .choose) -> CGSize {
         let top = geometry.top
         return switch mode {
         case .closed: ears ? geometry.earsFrame.size : geometry.notch.size
@@ -28,6 +28,12 @@ struct NotchView: View {
         case .card: CGSize(width: 500, height: top + 280)
         case .drop: CGSize(width: 440, height: top + 76 + CGFloat(max(2, min(rows, 4))) * 36)
         case .ask: CGSize(width: 520, height: top + (started ? 360 : 260))
+        case .chat:
+            switch chat {
+            case .choose: CGSize(width: 460, height: top + 156)
+            case .preview: CGSize(width: 520, height: top + 320)
+            case .talk: CGSize(width: 520, height: top + 380)
+            }
         case .reading, .message: CGSize(width: 440, height: top + 104)
         case .peek: CGSize(width: 460, height: top + 120)
         case .tasks, .courses: CGSize(width: 460, height: top + 136 + CGFloat(min(rows, 4)) * 36)
@@ -99,6 +105,8 @@ struct NotchView: View {
             drop.padding(.top, geometry.top + 8).padding(.horizontal, 16)
         case .ask:
             question.padding(.top, geometry.top + 8).padding(.horizontal, 16).environment(\.colorScheme, .dark)
+        case .chat:
+            chatting.padding(.top, geometry.top + 8).padding(.horizontal, 16).environment(\.colorScheme, .dark)
         case .menu:
             menu.padding(.top, geometry.top + 8).padding(.horizontal, 16)
         case .reading:
@@ -171,6 +179,7 @@ struct NotchView: View {
             HStack(spacing: 8) {
                 tile("Skriv in uppgift", "square.and.pencil") { model.mode = .typing }
                 tile("Snabbfråga", "rectangle.on.rectangle.angled") { model.nextCard() }
+                tile("Till chatten", "paperclip") { model.openChat() }
                 tile(state.focus.isRunning ? "Pausa fokus" : "Starta fokus", state.focus.isRunning ? "pause.fill" : "play.fill") {
                     state.toggleFocus()
                 }
@@ -295,14 +304,14 @@ struct NotchView: View {
         .background(Self.card, in: RoundedRectangle(cornerRadius: 14))
     }
 
-    private func tile(_ title: LocalizedStringKey, _ icon: String, action: @escaping () -> Void) -> some View {
+    func tile(_ title: LocalizedStringKey, _ icon: String, height: CGFloat = 56, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 5) {
                 Image(systemName: icon).font(.system(size: 17, weight: .medium)).foregroundStyle(accent).frame(height: 20)
                 Text(title).font(.app(11, .medium)).lineLimit(1)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 56)
+            .frame(height: height)
             .background(Self.card, in: RoundedRectangle(cornerRadius: 12))
             .contentShape(Rectangle())
         }

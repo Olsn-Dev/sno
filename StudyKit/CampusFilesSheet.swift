@@ -1,20 +1,23 @@
 import SwiftUI
 
-/// Lets the student pick which of a Canvas course's PDFs to copy into Snø.
-struct CanvasFilesSheet: View {
+/// Lets the student pick which of a Campus course's PDFs to copy into Snø.
+struct CampusFilesSheet: View {
+    /// Off. What is asked about a file is sent to an AI, and that takes a yes from the teacher of each course.
+    static let available = false
+
     let courseKey: String
     let store: StudyStore
 
     @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
-    @State private var files: [CanvasFile]?
+    @State private var files: [CampusFile]?
     @State private var chosen: Set<Int> = []
     @State private var problems: [String] = []
     @State private var fetching = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Filer i Studium").font(.app(20, .medium))
+            Text("Filer i kursplattformen").font(.app(20, .medium))
             Text("Välj vad du vill spara. Utdrag ur en fil skickas till \(AIProvider.current.name) när du frågar Snø om den.")
                 .font(.app(12)).foregroundStyle(.secondary)
             if let files {
@@ -47,7 +50,7 @@ struct CanvasFilesSheet: View {
         .padding(20)
         .frame(width: 560, height: 480)
         .task {
-            do { files = try await state.canvasFiles(courseKey: courseKey) } catch { problems = [error.localizedDescription] }
+            do { files = try await state.campusFiles(courseKey: courseKey) } catch { problems = [error.localizedDescription] }
         }
     }
 
@@ -56,7 +59,7 @@ struct CanvasFilesSheet: View {
         problems = []
         for file in files ?? [] where chosen.contains(file.id) {
             do {
-                let url = try await state.canvasDownload(file)
+                let url = try await state.campusDownload(file)
                 defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
                 try await store.add(pdfAt: url, courseKey: courseKey)
                 chosen.remove(file.id)

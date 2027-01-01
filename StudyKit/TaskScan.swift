@@ -1,6 +1,6 @@
 import Foundation
 
-/// Finds assignments and their dates in the lines read from a screenshot, such as a list in Canvas. What it
+/// Finds assignments and their dates in the lines read from a screenshot, such as a course page. What it
 /// finds is only a proposal: the student checks titles and dates before anything is added.
 enum TaskScan {
     private static let noise = ["förfallodatum", "förfaller", "inlämningsdatum", "deadline", "due date", "due",

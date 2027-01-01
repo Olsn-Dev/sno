@@ -431,6 +431,23 @@ final class StudyStore {
         files.appending(path: "\(id.uuidString).pdf")
     }
 
+    /// Nil for any name Snø did not make itself. The names come from the saved chats, and so from a restored backup,
+    /// which must not be able to point at other files on the Mac.
+    func pictureFile(_ name: String) -> URL? {
+        guard name.hasPrefix(ChatPictures.prefix), name.hasSuffix(".jpg"),
+              UUID(uuidString: String(name.dropFirst(ChatPictures.prefix.count).dropLast(4))) != nil else { return nil }
+        let file = files.appending(path: name)
+        // Not a link or a folder either. One that is yet to be written has no type.
+        let type = try? FileManager.default.attributesOfItem(atPath: file.path)[.type] as? FileAttributeType
+        return type == nil || type == .typeRegular ? file : nil
+    }
+
+    /// Chat pictures on the disk that no chat has any more.
+    func strayPictures(keeping used: Set<String>) -> [String] {
+        ((try? FileManager.default.contentsOfDirectory(atPath: files.path)) ?? [])
+            .filter { $0.hasPrefix(ChatPictures.prefix) && !used.contains($0) }
+    }
+
     private func reload() {
         // Everything that changes an analysis ends here.
         examCache = [:]

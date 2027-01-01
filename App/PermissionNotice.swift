@@ -6,7 +6,7 @@ extension AppState {
         let last = defaults.string(forKey: "lastVersion")
         // No stored version and a seen tutorial means an update from before the version was stored.
         let updated = last.map { $0 != current } ?? tutorialSeen
-        awaitingPermissions = updated && (tickTickConnected || canvas != nil || calendarConnected || mailConnected)
+        awaitingPermissions = updated && (tickTickConnected || campus != nil || calendarConnected || mailConnected)
         if !awaitingPermissions { defaults.set(current, forKey: "lastVersion") }
     }
 
@@ -20,7 +20,7 @@ extension AppState {
         }
         // Reads the key, which is what brings up the keychain question.
         await refreshTickTick(asked: true)
-        await syncCanvas()
+        await syncCampus()
         await refreshMail(asked: true)
     }
 }
@@ -35,7 +35,7 @@ struct PermissionNotice: View {
                 Text("Snø är uppdaterad").font(.app(20, .medium))
             }
             Text("macOS kan nu be dig om lov igen. Det är normalt efter en uppdatering.").font(.app(13))
-            if state.tickTickConnected || state.canvas != nil {
+            if state.tickTickConnected || state.campus != nil {
                 Label("Nyckelringen: skriv lösenordet till din Mac och välj Tillåt alltid.", systemImage: "key")
                     .font(.app(13))
             }

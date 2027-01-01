@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ChatTurn: Identifiable, Equatable, Codable, Sendable {
     var id = UUID()
@@ -15,6 +16,8 @@ struct ChatTurn: Identifiable, Equatable, Codable, Sendable {
     var ready = false
     /// The web was to be searched but the search did not work.
     var webFailed = false
+    /// The names of the pictures sent along, see `ChatPictures`.
+    var pictures: [String] = []
 }
 
 extension ChatTurn {
@@ -31,6 +34,7 @@ extension ChatTurn {
         guided = try values.decodeIfPresent(Bool.self, forKey: .guided) ?? false
         ready = try values.decodeIfPresent(Bool.self, forKey: .ready) ?? false
         webFailed = try values.decodeIfPresent(Bool.self, forKey: .webFailed) ?? false
+        pictures = try values.decodeIfPresent([String].self, forKey: .pictures) ?? []
     }
 }
 
@@ -69,7 +73,13 @@ extension StudyStore {
     func clearChat(_ courseKey: String) {
         stopChat(courseKey)
         guides[courseKey] = nil
+        removePictures((chats[courseKey] ?? []).flatMap(\.pictures))
         chats[courseKey] = nil
+    }
+
+    /// Whether an answer is on its way.
+    func isWaiting(_ chat: String) -> Bool {
+        chats[chat]?.last.map { $0.answer == nil && $0.error == nil } ?? false
     }
 
     func loadChats() {
@@ -83,6 +93,8 @@ extension StudyStore {
             chats[record.courseKey] = saved.turns.filter { $0.answer != nil || $0.error != nil }
             guides[record.courseKey] = saved.guide
         }
+        // Left over from a message that never was finished. Not when a chat could not be read, as it may have them.
+        if unreadableChats.isEmpty { removePictures(strayPictures(keeping: Set(chats.values.joined().flatMap(\.pictures)))) }
     }
 
     func saveChat(_ courseKey: String) {
@@ -142,13 +154,15 @@ extension StudyStore {
     /// Sends the question with the relevant pages, and fetches more if Claude asks. When the material does not have
     /// the answer it is looked up on the web, with nothing of the material. The chat is saved on the Mac.
     func ask(_ question: String, courseKey: String, model: ClaudeModel, topics: [String] = [],
-             courseName: String = "", chat: String? = nil) async {
+             courseName: String = "", chat: String? = nil, pictures: [Data] = []) async {
         let chat = chat ?? courseKey
-        let history = (chats[chat] ?? []).compactMap { turn in
-            turn.answer.map { (question: turn.question, answer: $0.text) }
+        let earlier = chats[chat] ?? []
+        let history = earlier.compactMap { turn in
+            turn.answer.map { (question: turn.said, answer: $0.text) }
         }
         var turn = ChatTurn(question: question)
-        chats[chat, default: []].append(turn)
+        guard let attached = attach(pictures, to: &turn, in: chat, earlier: earlier.suffix(Tutor.historyLimit)) else { return }
+        let hasPictures = !attached.isEmpty
 
         let documents = documents(for: courseKey)
         let ids = documents.map(\.id)
@@ -157,7 +171,9 @@ extension StudyStore {
         let context = (history.suffix(2).map(\.question) + topics).joined(separator: " ")
         // The question may be in another language than the book, so the other words are always wanted.
         let tooBig = all.reduce(0) { $0 + $1.text.count } > Tutor.chatLimit
-        let extra = tooBig ? await local.searchWords(question) : ""
+        var extra = tooBig ? await local.searchWords(question) : ""
+        // A picture often says more about the subject than the words sent with it.
+        if tooBig, hasPictures { extra += " " + (await ChatPictures.words(in: attached)) }
         var selection = Tutor.chatSelection(from: all, question: question, extra: extra, context: context)
         var note: String?
         var fromTypedBook = false
@@ -198,12 +214,13 @@ extension StudyStore {
             var answer: TutorAnswer
             while true {
                 try Task.checkCancellation()
-                let said = note ?? Tutor.fallbackNote(mayAsk: mayAsk)
+                let said = (note ?? Tutor.fallbackNote(mayAsk: mayAsk)) + (hasPictures ? "\n\n" + Tutor.pictureNote : "")
                 let prompt = Tutor.prompt(question: question, history: history, pages: selection.text, documents: ids,
                                           totalPages: all.count, topics: topics, note: said)
                 let images = selection.images.map { (file: file(for: $0.documentID), page: $0) }
                 imageCount = images.count
-                let reply = try await self.ask(await Self.blocks(prompt: prompt, images: images, documents: ids),
+                let reply = try await self.ask(await Self.blocks(prompt: prompt, images: images, documents: ids)
+                                                   + ChatPictures.blocks(attached, new: !pictures.isEmpty),
                                                Tutor.system + Persona.rules(), model)
                 answer = Tutor.answer(from: reply, pages: selection.text, documents: ids)
                 guard !answer.found, mayAsk, !answer.search.isEmpty else { break }
@@ -226,7 +243,8 @@ extension StudyStore {
             turn.sentImages = imageCount
             answer.fromTypedBook = fromTypedBook
             try Task.checkCancellation()
-            if !answer.found, answer.relevant, note == nil, webSearchAllowed() {
+            // The web gets only the words, which say too little when the question is about a picture.
+            if !answer.found, answer.relevant, note == nil, !hasPictures, webSearchAllowed() {
                 do {
                     let asked = "Course: \(courseName.isEmpty ? "university course" : courseName)\nQuestion: \(question)"
                     let web = try await searchWeb(asked, Self.webSystem, model)
@@ -241,6 +259,18 @@ extension StudyStore {
             turn.error = Self.describe(error)
         }
         show(turn, in: chat)
+    }
+
+    /// Puts the message in the chat with its pictures. Returns the ones to send, or nil when they could not be saved.
+    private func attach(_ pictures: [Data], to turn: inout ChatTurn, in chat: String,
+                        earlier: ArraySlice<ChatTurn>) -> [Data]? {
+        do {
+            turn.pictures = try savePictures(pictures)
+        } catch {
+            turn.error = String(localized: "Bilden kunde inte sparas.")
+        }
+        chats[chat, default: []].append(turn)
+        return turn.error == nil ? picturesToSend(turn.pictures, earlier: earlier) : nil
     }
 
     /// Switches guided learning on and lets Snø start.
@@ -264,7 +294,7 @@ extension StudyStore {
     }
 
     func guide(_ message: String, courseKey: String, model: ClaudeModel, resistance: Resistance, topic: String,
-               chat: String? = nil, repeating: Bool = false) async {
+               chat: String? = nil, repeating: Bool = false, pictures: [Data] = []) async {
         let chat = chat ?? courseKey
         guard var state = guides[chat] else { return }
         let command = GuideState.command(in: message)
@@ -273,17 +303,18 @@ extension StudyStore {
             guides[chat] = state
         }
         let earlier = (chats[chat] ?? []).dropFirst(state.start)
-        let history = earlier.compactMap { turn in turn.answer.map { (question: turn.question, answer: $0.text) } }
+        let history = earlier.compactMap { turn in turn.answer.map { (question: turn.said, answer: $0.text) } }
         var turn = ChatTurn(question: message, guided: true)
-        chats[chat, default: []].append(turn)
+        guard let attached = attach(pictures, to: &turn, in: chat, earlier: earlier.suffix(Guide.historyLimit)) else { return }
 
         let all = allPages(documents(for: courseKey))
         // The pages follow the topic, not the latest reply, which is often only a number or a few words.
         var focus = topic
-        if focus.isEmpty { focus = (history.map(\.question) + [message]).first { $0.count > 20 && !$0.hasPrefix("/") } ?? "" }
+        if focus.isEmpty { focus = (earlier.filter { $0.answer != nil }.map(\.question) + [message]).first { $0.count > 20 && !$0.hasPrefix("/") } ?? "" }
         if focus.isEmpty { focus = topicNames(for: courseKey).joined(separator: " ") }
         let tooBig = all.reduce(0) { $0 + $1.text.count } > Guide.materialLimit
-        let extra = tooBig ? await local.searchWords(focus) : ""
+        var extra = tooBig ? await local.searchWords(focus) : ""
+        if tooBig, !attached.isEmpty { extra += " " + (await ChatPictures.words(in: attached)) }
         let pages = Tutor.chatSelection(from: all, question: focus, extra: extra, limit: Guide.materialLimit).text
         do {
             let prompt = Guide.prompt(message: message, history: history, pages: pages, topic: topic)
@@ -302,7 +333,8 @@ extension StudyStore {
                 : done || state.recap != nil ? nil : study(courseKey).recap(beforeToday: true)
             let recap = started ?? state.recap
             if let recap { system += recap.rules }
-            let reply = Guide.reply(try await self.ask([.text(prompt)], system, model))
+            let reply = Guide.reply(try await self.ask(
+                [.text(prompt)] + ChatPictures.blocks(attached, new: !pictures.isEmpty), system, model))
             if let recap {
                 let left = (started?.length ?? state.recapLeft ?? 0) - 1
                 guides[chat]?.recap = left > 0 ? recap : nil
@@ -351,20 +383,23 @@ struct ChatView: View {
     @Environment(AppState.self) private var state
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
     @State private var question = ""
+    /// Attached to the message being written.
+    @State private var pictures: [Data] = []
+    @State private var picking = false
+    @State private var unread = false
     @State private var source: Citation?
     @State private var testing = false
     @AppStorage(Resistance.key) private var resistance = Resistance.normal
     @FocusState private var focused: Bool
 
-    private var chat: String { session?.chatKey ?? courseKey }
+    private var chat: String { state.chatKey(for: courseKey) }
     private var turns: [ChatTurn] { store.chats[chat] ?? [] }
-    private var waiting: Bool { turns.last.map { $0.answer == nil && $0.error == nil } ?? false }
+    private var waiting: Bool { store.isWaiting(chat) }
     private var model: ClaudeModel { .forTask(.chat, preferred: preferred) }
     /// The sitting under way in this course, if any.
     private var session: StudySession? { state.studySession.flatMap { $0.courseKey == courseKey ? $0 : nil } }
     private var guided: Bool { store.guides[chat] != nil }
     private var topic: String { session?.topic ?? "" }
-    private var courseName: String { state.courses.first { $0.id == courseKey }?.name ?? "" }
     @State private var confirmClear = false
 
     var body: some View {
@@ -392,7 +427,22 @@ struct ChatView: View {
                 }
                 .disabled(waiting)
             }
+            if !pictures.isEmpty {
+                PictureRow(pictures: pictures) { pictures.remove(at: $0) }
+            }
+            if unread {
+                Text("Bilden kunde inte läsas.").font(.app(11)).foregroundStyle(Paint.warning)
+            }
             HStack(spacing: 10) {
+                PillMenu {
+                    Button("Välj bild eller PDF …", systemImage: "photo") { picking = true }
+                    Button("Klistra in bild", systemImage: "doc.on.clipboard", action: paste)
+                } label: {
+                    Image(systemName: "paperclip")
+                }
+                .disabled(pictures.count >= ChatPictures.limit)
+                .help("Bifoga bilder eller PDF, högst 6 bilder eller sidor")
+                .accessibilityLabel("Bifoga bild")
                 TextField(guided ? "Ditt svar, eller /ledtråd …" : "Skriv en fråga …", text: $question, axis: .vertical)
                     .snoField()
                     .lineLimit(1...4)
@@ -406,13 +456,18 @@ struct ChatView: View {
                 }
             }
             HStack(alignment: .center, spacing: 8) {
-                Text("Relevanta sidor ur ditt material skickas till \(state.aiProvider.name). Saknas svaret kan frågan sökas på webben. Kontrollera alltid viktiga svar.")
+                Text("Relevanta sidor ur ditt material och bilder du bifogar skickas till \(state.aiProvider.name). Saknas svaret kan frågan sökas på webben. Kontrollera alltid viktiga svar.")
                     .font(.app(11)).foregroundStyle(Paint.muted)
                 Spacer(minLength: 4)
                 UsageChip(store: store, answered: turns.count { $0.answer != nil })
             }
         }
         .onAppear { focused = true }
+        .modifier(PicturePaste(active: focused, paste: paste))
+        .fileImporter(isPresented: $picking, allowedContentTypes: [.image, .pdf], allowsMultipleSelection: true) { result in
+            if case .success(let urls) = result { attach(urls) }
+        }
+        .onDrop(of: [.fileURL, .image], isTargeted: nil, perform: drop)
         .countsAsStudy(courseKey, on: question)
         // Snø starts a new level by itself and makes its plan.
         .task(id: chat) {
@@ -504,6 +559,9 @@ struct ChatView: View {
     }
 
     @ViewBuilder private func exchange(_ turn: ChatTurn) -> some View {
+        if !turn.pictures.isEmpty {
+            SentPictures(names: turn.pictures, store: store).frame(maxWidth: .infinity, alignment: .trailing)
+        }
         Text(verbatim: turn.question)
             .font(.app(13, .medium))
             .padding(12)
@@ -541,6 +599,9 @@ struct ChatView: View {
                 .font(.app(11, .medium)).foregroundStyle(Paint.warning)
         } else if answer.source == .web {
             Label("Finns inte i ditt material. Det här är hämtat från webben.", systemImage: "globe")
+                .font(.app(13, .bold))
+        } else if answer.source == .general, !turn.pictures.isEmpty {
+            Label("Bygger på din bild, inte på ditt material. Kontrollera svaret.", systemImage: "photo")
                 .font(.app(13, .bold))
         } else if answer.source == .general {
             Label("Allmänkunskap, inte ur ditt material. Kontrollera svaret.", systemImage: "lightbulb")
@@ -608,29 +669,47 @@ struct ChatView: View {
 
     private func send() {
         let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !waiting else { return }
+        guard !text.isEmpty || !pictures.isEmpty, !waiting else { return }
+        let sent = pictures
         question = ""
-        send(text)
+        pictures = []
+        send(text, pictures: sent)
     }
 
-    private func send(_ text: String) {
-        guard !waiting else { return }
-        state.studied(courseKey)
-        if guided {
-            if let chosen = GuideState.command(in: text).resistance { resistance = chosen }
-            let topic = topic
-            let chat = chat
-            store.runChat(chat) {
-                await store.guide(text, courseKey: courseKey, model: model, resistance: resistance, topic: topic, chat: chat)
-            }
-        } else {
-            let topics = session?.topics ?? []
-            let name = courseName
-            let chat = chat
-            store.runChat(chat) {
-                await store.ask(text, courseKey: courseKey, model: model, topics: topics, courseName: name, chat: chat)
+    private func send(_ text: String, pictures: [Data] = []) {
+        state.sendToChat(text, pictures: pictures, course: courseKey, store: store)
+    }
+
+    private func paste() {
+        Task { add(await ChatPictures.read(.general, room: ChatPictures.limit - pictures.count)) }
+    }
+
+    private func attach(_ files: [URL]) {
+        Task { add(await ChatPictures.read(files, room: ChatPictures.limit - pictures.count)) }
+    }
+
+    private func add(_ found: [Data]) {
+        unread = found.isEmpty && pictures.count < ChatPictures.limit
+        pictures = Array((pictures + found).prefix(ChatPictures.limit))
+        focused = true
+    }
+
+    /// Files from Finder, and pictures dragged straight from another app.
+    private func drop(_ items: [NSItemProvider]) -> Bool {
+        for item in items {
+            if item.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
+                _ = item.loadObject(ofClass: URL.self) { url, _ in
+                    guard let url else { return }
+                    Task { @MainActor in attach([url]) }
+                }
+            } else {
+                item.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
+                    let picture = data.flatMap(SolutionImages.jpeg(of:))
+                    Task { @MainActor in add([picture].compactMap { $0 }) }
+                }
             }
         }
+        return true
     }
 }
 

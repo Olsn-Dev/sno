@@ -44,7 +44,8 @@ struct RootView: View {
             Task { await state.refreshMail() }
             Task { await state.refreshTickTick() }
         }
-        .onChange(of: study.map { Set($0.documents.map(\.courseKey)) }, initial: true) { _, keys in
+        .onChange(of: study.map { Set($0.documents.map(\.courseKey)).union($0.studies.keys.filter { $0.hasPrefix("campus:") }) },
+                  initial: true) { _, keys in
             if let keys { state.setMaterialCourses(keys) }
         }
         // Not `.task(id:)`, which would cancel the fetch at the next change of page.
@@ -58,7 +59,7 @@ struct RootView: View {
         }
         .task {
             // Once an hour at the most, and the rest of the time from the last answer.
-            if let synced = state.canvas?.synced, Date.now.timeIntervalSince(synced) > 3600 { await state.syncCanvas() }
+            if let synced = state.campus?.synced, Date.now.timeIntervalSince(synced) > 3600 { await state.syncCampus() }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await state.refreshCalendar() }

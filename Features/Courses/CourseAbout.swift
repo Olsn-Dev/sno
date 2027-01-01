@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What is known about a course: its tasks, time, and what Canvas says. The course can also be removed here.
+/// What is known about a course: its tasks, time, and what Campus says. The course can also be removed here.
 struct CourseAbout: View {
     let course: Course
     @Environment(AppState.self) private var state
@@ -89,9 +89,6 @@ struct CourseAbout: View {
                     }
                 }
             }
-            } else {
-                Text("Inlämningar, betyg och anslag kommer med Canvas-kopplingen.")
-                    .font(.app(12)).foregroundStyle(Paint.muted)
             }
         }
     }

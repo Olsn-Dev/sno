@@ -55,7 +55,7 @@ enum Assistant {
         }
         lines.append("</list>")
         if calendarWithheld {
-            lines.append("The student has chosen not to share their calendar, tasks or Canvas, so nothing from them is listed. "
+            lines.append("The student has chosen not to share their calendar, tasks or assignments, so nothing from them is listed. "
                 + "That does not mean there is nothing: say that you cannot see them.")
         }
         if mailWithheld, asksAboutMail(question) {
@@ -92,7 +92,7 @@ enum Assistant {
 
 extension AppState {
     /// True when some of what Snø knows was read from a connected service.
-    var hasOwnData: Bool { usesRealCalendar || canvas != nil || tickTickConnected || isLive && !tasks.isEmpty }
+    var hasOwnData: Bool { usesRealCalendar || campus != nil || tickTickConnected || isLive && !tasks.isEmpty }
 
     /// Answered by code, at once and without using any of the limit.
     func answer(_ question: Overview.Question, study: StudyStore?, now: Date = .now) {

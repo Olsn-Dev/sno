@@ -545,22 +545,6 @@
         }
       }
     },
-    "Relevanta sidor ur ditt material skickas till %@. Saknas svaret kan frågan sökas på webben. Kontrollera alltid viktiga svar." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Relevant pages of your material are sent to %@. If the answer is missing, the question may be searched on the web. Always check important answers."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Relevanta sidor ur ditt material skickas till %@. Saknas svaret kan frågan sökas på webben. Kontrollera alltid viktiga svar."
-          }
-        }
-      }
-    },
     "Repetera" : {
       "localizations" : {
         "en" : {
@@ -1137,34 +1121,34 @@
         }
       }
     },
-    "Adressen till Studium, från webbläsaren" : {
+    "Adressen till kursplattformen, från webbläsaren" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The address of Studium, from your browser"
+            "value" : "The address of the course platform, from your browser"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adressen till Studium, från webbläsaren"
+            "value" : "Adressen till kursplattformen, från webbläsaren"
           }
         }
       }
     },
-    "Adressen verkar inte vara Canvas, så nyckeln skickades inte dit." : {
+    "Adressen känns inte igen, så nyckeln skickades inte dit." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The address doesn't look like Canvas, so the key was not sent there."
+            "value" : "The address is not recognised, so the key was not sent there."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adressen verkar inte vara Canvas, så nyckeln skickades inte dit."
+            "value" : "Adressen känns inte igen, så nyckeln skickades inte dit."
           }
         }
       }
@@ -1825,22 +1809,6 @@
         }
       }
     },
-    "Bara för eget bruk. Nyckeln ger samma åtkomst som din inloggning, så dela den aldrig. Den sparas i Nyckelhanteraren." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For your own use only. The key gives the same access as your login, so never share it. It is stored in Keychain."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bara för eget bruk. Nyckeln ger samma åtkomst som din inloggning, så dela den aldrig. Den sparas i Nyckelhanteraren."
-          }
-        }
-      }
-    },
     "Bedömning utan poäng" : {
       "localizations" : {
         "en" : {
@@ -2193,34 +2161,34 @@
         }
       }
     },
-    "Canvas (Studium)" : {
+    "Kursplattform" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Canvas (Studium)"
+            "value" : "Course platform"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Canvas (Studium)"
+            "value" : "Kursplattform"
           }
         }
       }
     },
-    "Canvas-deadline" : {
+    "Inlämning" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Canvas deadline"
+            "value" : "Hand-in"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Canvas-deadline"
+            "value" : "Inlämning"
           }
         }
       }
@@ -3057,18 +3025,18 @@
         }
       }
     },
-    "Filer i Studium" : {
+    "Filer i kursplattformen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Files in Studium"
+            "value" : "Files on the course platform"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Filer i Studium"
+            "value" : "Filer i kursplattformen"
           }
         }
       }
@@ -4017,18 +3985,18 @@
         }
       }
     },
-    "Hämta från Studium" : {
+    "Hämta från kursplattformen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fetch from Studium"
+            "value" : "Fetch from the course platform"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hämta från Studium"
+            "value" : "Hämta från kursplattformen"
           }
         }
       }
@@ -4961,22 +4929,6 @@
         }
       }
     },
-    "Inlämningar, betyg och anslag kommer med Canvas-kopplingen." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assignments, grades and announcements come with the Canvas connection."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inlämningar, betyg och anslag kommer med Canvas-kopplingen."
-          }
-        }
-      }
-    },
     "Inställningar" : {
       "localizations" : {
         "en" : {
@@ -5537,22 +5489,6 @@
         }
       }
     },
-    "Kommer snart" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coming soon"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kommer snart"
-          }
-        }
-      }
-    },
     "Konton i Mail: %lld" : {
       "localizations" : {
         "en" : {
@@ -5997,22 +5933,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kurser, filer, uppgifter, fokustid och utseende. Inga nycklar eller mejl. Filen är inte krypterad."
-          }
-        }
-      }
-    },
-    "Kurser, inlämningar, betyg, anslag och kursfiler. Snø läser bara." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Courses, assignments, grades, announcements and course files. Snø only reads."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kurser, inlämningar, betyg, anslag och kursfiler. Snø läser bara."
           }
         }
       }
@@ -6977,18 +6897,18 @@
         }
       }
     },
-    "Nyckeln gäller inte. Den kan ha gått ut eller återkallats. Skapa en ny i Studium." : {
+    "Nyckeln gäller inte. Den kan ha gått ut eller återkallats. Skapa en ny i kursplattformen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The key is not valid. It may have expired or been revoked. Create a new one in Studium."
+            "value" : "The key is not valid. It may have expired or been revoked. Create a new one on the course platform."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nyckeln gäller inte. Den kan ha gått ut eller återkallats. Skapa en ny i Studium."
+            "value" : "Nyckeln gäller inte. Den kan ha gått ut eller återkallats. Skapa en ny i kursplattformen."
           }
         }
       }
@@ -8113,18 +8033,18 @@
         }
       }
     },
-    "Skriv adressen till Studium så som den står i webbläsaren." : {
+    "Skriv adressen till kursplattformen så som den står i webbläsaren." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Type the address of Studium as it appears in your browser."
+            "value" : "Type the address of the course platform as it appears in your browser."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skriv adressen till Studium så som den står i webbläsaren."
+            "value" : "Skriv adressen till kursplattformen så som den står i webbläsaren."
           }
         }
       }
@@ -8689,50 +8609,50 @@
         }
       }
     },
-    "Studium ger inte åtkomst till det här." : {
+    "Kursplattformen ger inte åtkomst till det här." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Studium does not give access to this."
+            "value" : "The course platform does not give access to this."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Studium ger inte åtkomst till det här."
+            "value" : "Kursplattformen ger inte åtkomst till det här."
           }
         }
       }
     },
-    "Studium gick inte att nå. Det senast hämtade visas." : {
+    "Kursplattformen gick inte att nå. Det senast hämtade visas." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Studium could not be reached. The last fetched data is shown."
+            "value" : "The course platform could not be reached. The last fetched data is shown."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Studium gick inte att nå. Det senast hämtade visas."
+            "value" : "Kursplattformen gick inte att nå. Det senast hämtade visas."
           }
         }
       }
     },
-    "Studium svarade på ett oväntat sätt." : {
+    "Kursplattformen svarade på ett oväntat sätt." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Studium replied in an unexpected way."
+            "value" : "The course platform replied in an unexpected way."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Studium svarade på ett oväntat sätt."
+            "value" : "Kursplattformen svarade på ett oväntat sätt."
           }
         }
       }
@@ -16449,7 +16369,48 @@
         }
       }
     },
-    "En dag du avslutar med Klar för idag bryter inte sviten, och staplarna i notchen slår i takt." : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "A day you end with Done for today no longer breaks the streak, and the bars in the notch move to a beat."}}, "sv": {"stringUnit": {"state": "translated", "value": "En dag du avslutar med Klar för idag bryter inte sviten, och staplarna i notchen slår i takt."}}}}
+    "En dag du avslutar med Klar för idag bryter inte sviten, och staplarna i notchen slår i takt." : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "A day you end with Done for today no longer breaks the streak, and the bars in the notch move to a beat."}}, "sv": {"stringUnit": {"state": "translated", "value": "En dag du avslutar med Klar för idag bryter inte sviten, och staplarna i notchen slår i takt."}}}},
+    "Allmänkunskap": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "General knowledge"}}, "sv": {"stringUnit": {"state": "translated", "value": "Allmänkunskap"}}}},
+    "Ange kod": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Enter code"}}, "sv": {"stringUnit": {"state": "translated", "value": "Ange kod"}}}},
+    "Bara för eget bruk. Nyckeln ger samma åtkomst som din inloggning, så dela den aldrig. Den sparas i Nyckelhanteraren och skickas bara till adressen ovan.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "For your own use only. The key gives the same access as your login, so never share it. It is stored in Keychain and sent only to the address above."}}, "sv": {"stringUnit": {"state": "translated", "value": "Bara för eget bruk. Nyckeln ger samma åtkomst som din inloggning, så dela den aldrig. Den sparas i Nyckelhanteraren och skickas bara till adressen ovan."}}}},
+    "Bara med din egen nyckel och ditt eget konto. Kortet finns under Integrationer.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Only with your own key and your own account. The card is under Integrations."}}, "sv": {"stringUnit": {"state": "translated", "value": "Bara med din egen nyckel och ditt eget konto. Kortet finns under Integrationer."}}}},
+    "Bifoga bild": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Attach picture"}}, "sv": {"stringUnit": {"state": "translated", "value": "Bifoga bild"}}}},
+    "Bifoga bild eller PDF": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Attach picture or PDF"}}, "sv": {"stringUnit": {"state": "translated", "value": "Bifoga bild eller PDF"}}}},
+    "Bifoga bilder eller PDF, högst 6 bilder eller sidor": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Attach pictures or a PDF, at most 6 pictures or pages"}}, "sv": {"stringUnit": {"state": "translated", "value": "Bifoga bilder eller PDF, högst 6 bilder eller sidor"}}}},
+    "Bifogad bild": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Attached picture"}}, "sv": {"stringUnit": {"state": "translated", "value": "Bifogad bild"}}}},
+    "Bilden kunde inte sparas.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The picture could not be saved."}}, "sv": {"stringUnit": {"state": "translated", "value": "Bilden kunde inte sparas."}}}},
+    "Bygger på din bild": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Based on your picture"}}, "sv": {"stringUnit": {"state": "translated", "value": "Bygger på din bild"}}}},
+    "Bygger på din bild, inte på ditt material. Kontrollera svaret.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Based on your picture, not on your material. Check the answer."}}, "sv": {"stringUnit": {"state": "translated", "value": "Bygger på din bild, inte på ditt material. Kontrollera svaret."}}}},
+    "Byt kurs": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Change course"}}, "sv": {"stringUnit": {"state": "translated", "value": "Byt kurs"}}}},
+    "Kursplattform för eget bruk": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Course platform for your own use"}}, "sv": {"stringUnit": {"state": "translated", "value": "Kursplattform för eget bruk"}}}},
+    "Egen kurs i Snø": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Its own course in Snø"}}, "sv": {"stringUnit": {"state": "translated", "value": "Egen kurs i Snø"}}}},
+    "Från webben": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "From the web"}}, "sv": {"stringUnit": {"state": "translated", "value": "Från webben"}}}},
+    "Klistra in bild": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Paste picture"}}, "sv": {"stringUnit": {"state": "translated", "value": "Klistra in bild"}}}},
+    "Koden gäller inte.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The code is not valid."}}, "sv": {"stringUnit": {"state": "translated", "value": "Koden gäller inte."}}}},
+    "Koppla från kursplattformen?": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Disconnect the course platform?"}}, "sv": {"stringUnit": {"state": "translated", "value": "Koppla från kursplattformen?"}}}},
+    "Kurser, inlämningar, betyg och anslag. Snø läser bara.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Courses, assignments, grades and announcements. Snø only reads."}}, "sv": {"stringUnit": {"state": "translated", "value": "Kurser, inlämningar, betyg och anslag. Snø läser bara."}}}},
+    "Lägg till en kurs först, så har den en chatt.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Add a course first, and it will have a chat."}}, "sv": {"stringUnit": {"state": "translated", "value": "Lägg till en kurs först, så har den en chatt."}}}},
+    "Lås": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Lock"}}, "sv": {"stringUnit": {"state": "translated", "value": "Lås"}}}},
+    "Lås upp": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Unlock"}}, "sv": {"stringUnit": {"state": "translated", "value": "Lås upp"}}}},
+    "Nyckeln och det som hämtats tas bort från den här datorn. Dina egna kurser och ditt material är kvar.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The key and what was fetched are removed from this computer. Your own courses and your material stay."}}, "sv": {"stringUnit": {"state": "translated", "value": "Nyckeln och det som hämtats tas bort från den här datorn. Dina egna kurser och ditt material är kvar."}}}},
+    "Nyckeln är borttagen från datorn men gäller fortfarande i kursplattformen. Ta bort den där också, under Konto och Inställningar.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The key is removed from this computer but still works on the course platform. Remove it there too, under Account and Settings."}}, "sv": {"stringUnit": {"state": "translated", "value": "Nyckeln är borttagen från datorn men gäller fortfarande i kursplattformen. Ta bort den där också, under Konto och Inställningar."}}}},
+    "Relevanta sidor ur ditt material och bilder du bifogar skickas till %@. Saknas svaret kan frågan sökas på webben. Kontrollera alltid viktiga svar.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Relevant pages of your material and pictures you attach are sent to %@. If the answer is missing, the question may be searched on the web. Always check important answers."}}, "sv": {"stringUnit": {"state": "translated", "value": "Relevanta sidor ur ditt material och bilder du bifogar skickas till %@. Saknas svaret kan frågan sökas på webben. Kontrollera alltid viktiga svar."}}}},
+    "Skriv något om du vill …": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Add a message if you like …"}}, "sv": {"stringUnit": {"state": "translated", "value": "Skriv något om du vill …"}}}},
+    "Stäng av kursplattformen?": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Turn off the course platform?"}}, "sv": {"stringUnit": {"state": "translated", "value": "Stäng av kursplattformen?"}}}},
+    "Stäng av och ta bort": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Turn off and remove"}}, "sv": {"stringUnit": {"state": "translated", "value": "Stäng av och ta bort"}}}},
+    "Ta bort bilden": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Remove the picture"}}, "sv": {"stringUnit": {"state": "translated", "value": "Ta bort bilden"}}}},
+    "Ta skärmbild": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Take screenshot"}}, "sv": {"stringUnit": {"state": "translated", "value": "Ta skärmbild"}}}},
+    "Till chatten": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "To the chat"}}, "sv": {"stringUnit": {"state": "translated", "value": "Till chatten"}}}},
+    "Titta på bilden.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Look at the picture."}}, "sv": {"stringUnit": {"state": "translated", "value": "Titta på bilden."}}}},
+    "Utvecklarfunktioner": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Developer features"}}, "sv": {"stringUnit": {"state": "translated", "value": "Utvecklarfunktioner"}}}},
+    "Visa inte": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Don't show"}}, "sv": {"stringUnit": {"state": "translated", "value": "Visa inte"}}}},
+    "Visas i %@": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Shown in %@"}}, "sv": {"stringUnit": {"state": "translated", "value": "Visas i %@"}}}},
+    "Visas inte": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Not shown"}}, "sv": {"stringUnit": {"state": "translated", "value": "Visas inte"}}}},
+    "Välj bild eller PDF …": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Choose picture or PDF …"}}, "sv": {"stringUnit": {"state": "translated", "value": "Välj bild eller PDF …"}}}},
+    "Välj var varje kurs ska visas. I en egen kurs behåller du material, chattar och plan.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Choose where each course is shown. In a course of your own you keep its material, chats and plan."}}, "sv": {"stringUnit": {"state": "translated", "value": "Välj var varje kurs ska visas. I en egen kurs behåller du material, chattar och plan."}}}},
+    "Öppna bilden": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Open the picture"}}, "sv": {"stringUnit": {"state": "translated", "value": "Öppna bilden"}}}},
+    "Öppna chatten": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Open the chat"}}, "sv": {"stringUnit": {"state": "translated", "value": "Öppna chatten"}}}},
+    "Skicka bilder och PDF i chatten, även från notchen med Till chatten.": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Send pictures and PDFs in the chat, also from the notch with To the chat."}}, "sv": {"stringUnit": {"state": "translated", "value": "Skicka bilder och PDF i chatten, även från notchen med Till chatten."}}}}
   },
   "version" : "1.0"
 }

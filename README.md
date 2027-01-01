@@ -29,15 +29,15 @@ that answers from your own course material. The app speaks English and Swedish a
 | **Tasks** | Type "CAD due Thursday" and the date is read. Import courses and tasks from a screenshot, get suggestions from your schedule and sync with TickTick. |
 | **Schedule** | Your schedule from Apple Calendar, read only. Click an event to see more. |
 | **Email** | The inboxes of Apple Mail, read only. Promotions are set aside, and Calm shows only what seems to need you. |
-| **Courses** | Each course collects its tasks and files, and Snø leads you through setting it up. Chat about your course material with sources, guided learning where Snø asks and you work it out, exam analysis and an exam readiness meter, step by step grading, mock exams and flashcards, also made from what you got wrong. |
+| **Courses** | Each course collects its tasks and files, and Snø leads you through setting it up. Chat about your course material with sources, send pictures of a task or your own attempt, guided learning where Snø asks and you work it out, exam analysis and an exam readiness meter, step by step grading, mock exams and flashcards, also made from what you got wrong. |
 | **Study path** | A level for each topic, in the order you choose: from the basics, easy to hard, straight to the exam or your own. Each level has a few short steps and a final test with one to five stars per answer. A plan up to exam day follows your pace. |
 | **Streak and rank** | One cleared level a day keeps the streak, and one missed day a week is forgiven. The same days raise your rank. |
 | **Snø** | Ask the mascot from any page (⌘J). Pick its look, voice and personality. |
-| **Snø in the notch** | Off until you turn it on. A menu at the top of the screen: scan a task or add a course by marking part of the screen, ask about what you see, a quick flashcard, drop a file into a course and see what Spotify or Music is playing. |
+| **Snø in the notch** | Off until you turn it on. A menu at the top of the screen: scan a task or add a course by marking part of the screen, ask about what you see, send a screenshot or a file to the course chat, a quick flashcard, drop a file into a course and see what Spotify or Music is playing. |
 
 ![The tasks page with overdue, today's and upcoming tasks. Demo data.](docs/tasks.png)
 
-A Canvas connection is built but switched off ("coming soon"). An email client of its own is an idea for later. See the [roadmap](ROADMAP.md).
+An email client of its own is an idea for later. See the [roadmap](ROADMAP.md).
 
 ## Download
 
@@ -135,7 +135,7 @@ app. Add `-configuration Release` to build the real one.
 | `App/` | Launch, state, models and the window shell |
 | `Design/` | Theme, background and reusable components |
 | `Features/` | One folder per page |
-| `Integrations/` | Canvas, TickTick and Mail |
+| `Integrations/` | Calendar, Mail and TickTick |
 | `Persistence/` | Storage of courses and tasks |
 | `StudyKit/` | The study tutor and the reading of text and screenshots |
 | `Tests/` | Swift Testing |

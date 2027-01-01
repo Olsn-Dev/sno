@@ -19,7 +19,7 @@ import Testing
             TaskItem(title: "Långt bort", due: date(30, 9)),
         ]
         state.events = [EventItem(title: "Inlämning: värmepumpsrapport", location: "Studium", start: date(3, 16),
-                                  end: date(3, 17), source: .canvas)]
+                                  end: date(3, 17), source: .campus)]
         state.mails = [MailThread(sender: "Karin", subject: "Rapporten", messages: ["HEMLIGT INNEHÅLL"], date: date(0, 8), unread: true)]
     }
 
@@ -42,7 +42,7 @@ import Testing
 
     @Test func onlyAClearDoubleInTheCalendarIsHidden() {
         func event(_ title: String, _ day: Int) -> EventItem {
-            EventItem(title: title, location: "Studium", start: date(day, 16), end: date(day, 17), source: .canvas)
+            EventItem(title: title, location: "Studium", start: date(day, 16), end: date(day, 17), source: .campus)
         }
         state.events = [event("Inlämning: värmepumpsrapport", 3), event("Inlämning: annan sak", 3),
                         event("Inlämning: värmepumpsrapport", 6)]

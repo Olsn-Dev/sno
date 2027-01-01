@@ -3,7 +3,7 @@ import SwiftData
 
 @Model
 final class CourseRecord {
-    /// Stable identity: "demo:<code>", "local:<uuid>" and later "canvas:<id>".
+    /// Stable identity: "demo:<code>", "local:<uuid>" and later "campus:<id>".
     @Attribute(.unique) var key: String
     var name: String
     var code: String
