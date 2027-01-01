@@ -70,7 +70,7 @@ enum TaskSection: CaseIterable {
     }
 }
 
-enum EventSource: CaseIterable { case timeEdit, appleCalendar, campus }
+enum EventSource: CaseIterable { case timeEdit, appleCalendar, feed }
 
 struct EventItem: Identifiable {
     var id = UUID().uuidString
@@ -85,6 +85,8 @@ struct EventItem: Identifiable {
     /// Shown in the event's details. Never sent anywhere.
     var notes = ""
     var calendarName = ""
+    /// Set when it is the last time to hand something in, and not something to go to.
+    var deadline: Date?
 }
 
 struct MailThread: Identifiable {

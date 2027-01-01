@@ -92,7 +92,7 @@ enum Assistant {
 
 extension AppState {
     /// True when some of what Snø knows was read from a connected service.
-    var hasOwnData: Bool { usesRealCalendar || campus != nil || tickTickConnected || isLive && !tasks.isEmpty }
+    var hasOwnData: Bool { usesRealCalendar || feed != nil || tickTickConnected || isLive && !tasks.isEmpty }
 
     /// Answered by code, at once and without using any of the limit.
     func answer(_ question: Overview.Question, study: StudyStore?, now: Date = .now) {

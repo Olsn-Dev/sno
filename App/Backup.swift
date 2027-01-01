@@ -19,7 +19,7 @@ struct Backup {
     static let format = 1
     static let settingKeys = ["theme", "zoom", "aura", "reducedMotion", "calendarHeight", "calendarColors", "calendarRoles",
                               "cladeModel", "badges", "tutorialSeen", "focusMethod", "focusOwn", "ownTasks",
-                              "dismissedCourses", "keptCourses"]
+                              "keptCourses"]
     private static let stores = ["Courses.store", "Study/Study.store"]
     private static let plain = ["tasks.json", "focus.json", "Study/Files"]
     private var files: FileManager { .default }

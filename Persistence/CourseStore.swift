@@ -3,7 +3,7 @@ import SwiftData
 
 @Model
 final class CourseRecord {
-    /// Stable identity: "demo:<code>", "local:<uuid>" and later "campus:<id>".
+    /// Stable identity: "demo:<code>" or "local:<uuid>".
     @Attribute(.unique) var key: String
     var name: String
     var code: String
@@ -84,17 +84,6 @@ final class CourseStore {
                                     code: code.trimmingCharacters(in: .whitespacesAndNewlines)))
         save()
         return key
-    }
-
-    /// A course from a service. An existing one is updated, never removed, since uploaded material hangs on the key.
-    func addSynced(key: String, name: String, code: String) {
-        if let record = records().first(where: { $0.key == key }) {
-            record.name = name
-            record.code = code
-        } else {
-            context.insert(CourseRecord(key: key, name: name, code: code))
-        }
-        save()
     }
 
     func delete(_ key: String) {

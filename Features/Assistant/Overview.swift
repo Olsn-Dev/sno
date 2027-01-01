@@ -13,7 +13,7 @@ struct OverviewItem: Identifiable, Equatable, Sendable {
     var date: Date?
     var overdue = false
     var allDay = false
-    /// Read from the student's own calendar or Campus.
+    /// Read from the student's own calendar, tasks or calendar link.
     var fromCalendar = false
     /// Read from the student's own mail.
     var fromMail = false
@@ -55,8 +55,7 @@ enum Overview {
                 guard assignment.status == .notStarted, assignment.due < end else { continue }
                 items.append(OverviewItem(id: "a\(items.count)", kind: .assignment, title: assignment.title,
                                           detail: course.name, date: assignment.due, overdue: assignment.due < now,
-                                          // Also in a course of the student's own, when Campus is shown in it.
-                                          fromCalendar: state.campus != nil))
+                                          fromCalendar: state.isLive))
             }
         }
         // Exams are listed once each, however far ahead, with the time the schedule gives.
@@ -68,18 +67,21 @@ enum Overview {
             guard examDays.insert(examDay(course?.id ?? exam.title, exam.start)).inserted else { continue }
             items.append(OverviewItem(id: "x\(items.count)", kind: .exam, title: exam.title,
                                       detail: course?.name ?? exam.location, date: exam.start, allDay: exam.allDay,
-                                      fromCalendar: state.usesRealCalendar))
+                                      fromCalendar: state.usesRealCalendar || state.feed != nil))
         }
         let listed = Set(exams.map(\.id))
         for event in state.events where event.end >= now && event.start < end && !listed.contains(event.id) {
             // A deadline also shown in the calendar is listed once, as the assignment. When unsure both are shown,
             // since a double is harmless and a hidden deadline is not.
-            if event.source == .campus, deadlines.contains(where: {
+            if event.source == .feed, deadlines.contains(where: {
                 calendar.isDate($0.due, inSameDayAs: event.start) && !stems($0.title).isDisjoint(with: stems(event.title))
             }) { continue }
-            items.append(OverviewItem(id: "e\(items.count)", kind: .event, title: event.title, detail: event.location,
-                                      date: max(event.start, today), allDay: event.allDay,
-                                      fromCalendar: event.source == .campus ? state.campus != nil : state.usesRealCalendar))
+            // A deadline counts as an assignment, so that it is reminded of. Whether it is handed in is not known, and
+            // so one that has passed is not called late.
+            items.append(OverviewItem(id: "e\(items.count)", kind: event.deadline == nil ? .event : .assignment,
+                                      title: event.title, detail: event.location,
+                                      date: event.deadline ?? max(event.start, today), allDay: event.allDay,
+                                      fromCalendar: state.usesRealCalendar || state.feed != nil))
         }
         for mail in state.mails where mail.unread && !mail.archived && !mail.isAd {
             items.append(OverviewItem(id: "m\(items.count)", kind: .mail, title: mail.subject, detail: mail.sender,

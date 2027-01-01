@@ -25,6 +25,7 @@ The chat of each course is saved on your Mac, in Snø's own folder, until you st
 | Claude | What you write, course names, levels per day and left, exam dates and free weekdays | Only when you use **Tell Snø** on the dashboard |
 | Claude | The part of the screen you marked and what you write about it | Only when you send a question from the notch |
 | Claude | Email subjects | Only if you ask about email and have said yes |
+| The server of your calendar link | A request for the calendar | Only if you have connected a course calendar: once an hour while Snø is open, and when you press Sync now |
 | TickTick | New and checked off tasks | Only if you have connected TickTick |
 | GitHub | A question whether there is a new version, and the download of it | Once at launch, and when you press Update |
 
@@ -46,6 +47,9 @@ answer is marked as coming from the web.
 ## What the app only reads
 
 - **Calendar:** the app cannot create, change or delete events. Notes are shown when you open an event and are not passed on.
+- **Course calendar:** read from the private link you paste. Whoever has the link can see your calendar, so it is stored
+  in Keychain and sent only to its own server. The events are saved on your Mac until you disconnect. Descriptions are
+  only shown to you, and the events are sent to your AI only if you have said yes.
 - **Mail:** the app does not delete, move, mark or send anything. If Mail is closed, it is started hidden in the background.
 - **Scanned pages:** PDF pages without text of their own are read with Apple's text recognition on the computer. The text
   is saved with the rest of the file, and is sent to your AI in the same way as other course material.

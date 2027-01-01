@@ -4,8 +4,6 @@ import UniformTypeIdentifiers
 /// The course's uploaded PDFs.
 struct MaterialCard: View {
     let courseKey: String
-    @State private var browsing = false
-    @Environment(AppState.self) private var state
     @Environment(StudyStore.self) private var store: StudyStore?
     @State private var picking = false
     @State private var pickedKind = MaterialKind.other
@@ -30,9 +28,6 @@ struct MaterialCard: View {
                 HStack {
                     Text("Kursmaterial").font(.app(20, .medium))
                     Spacer()
-                    if CampusFilesSheet.available, store != nil, state.campus != nil, courseKey.hasPrefix("campus:") {
-                        PillButton(title: "Hämta från kursplattformen", icon: "arrow.down.circle") { browsing = true }
-                    }
                 }
                 content
                 ForEach(problems, id: \.self) { problem in
@@ -48,9 +43,6 @@ struct MaterialCard: View {
         }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.pdf], allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { add(urls, as: pickedKind) }
-        }
-        .sheet(isPresented: $browsing) {
-            if let store { CampusFilesSheet(courseKey: courseKey, store: store).environment(state) }
         }
         .sheet(item: $reading) { document in
             PageTextSheet(document: document, pages: store?.pages(of: document.id) ?? [])

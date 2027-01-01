@@ -29,6 +29,7 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Koppla din kurskalender med en länk under Integrationer, så visas inlämningarna i Snø."),
             String(localized: "Skicka bilder och PDF i chatten, även från notchen med Till chatten."),
             String(localized: "En dag du avslutar med Klar för idag bryter inte sviten, och staplarna i notchen slår i takt."),
             String(localized: "En dag med en klarad nivå räknas nu även till rangen."),

@@ -71,15 +71,15 @@ enum MockData {
             event(t("Labb Termodynamik", "Lab: Thermodynamics"), "Ångström 4101", 2, (13, 15), (17, 0)),
             event(t("Projektmöte", "Project meeting"), t("Grupprum 3", "Group room 3"), 2, (9, 0), (10, 0), .appleCalendar),
             event(t("Räkneövning", "Exercise class"), "Ångström 2001", 3, (10, 15), (12, 0)),
-            event(t("Inlämning: quiz 4", "Hand-in: quiz 4"), t("Studium", "Course site"), 3, (15, 0), (16, 0), .campus),
+            event(t("Inlämning: quiz 4", "Hand-in: quiz 4"), t("Studium", "Course site"), 3, (15, 0), (16, 0), .feed),
             event(t("Seminarium Produktutv.", "Seminar: Product dev."), "Ångström 90101", 4, (9, 15), (11, 0)),
             event(t("Träning", "Workout"), "Campus1477", 4, (17, 0), (18, 30), .appleCalendar),
             event(t("Övningstenta", "Mock exam"), "Bergsbrunnagatan 15", 5, (10, 0), (12, 0)),
-            event(t("Inlämning 3: balkböjning", "Assignment 3: beam bending"), t("Studium", "Course site"), 5, (16, 0), (17, 0), .campus),
+            event(t("Inlämning 3: balkböjning", "Assignment 3: beam bending"), t("Studium", "Course site"), 5, (16, 0), (17, 0), .feed),
             event(t("Föreläsning Termodynamik", "Lecture: Thermodynamics"), "Ångström 101121", 7, (10, 15), (12, 0)),
             event(t("Lunch med projektgruppen", "Lunch with the project group"), "Rullan", 7, (12, 0), (13, 0), .appleCalendar),
             event(t("Lektion Reglerteknik", "Class: Control Engineering"), "Ångström 80127", 8, (8, 15), (10, 0)),
-            event(t("Inlämning: värmepumpsrapport", "Hand-in: heat pump report"), t("Studium", "Course site"), 8, (16, 0), (17, 0), .campus),
+            event(t("Inlämning: värmepumpsrapport", "Hand-in: heat pump report"), t("Studium", "Course site"), 8, (16, 0), (17, 0), .feed),
         ]
     }
 

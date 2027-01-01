@@ -129,9 +129,6 @@ struct SettingsView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .entrance(1)
-            DeveloperCard()
-                .fixedSize(horizontal: false, vertical: true)
-                .entrance(1)
             }
         }
         .confirmationDialog("Återställ demodata? Dina egna kurser behålls.", isPresented: $confirmReset) {

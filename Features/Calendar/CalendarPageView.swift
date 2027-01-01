@@ -28,7 +28,7 @@ struct EventStyle {
         switch source {
         case .timeEdit: EventStyle(fill: AnyShapeStyle(Paint.inset), text: AnyShapeStyle(Paint.ink), name: "TimeEdit")
         case .appleCalendar: EventStyle(fill: AnyShapeStyle(Paint.strong), text: AnyShapeStyle(Paint.onStrong), name: "Apple Kalender")
-        case .campus: EventStyle(fill: AnyShapeStyle(Paint.accent), text: AnyShapeStyle(Paint.onAccent), name: "Inlämning")
+        case .feed: EventStyle(fill: AnyShapeStyle(Paint.accent), text: AnyShapeStyle(Paint.onAccent), name: "Inlämning")
         }
     }
 
@@ -240,7 +240,7 @@ struct CalendarPageView: View {
                     HStack(spacing: 14) {
                         VStack(alignment: .leading) {
                             Text(verbatim: Swedish.string(event.start, .dateTime.weekday(.abbreviated)).capitalized).font(.app(13, .semibold))
-                            Text(verbatim: event.allDay ? String(localized: "heldag") : Swedish.time(event.start)).font(.app(11)).foregroundStyle(Paint.muted)
+                            Text(verbatim: event.startText).font(.app(11)).foregroundStyle(Paint.muted)
                         }
                         .frame(width: 46, alignment: .leading)
                         VStack(alignment: .leading, spacing: 2) {
@@ -262,6 +262,8 @@ struct CalendarPageView: View {
 }
 
 extension EventItem {
-    var startText: String { allDay ? String(localized: "heldag") : Swedish.time(start) }
-    var timeText: String { allDay ? String(localized: "heldag") : "\(Swedish.time(start))–\(Swedish.time(end))" }
+    var startText: String { allDay ? String(localized: "heldag") : Swedish.time(deadline ?? start) }
+    var timeText: String {
+        allDay ? String(localized: "heldag") : deadline.map(Swedish.time) ?? "\(Swedish.time(start))–\(Swedish.time(end))"
+    }
 }

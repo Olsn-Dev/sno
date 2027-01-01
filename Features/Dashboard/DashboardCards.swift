@@ -240,11 +240,15 @@ struct AccordionCard: View {
     }
 
     private var upcomingTasks: [Row] {
-        state.tasks.filter { !$0.done }.sorted(by: TaskItem.byDue).map { task in
-            let day = task.due.map { Swedish.string($0, .dateTime.day().month(.abbreviated)) }
-            return Row(title: task.title, detail: [task.tag, day].compactMap(\.self).joined(separator: " · "),
-                       badge: state.badge(for: task))
+        func day(_ date: Date) -> String { Swedish.string(date, .dateTime.day().month(.abbreviated)) }
+        let tasks = state.tasks.filter { !$0.done }.map { task in
+            (due: task.due, row: Row(title: task.title, detail: [task.tag, task.due.map(day)].compactMap(\.self).joined(separator: " · "),
+                                     badge: state.badge(for: task)))
         }
+        let deadlines = state.feedEvents.filter { $0.end > .now }.compactMap { event in
+            event.deadline.map { (due: Optional($0), row: Row(title: event.title, detail: day($0))) }
+        }
+        return (tasks + deadlines).sorted { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }.map(\.row)
     }
 
     var body: some View {
@@ -485,7 +489,7 @@ struct MailBriefCard: View {
     }
 }
 
-/// Takes the place of the submission statistics until Campus can fill them.
+/// Takes the place of the submission statistics, which only the examples have.
 struct NextEventsCard: View {
     @Environment(AppState.self) private var state
 
@@ -494,14 +498,14 @@ struct NextEventsCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Närmast").font(.app(18, .medium))
             if next.isEmpty {
-                Text(state.calendarConnected ? "Inget inbokat framöver." : "Koppla kalendern under Inställningar.")
+                Text(state.calendarConnected || state.feed != nil ? "Inget inbokat framöver." : "Koppla kalendern under Inställningar.")
                     .font(.app(12)).foregroundStyle(Paint.muted)
             }
             ForEach(next) { event in
                 HStack {
                     Text(event.title).font(.app(13, .medium)).lineLimit(1)
                     Spacer(minLength: 6)
-                    Text(verbatim: Swedish.string(event.start, .dateTime.weekday(.abbreviated).hour().minute()))
+                    Text(verbatim: event.allDay ? Swedish.string(event.start, .dateTime.weekday(.abbreviated)) : Swedish.string(event.deadline ?? event.start, .dateTime.weekday(.abbreviated).hour().minute()))
                         .font(.app(11)).foregroundStyle(Paint.muted)
                 }
             }

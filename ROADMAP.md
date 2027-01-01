@@ -6,7 +6,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 - **A new launch video** that shows the app as it looks today.
 - **Level pacing:** check that the levels, much shorter in 0.4.0, really take about 10 minutes.
-- **Smaller fixes** found while using 1.1.0 day to day.
+- **Smaller fixes** found while using 1.1.1 day to day.
 
 ## Later
 
@@ -15,6 +15,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 ## Done
 
+- **1.1.1:** the calendar of the course platform, read from its link, with hand-ins in the calendar, on the dashboard and in the reminders.
 - **1.1.0:** pictures and PDFs in the chat, and a button in the notch that sends a screenshot or a file to the chat of the course.
 - **1.0.5:** a day ended with Done for today and nothing cleared is a day off for the streak, and the music bars that do not follow the sound move to a beat.
 - **1.0.4:** the rank counts the same days as the streak.
