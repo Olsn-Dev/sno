@@ -162,6 +162,29 @@ import Testing
         #expect(!store.levelsWithoutDay(course).isEmpty)
     }
 
+    /// Found by the student in 1.2.0: the calendar said that levels were cleared when only the day was ticked off.
+    @Test func aTickedDayDoesNotClearItsLevels() throws {
+        let store = try store()
+        let course = PlanTalk.Course(key: "a", name: "Mekanik", exam: day(12))
+        store.update("a") {
+            $0.passed["a"] = now
+            $0.passed["d"] = day(-5)
+            $0.days = [StudyDayLog(date: day(-1), topics: ["D", "E"], done: true),
+                       StudyDayLog(date: day(0), topics: ["A", "B", "C"], done: true)]
+        }
+        let today = store.studyItems(course, on: day(0)).filter { $0.kind == .level }
+        #expect(today.filter { $0.status == .cleared }.map(\.title) == ["A"])
+        #expect(today.filter { $0.status == .planned }.map(\.title) == ["B", "C"])
+        // The same as the overview on the dashboard says.
+        let overview = store.todayLevels(try #require(store.today("a", exam: day(12))), exam: day(12))
+        #expect(Set(overview.filter(\.cleared).map(\.topic)) == ["A"])
+        #expect(overview.count == today.count)
+        // The day before: the repetition is done, and the level that was not cleared is missed.
+        let before = store.studyItems(course, on: day(-1))
+        #expect(before.first { $0.title == "D" }?.status == .cleared)
+        #expect(before.first { $0.title == "E" }?.status == .missed)
+    }
+
     @Test func aMovedLevelLeavesTheRestAlone() throws {
         let store = try store()
         let course = PlanTalk.Course(key: "a", name: "Mekanik", exam: day(9))

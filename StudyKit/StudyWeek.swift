@@ -44,8 +44,10 @@ extension StudyStore {
             if let log = study.days.first(where: { $0.date == day }) {
                 items = log.topics.compactMap { topic in
                     if clearedThen(topic) { return nil }
-                    // Ticked off as a whole, such as a day of repetition.
-                    if log.done { return item(.level, topic, .cleared) }
+                    // A sitting ticks off the day without clearing its levels. Only a repetition, or what the
+                    // student has ticked off, is done without a test that day.
+                    let repeated = study.passed[topic.lowercased()].map { $0 < day } ?? false
+                    if log.done, repeated || log.byHand == true { return item(.level, topic, .cleared) }
                     // Moved, let go or cleared on a later day, where it is shown instead.
                     if log.movedTo != nil || log.dropped == true || isPassed(course.key, topic)
                         || study.plan.fixed.contains(where: { $0.key > day && $0.value.contains(topic) }) { return nil }
@@ -58,7 +60,7 @@ extension StudyStore {
                     items = [item(.rehearsal, String(localized: "Generalrepetition"), planned.done ? .cleared : .planned)]
                 } else {
                     items = todayLevels(planned, exam: course.exam, now: now).filter { !$0.cleared }
-                        .map { item(.level, $0.topic, planned.done ? .cleared : .planned, isRepeat: $0.isRepeat) }
+                        .map { item(.level, $0.topic, isRepeat: $0.isRepeat) }
                 }
             }
         } else if let planned = plan(for: course.key, exam: course.exam, now: now).first(where: { $0.date == day }) {

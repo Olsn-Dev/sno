@@ -29,6 +29,7 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Pluggkalendern visar en nivå som klar först när du har klarat den."),
             String(localized: "Snø kan rita figurer och grafer i chatten. Tryck på Rita det, eller slå på det under Snø och plugg."),
             String(localized: "Pluggkalendern i Kurser visar Snøs plan, vecka för vecka eller hela vägen till tentan. Dra en nivå till en annan dag för att flytta den."),
             String(localized: "Inställningarna är sorterade i grupper, och profilen visar din rang, din pluggtid och dina kurser."),
