@@ -137,3 +137,18 @@ struct NotchExtrasTests {
         }
     }
 }
+
+@MainActor struct NotchSwayTests {
+    /// A minute of the bars' own motion, thirty pictures a second.
+    @Test func theIdleMotionStaysInRangeMovesSmoothlyAndIsNotStuckHigh() {
+        let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        let frames = (0..<1800).map { NotchBars.sway(at: start.addingTimeInterval(Double($0) / 30)) }
+        for bar in 0..<NotchSpectrum.bars {
+            let levels = frames.map { $0[bar] }
+            #expect(levels.allSatisfy { $0 >= 0 && $0 <= 1 })
+            #expect(zip(levels, levels.dropFirst()).allSatisfy { abs($0 - $1) < 0.45 })
+            #expect(levels.reduce(0, +) / Float(levels.count) < 0.55)
+            #expect(levels.max()! - levels.min()! > 0.35)
+        }
+    }
+}

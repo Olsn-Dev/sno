@@ -16448,7 +16448,8 @@
           }
         }
       }
-    }
+    },
+    "En dag du avslutar med Klar för idag bryter inte sviten, och staplarna i notchen slår i takt." : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "A day you end with Done for today no longer breaks the streak, and the bars in the notch move to a beat."}}, "sv": {"stringUnit": {"state": "translated", "value": "En dag du avslutar med Klar för idag bryter inte sviten, och staplarna i notchen slår i takt."}}}}
   },
   "version" : "1.0"
 }

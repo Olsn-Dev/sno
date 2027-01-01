@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Six thin bars that sway from the middle while music plays, in the colours of its cover. They follow the
+/// Six thin bars that beat from the middle while music plays, in the colours of its cover. They follow the
 /// sound itself only when asked to, since that takes a permission.
 struct NotchBars: View {
     let music: NotchMusic
@@ -49,15 +49,48 @@ struct NotchBars: View {
         if on { music.listen() } else { music.stopListening() }
     }
 
-    /// A soft motion of its own. Each bar mixes two slow waves, so that the pattern does not soon repeat.
+    /// How long a beat of the made-up song lasts: 96 to the minute, and so calm.
+    private static let beat = 0.625
+    /// For each bar, how hard it is struck on the eight half beats of a bar of music. From the left: the drum,
+    /// the bass, the backbeat, the tune and two cymbals.
+    private static let pattern: [[Double]] = [
+        [0.95, 0, 0.15, 0, 0.75, 0.35, 0.15, 0],
+        [0.80, 0, 0.35, 0.55, 0.65, 0, 0.40, 0.45],
+        [0.25, 0.15, 0.90, 0.20, 0.30, 0.15, 0.85, 0.30],
+        [0.55, 0.45, 0.50, 0.70, 0.40, 0.65, 0.55, 0.60],
+        [0.30, 0.60, 0.25, 0.65, 0.30, 0.60, 0.25, 0.70],
+        [0.20, 0.40, 0.15, 0.45, 0.20, 0.40, 0.15, 0.55],
+    ]
+    /// How long each bar takes to fall back. Low notes ring longer than high ones.
+    private static let fall = [0.30, 0.38, 0.26, 0.34, 0.20, 0.17]
+
+    /// A motion of its own that behaves like music: every bar is struck in time, quick up and slower down, and
+    /// no two rounds are quite alike.
     static func sway(at date: Date) -> [Float] {
         let time = date.timeIntervalSinceReferenceDate
+        let half = beat / 2
+        let now = Int((time / half).rounded(.down))
+        // The song swells and sinks over a few bars of music.
+        let swell = 0.85 + 0.15 * sin(time * 2 * .pi / (beat * 16))
         return (0..<NotchSpectrum.bars).map { bar in
-            let n = Double(bar)
-            let wave = 0.65 * sin(time * (2.3 + 0.47 * n) + n * 1.9) + 0.35 * sin(time * (3.9 - 0.31 * n) + n * 0.7)
-            // The middle bars reach higher than the outer ones.
-            let reach = 0.55 + 0.25 * sin(.pi * (n + 0.5) / Double(NotchSpectrum.bars))
-            return Float(0.12 + reach * (0.5 + 0.5 * wave))
+            var level = 0.0
+            // Earlier strikes are still ringing.
+            for step in (now - 5)...now {
+                let since = time - Double(step) * half
+                let rise = min(since / 0.09, 1)
+                let envelope = rise * rise * (3 - 2 * rise) * exp(-max(since - 0.09, 0) / fall[bar])
+                let strength = pattern[bar][((step % 8) + 8) % 8] * (0.65 + 0.35 * chance(step, bar))
+                level = max(level, strength * envelope)
+            }
+            return Float(0.1 + 0.82 * level * swell)
         }
+    }
+
+    /// A number from 0 to 1 that is always the same for the same strike.
+    private static func chance(_ step: Int, _ bar: Int) -> Double {
+        var x = UInt64(bitPattern: Int64(step &* 31 &+ bar))
+        x = (x ^ (x >> 30)) &* 0xbf58476d1ce4e5b9
+        x = (x ^ (x >> 27)) &* 0x94d049bb133111eb
+        return Double((x ^ (x >> 31)) % 1000) / 999
     }
 }

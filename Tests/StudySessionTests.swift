@@ -242,12 +242,14 @@ import Testing
             study.minutesPerDay = 45
             for n in 1...3 { study.record(topic: "T\(n)", score: 0.5) }
         }
+        let yesterday = Swedish.calendar.startOfDay(for: now.addingTimeInterval(-86_400))
+        store.update("a") { $0.goals = [yesterday] }
         store.logPlan("a", exam: exam, now: now)
         store.endDay([.init(key: "a", name: "A", exam: exam)], now: now)
         store.logPlan("a", exam: exam, now: now)
         #expect(store.today("a", exam: exam, now: now) == nil)
         #expect(store.study("a").days.first { $0.date == Swedish.calendar.startOfDay(for: now) }?.auto == true)
-        #expect(store.streak(["a"], now: now.addingTimeInterval(86_400)) == 0)
+        #expect(store.streak(["a"], now: now.addingTimeInterval(86_400)) == 1)
         #expect(store.missedDays("a", now: now.addingTimeInterval(86_400)).isEmpty)
     }
 

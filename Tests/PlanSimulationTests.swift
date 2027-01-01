@@ -223,6 +223,28 @@ import Testing
         #expect(store.streak(["a"], now: day(4)) == 2)
     }
 
+    @Test func daysEndedByHandDoNotBreakTheStreakButMissedDaysDo() throws {
+        let store = try store()
+        // A Monday, so that the days fall in one week.
+        let monday = calendar.date(from: DateComponents(year: 2027, month: 1, day: 4))!
+        func day(_ number: Int) -> Date { calendar.date(byAdding: .day, value: number, to: monday)! }
+        store.update("a") { study in
+            study.days = [StudyDayLog(date: day(0), topics: ["T"]),
+                          StudyDayLog(date: day(1), topics: ["T"], movedTo: day(5), auto: true, dropped: true, ended: true),
+                          // As the button left it before days were marked.
+                          StudyDayLog(date: day(2), topics: ["T"], movedTo: day(5), auto: true, dropped: true)]
+            study.plan.fixed[day(2)] = []
+            study.goals = [day(0)]
+        }
+        #expect(store.streak(["a"], now: day(3)) == 1)
+        // Let go after a break, or with no room for every level: still missed.
+        store.update("a") {
+            $0.days[1].ended = nil
+            $0.days[2].movedTo = nil
+        }
+        #expect(store.streak(["a"], now: day(3)) == 0)
+    }
+
     @Test func endingTheDayAlsoTakesCoursesThatASittingTickedOff() throws {
         let store = try store()
         let now = calendar.startOfDay(for: Date(timeIntervalSince1970: 1_800_000_000)).addingTimeInterval(9 * 3_600)

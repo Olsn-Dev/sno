@@ -16,6 +16,8 @@ struct StudyDayLog: Codable, Equatable, Sendable, Identifiable {
     var dropped: Bool?
     /// Ticked off by the student. A sitting also ticks a day off, and then the levels decide what was missed.
     var byHand: Bool?
+    /// Ended with "Klar för idag" with nothing cleared, which the streak counts as a day off.
+    var ended: Bool?
 }
 
 extension StudyStore {
@@ -220,9 +222,9 @@ extension StudyStore {
             changePlan(course.key, to: adjustments)
             update(course.key) {
                 $0.days.removeAll { $0.date == today }
-                // With nothing cleared the day still counts against the streak, as it would tomorrow.
+                // With nothing cleared it is a day off: the streak neither grows nor breaks.
                 $0.days.append(cleared.isEmpty && !wasDone
-                    ? StudyDayLog(date: today, topics: planned, movedTo: placed.first?.date, auto: true, dropped: true)
+                    ? StudyDayLog(date: today, topics: planned, movedTo: placed.first?.date, auto: true, dropped: true, ended: true)
                     : StudyDayLog(date: today, topics: cleared.isEmpty ? planned : cleared, done: true))
                 $0.days.sort { $0.date < $1.date }
             }

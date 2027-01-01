@@ -6,7 +6,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 - **A new launch video** that shows the app as it looks today.
 - **Level pacing:** check that the levels, much shorter in 0.4.0, really take about 10 minutes.
-- **Smaller fixes** found while using 1.0.4 day to day.
+- **Smaller fixes** found while using 1.0.5 day to day.
 
 ## Later
 
@@ -16,6 +16,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 ## Done
 
+- **1.0.5:** a day ended with Done for today and nothing cleared is a day off for the streak, and the music bars that do not follow the sound move to a beat.
 - **1.0.4:** the rank counts the same days as the streak.
 - **1.0.3:** plans and the exams of the calendar are kept once worked out, so the pages open much faster.
 - **1.0.2:** the dashboard and the courses open quickly again.

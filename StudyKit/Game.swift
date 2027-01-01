@@ -93,6 +93,10 @@ extension StudyStore {
             let cleared = (study.levelDays + study.passed.values).map { calendar.startOfDay(for: $0) }
             let met = Set(study.goals + cleared)
             for day in study.days where day.date <= today && (day.movedTo == nil || day.auto == true) && !day.topics.isEmpty {
+                // Ended with "Klar för idag" and nothing cleared: a day off. Before 1.0.5 such a day was not
+                // marked, and is known by what the button left behind.
+                if day.ended == true || day.dropped == true && day.movedTo != nil
+                    && study.plan.fixed[day.date]?.isEmpty == true && !met.contains(day.date) { continue }
                 planned[day.date] = (planned[day.date] ?? false) || met.contains(day.date)
             }
             for day in met { planned[day] = true }
