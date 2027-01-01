@@ -80,7 +80,7 @@ struct LevelMapView: View {
                     }
             }
         }
-        .sheet(isPresented: $choosing) { ApproachSheet(courseKey: courseKey, store: store, exam: exam) }
+        .sheet(isPresented: $choosing) { ApproachSheet(courseKey: courseKey, store: store, exam: exam).inOwnWindow() }
         .task(id: courseKey) {
             store.logPlan(courseKey, exam: exam)
             if store.study(courseKey).levels.isEmpty { store.saveLevels(courseKey, exam: exam) }
@@ -191,7 +191,7 @@ struct LevelMapView: View {
         }
         .accessibilityLabel(paused ? Text("\(name), pausad") : faded ? Text("\(name), dags att friska upp") : passed ? Text("\(name), klarad") : isToday ? Text("\(name), i dag") : Text(verbatim: name))
         .popover(isPresented: Binding(get: { opened == level }, set: { if !$0 { opened = nil } }), arrowEdge: .trailing) {
-            card(level, passed: passed, today: today)
+            card(level, passed: passed, today: today).inOwnWindow()
         }
     }
 

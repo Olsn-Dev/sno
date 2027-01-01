@@ -82,6 +82,10 @@ struct StudyTools: View {
                             editing = true
                         }
                     }
+                    Divider()
+                    Button("Ta bort kursen …", role: .destructive) {
+                        state.courseToDelete = state.courses.first { $0.id == courseKey }
+                    }
                 } label: {
                     Text(CladeTab.more.contains(tab) ? tab.title : "Mer")
                 }

@@ -12,7 +12,7 @@ struct PillMenu<Content: View, Label: View>: View {
         } label: {
             HStack(spacing: 7) {
                 label
-                Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
+                Image(systemName: "chevron.down").font(.icon(10, .semibold))
             }
             .font(.app(13, .medium))
             .lineLimit(1)

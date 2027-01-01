@@ -60,7 +60,7 @@ struct FocusTimerCard: View {
                     }
                     if state.focusMethod == .own {
                         CircleButton(icon: "slider.horizontal.3", label: "Ställ in tiderna", size: 40) { settingUp = true }
-                            .popover(isPresented: $settingUp) { OwnTimes() }
+                            .popover(isPresented: $settingUp) { OwnTimes().inOwnWindow() }
                     }
                 }
             }
@@ -79,7 +79,7 @@ private struct OwnTimes: View {
             Stepper("Lång paus: \(state.focusOwn.longBreak) min", value: $state.focusOwn.longBreak, in: 5...90, step: 5)
             Stepper("Pass före lång paus: \(state.focusOwn.rounds)", value: $state.focusOwn.rounds, in: 1...8)
         }
-        .font(.system(size: 12))
+        .font(.icon(12))
         .padding(14)
         .onChange(of: state.focusOwn) { state.resetFocus() }
     }

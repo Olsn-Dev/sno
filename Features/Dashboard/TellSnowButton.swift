@@ -18,7 +18,7 @@ struct TellSnowButton: View {
     var body: some View {
         if let store {
             PillButton(title: "Säg till Snø", icon: "bubble.left") { shown = true }
-                .popover(isPresented: $shown, arrowEdge: .bottom) { TellSnowView(store: store) }
+                .popover(isPresented: $shown, arrowEdge: .bottom) { TellSnowView(store: store).inOwnWindow() }
         }
     }
 }

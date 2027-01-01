@@ -39,17 +39,31 @@ struct EventStyle {
     }
 }
 
+/// The colour of a calendar. The ring shows it also where the colour is close to what is behind it.
+struct EventDot: View {
+    let fill: AnyShapeStyle
+    let size: CGFloat
+
+    var body: some View {
+        Circle().fill(fill).overlay(Circle().strokeBorder(Paint.ink.opacity(0.6)))
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
 struct EventBlock: View {
     let event: EventItem
     var compact = false
     /// Too low for two lines.
     var short = false
+    /// Lines for the title in a compact block.
+    var lines = 1
     @Environment(AppState.self) private var state
 
     var body: some View {
         let style = EventStyle.of(event)
         VStack(alignment: .leading, spacing: 1) {
-            Text(event.title).font(.app(compact || short ? 11 : 12, .semibold)).lineLimit(compact || short ? 1 : 2)
+            Text(event.title).font(.app(compact || short ? 11 : 12, .semibold)).lineLimit(short ? 1 : compact ? lines : 2)
             if !short {
                 Text(verbatim: compact ? event.startText : "\(event.timeText) · \(event.location)")
                     .font(.app(10)).opacity(0.7).lineLimit(1)
@@ -110,7 +124,7 @@ struct CalendarPageView: View {
     private func grid(_ week: [Date], _ hours: Range<Int>) -> some View {
         VStack(spacing: 10) {
             HStack {
-                Text(verbatim: Swedish.string(week[0], .dateTime.month(.wide).year()).capitalized)
+                Text(verbatim: Swedish.months(of: week))
                     .font(.app(12, .medium))
                     .padding(.horizontal, 14).padding(.vertical, 6)
                     .foregroundStyle(Paint.onAccent)
@@ -171,7 +185,7 @@ struct CalendarPageView: View {
         if state.usesRealCalendar {
             ForEach(state.calendars.filter { state.role(of: $0) != .hidden }.prefix(5)) { calendar in
                 HStack(spacing: 5) {
-                    Circle().fill(CalendarColor.Fill(color: state.color(of: calendar))).frame(width: 9, height: 9)
+                    EventDot(fill: AnyShapeStyle(CalendarColor.Fill(color: state.color(of: calendar))), size: 11)
                     Text(verbatim: calendar.title).font(.app(11)).lineLimit(1)
                 }
             }
@@ -179,7 +193,7 @@ struct CalendarPageView: View {
             ForEach(EventSource.allCases, id: \.self) { source in
                 let style = EventStyle.of(source)
                 HStack(spacing: 5) {
-                    Circle().fill(style.fill).frame(width: 9, height: 9)
+                    EventDot(fill: style.fill, size: 11)
                     Text(style.name).font(.app(11))
                 }
             }
@@ -251,7 +265,7 @@ struct CalendarPageView: View {
                             Text(event.location).font(.app(11)).foregroundStyle(Paint.muted).lineLimit(1)
                         }
                         Spacer(minLength: 0)
-                        Circle().fill(EventStyle.of(event).fill).frame(width: 12, height: 12)
+                        EventDot(fill: EventStyle.of(event).fill, size: 12)
                     }
                     .padding(12)
                     .background(Paint.inset, in: RoundedRectangle(cornerRadius: 17))

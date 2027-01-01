@@ -102,7 +102,7 @@ struct ExamAnalysisView: View {
             Text("Det här visar vad gamla tentor har innehållit, inte vad nästa tenta kommer att innehålla.")
                 .font(.app(11)).foregroundStyle(Paint.muted)
         }
-        .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)) }
+        .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)).inOwnWindow() }
     }
 
     private func topic(_ topic: ExamTopic, of total: Int) -> some View {

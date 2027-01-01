@@ -43,15 +43,16 @@ struct SettingsView: View {
         let selected = state.settingsGroup == group
         return Button { state.settingsGroup = group } label: {
             HStack(spacing: 12) {
-                Image(systemName: group.icon).font(.system(size: 16, weight: .medium)).frame(width: 26)
+                Image(systemName: group.icon).font(.icon(16, .medium)).frame(width: 26)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(group.title).font(.app(14, .semibold))
-                    Text(group.detail).font(.app(11)).opacity(0.7)
+                    Text(group.detail).font(.app(11)).opacity(0.8)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 14)
-            .frame(height: 58)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 14).padding(.vertical, 6)
+            .frame(minHeight: 58)
             .foregroundStyle(selected ? Paint.onStrong : .ink)
             .background(selected ? Paint.strong : .clear, in: RoundedRectangle(cornerRadius: 18))
             .contentShape(RoundedRectangle(cornerRadius: 18))
@@ -70,11 +71,14 @@ private struct LookCard: View {
         @Bindable var state = state
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Tema och zoom").font(.app(20, .medium))
+                Text("Tema och storlek").font(.app(20, .medium))
                 HStack {
                     ForEach(ThemeChoice.allCases) { themeButton($0) }
                 }
-                SettingRow("Zoom", "Mindre värde visar mer av tavlan") {
+                SettingRow("Textstorlek", "Bara texten. Knappar och kort behåller sin storlek.") {
+                    CapsulePicker(options: TextSize.allCases, selection: $state.textSize) { Text($0.name) }
+                }
+                SettingRow("Zoom", "Hela fönstret. Mindre värde visar mer av tavlan.") {
                     CapsulePicker(options: AppState.zoomLevels, selection: $state.zoom) {
                         Text($0, format: .percent.precision(.fractionLength(0)))
                     }

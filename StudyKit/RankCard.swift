@@ -44,7 +44,7 @@ struct RankCard: View {
                     medal(rank, days: days)
                     VStack(alignment: .leading, spacing: 0) {
                         Text("Din rang").font(.app(11)).opacity(0.8)
-                        Text(verbatim: rank.name).font(.app(18, .medium))
+                        Text(verbatim: rank.name).font(.app(18, .medium)).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     Spacer(minLength: 4)
                     if streak > 0 {

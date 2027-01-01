@@ -359,7 +359,7 @@ struct TodayStudyRows: View {
                     Button { state.beginLevel(level.topic, course: item.courseKey) } label: {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Image(systemName: level.cleared ? "checkmark.circle.fill" : "circle")
-                                .font(.system(size: 11))
+                                .font(.icon(11))
                                 .foregroundStyle(level.cleared ? Paint.accent : Paint.muted)
                             Text(level.isRepeat ? "Repetera nivå \(level.number): \(level.topic)" : "Nivå \(level.number): \(level.topic)")
                                 .font(.app(11)).multilineTextAlignment(.leading).lineLimit(2)

@@ -477,7 +477,7 @@ private struct CoursePlanCard: View {
             VStack(alignment: .leading, spacing: 5) {
                 ForEach(items) { item in
                     HStack(alignment: .firstTextBaseline, spacing: 7) {
-                        Image(systemName: icon(item)).font(.system(size: 10, weight: .semibold))
+                        Image(systemName: icon(item)).font(.icon(10, .semibold))
                             .foregroundStyle(item.kind == .exam ? Paint.warning : .accentInk)
                             .frame(width: 14)
                         Text(verbatim: item.title).font(.app(13, item.kind == .level ? .regular : .semibold))

@@ -16,7 +16,7 @@ struct StudyLoadCard: View {
                     CircleButton(icon: "arrow.up.right", label: "Öppna kalendern", size: 34) { state.page = .calendar }
                 }
                 HStack(spacing: 10) {
-                    Text("\(Hours.text(hours.reduce(0, +), whole: wholeHours)) h").font(.app(36, .light))
+                    Text("\(Hours.text(hours.reduce(0, +), whole: wholeHours)) h").font(.app(36, .light)).fixedSize()
                     Text(state.countsLessons ? "schemalagt\nden här veckan" : "bokat\nden här veckan").font(.app(12)).foregroundStyle(Paint.muted)
                 }
                 StudyTimeButton()
@@ -50,7 +50,7 @@ private struct StudyTimeButton: View {
             HStack(spacing: 6) {
                 Image(systemName: "timer")
                 Text("Pluggat den här veckan: \(FocusTimeLine.text(state.studyWeek()))")
-                Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold))
+                Image(systemName: "chevron.right").font(.icon(9, .semibold))
             }
             .font(.app(12, .medium))
             .lineLimit(1)
@@ -84,6 +84,7 @@ private struct StudyTimeButton: View {
                 }
             }
             .padding(14)
+            .inOwnWindow()
             .foregroundStyle(Paint.ink)
             .background(Paint.panel)
         }
@@ -125,9 +126,9 @@ struct StatusSplitCard: View {
                          @ViewBuilder fill: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(share, format: .percent.precision(.fractionLength(0))).font(.app(11)).foregroundStyle(Paint.ink)
-            Text(title).font(.app(12, .medium)).lineLimit(1)
+            Text(title).font(.app(12, .medium)).lineLimit(1).minimumScaleFactor(0.75)
                 .foregroundStyle(text)
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
                 .background(fill())
                 .clipShape(RoundedRectangle(cornerRadius: 14))
@@ -178,14 +179,14 @@ struct TodayTasksCard: View {
                             HStack(spacing: 12) {
                                 EmblemView(badge: state.badge(for: task), size: 40)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(task.title).font(.app(13, .medium)).strikethrough(task.done).lineLimit(1)
+                                    Text(task.title).font(.app(13, .medium)).strikethrough(task.done).lineLimit(2)
                                     Text(verbatim: [when(task), task.tag].compactMap(\.self).joined(separator: " · "))
                                         .font(.app(11)).opacity(0.5)
                                 }
                                 Spacer(minLength: 4)
                                 CheckCircle(done: task.done, onDark: true) { state.toggleTask(task.id) }
                             }
-                            .frame(height: 52)
+                            .frame(minHeight: 52)
                             .opacity(task.done ? 0.6 : 1)
                         }
                     }
@@ -323,7 +324,7 @@ struct AccordionCard: View {
                         .font(.app(11, .semibold)).foregroundStyle(Paint.muted)
                         .accessibilityLabel(Text("\(goal.cleared) av \(goal.all) nivåer i dag"))
                 }
-                Image(systemName: open == section ? "chevron.up" : "chevron.down").font(.system(size: 11))
+                Image(systemName: open == section ? "chevron.up" : "chevron.down").font(.icon(11))
             }
             .frame(height: 30)
             .contentShape(Rectangle())
@@ -390,12 +391,27 @@ struct MiniWeekCard: View {
         }
     }
 
-    private func header(_ monday: Date, month: Date.FormatStyle.Symbol.Month?) -> some View {
+    private func days(_ week: [Date], lines: Int) -> some View {
+        HStack(alignment: .top, spacing: 6) {
+            ForEach(week, id: \.self) { day in
+                VStack(spacing: 6) {
+                    DayHeader(day: day)
+                    ForEach(state.events(on: day).prefix(3)) { event in
+                        EventBlock(event: event, compact: true, lines: lines).frame(height: lines == 1 ? 52 : 70)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private func header(_ month: String?) -> some View {
         HStack(spacing: 6) {
             PillButton(title: "Förra veckan") { turn(-1) }
             Spacer(minLength: 4)
             if let month {
-                Text(verbatim: Swedish.string(monday, .dateTime.month(month).year()).capitalized)
+                Text(verbatim: month)
                     .font(.app(15, .medium)).fixedSize()
                 Spacer(minLength: 4)
             }
@@ -411,22 +427,15 @@ struct MiniWeekCard: View {
             VStack(spacing: 12) {
                 // In a narrow card the month is written shorter, and makes way last.
                 ViewThatFits(in: .horizontal) {
-                    header(week[0], month: .wide)
-                    header(week[0], month: .abbreviated)
-                    header(week[0], month: nil)
+                    header(Swedish.months(of: week))
+                    header(Swedish.months(of: week, short: true))
+                    header(nil)
                 }
                 ZStack {
-                HStack(alignment: .top, spacing: 6) {
-                    ForEach(week, id: \.self) { day in
-                        VStack(spacing: 6) {
-                            DayHeader(day: day)
-                            ForEach(state.events(on: day).prefix(3)) { event in
-                                EventBlock(event: event, compact: true).frame(height: 52)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
+                // Titles get two lines when the card is high enough for them.
+                ViewThatFits(in: .vertical) {
+                    days(week, lines: 2)
+                    days(week, lines: 1)
                 }
                 .id(offset).transition(.week(direction))
                 }

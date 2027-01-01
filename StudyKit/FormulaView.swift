@@ -12,11 +12,12 @@ extension VerticalAlignment {
 /// A formula on its own line. Falls back to the source text when it cannot be drawn.
 struct FormulaView: View {
     let source: String
+    @Environment(\.textScale) private var scale
 
     var body: some View {
         if let node = MathMarkup.parse(source) {
             ScrollView(.horizontal) {
-                MathNodeView(node: node, size: 17)
+                MathNodeView(node: node, size: 17 * scale.drawing)
                     .fixedSize()
                     .padding(.vertical, 6)
             }
@@ -24,7 +25,7 @@ struct FormulaView: View {
             .accessibilityElement()
             .accessibilityLabel(Text(verbatim: node.linear))
         } else {
-            Text(verbatim: source).font(.system(size: 13, design: .monospaced)).textSelection(.enabled)
+            Text(verbatim: source).font(.code(13)).textSelection(.enabled)
         }
     }
 }

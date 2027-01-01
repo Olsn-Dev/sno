@@ -18,7 +18,7 @@ private struct AppleMailCard: View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 14) {
-                    Image(systemName: "envelope").font(.system(size: 20))
+                    Image(systemName: "envelope").font(.icon(20))
                         .foregroundStyle(Paint.accentOnStrong)
                         .frame(width: 50, height: 50)
                         .background(Paint.strong, in: RoundedRectangle(cornerRadius: 15))
@@ -65,7 +65,7 @@ private struct AppleCalendarCard: View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 14) {
-                    Image(systemName: "calendar").font(.system(size: 20))
+                    Image(systemName: "calendar").font(.icon(20))
                         .foregroundStyle(Paint.accentOnStrong)
                         .frame(width: 50, height: 50)
                         .background(Paint.strong, in: RoundedRectangle(cornerRadius: 15))
@@ -135,7 +135,7 @@ private struct CalendarColorMenu: View {
                 if let selected { swatch(selected) }
                 Text(verbatim: selected?.name ?? String(localized: "Välj färg")).font(.app(13, .medium))
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
+                Image(systemName: "chevron.down").font(.icon(10, .semibold))
             }
             .padding(.horizontal, 14).frame(width: 160, height: 34)
             .background(Paint.inset, in: Capsule())
@@ -155,7 +155,7 @@ private struct CalendarColorMenu: View {
                             swatch(color)
                             Text(verbatim: color.name).font(.app(13))
                             Spacer()
-                            if color == selected { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)) }
+                            if color == selected { Image(systemName: "checkmark").font(.icon(11, .bold)) }
                         }
                         .padding(.horizontal, 10).frame(height: 30)
                         .contentShape(Rectangle())
@@ -163,7 +163,7 @@ private struct CalendarColorMenu: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(8).frame(width: 180)
+            .padding(8).frame(width: 190).inOwnWindow()
         }
     }
 

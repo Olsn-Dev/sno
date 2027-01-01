@@ -289,3 +289,63 @@ import Testing
             .components(separatedBy: "Earlier question:").count - 1 == 2)
     }
 }
+
+@Suite struct TextScaleTests {
+    /// The window is drawn at 80 percent, and Apple's least size for text on a Mac is 10 points.
+    @Test func noTextInTheWindowIsTooSmall() {
+        for size in TextSize.allCases {
+            let scale = TextScale(ground: .canvas, size: size)
+            for points in 10...48 { #expect(scale.points(CGFloat(points)) * 0.8 >= 10) }
+            #expect(scale.points(13) * 0.8 >= 12.8)
+        }
+    }
+
+    @Test func largerStaysLarger() {
+        for ground in [TextScale.Ground.canvas, .window, .fixed] {
+            let sizes = (10...48).map { TextScale(ground: ground).points(CGFloat($0)) }
+            #expect(sizes == sizes.sorted())
+        }
+        let sizes = TextSize.allCases.map { TextScale(ground: .canvas, size: $0).points(13) }
+        #expect(sizes == sizes.sorted() && Set(sizes).count == 3)
+    }
+
+    /// The notch has no room to spare.
+    @Test func theNotchIsLeftAsItWas() {
+        #expect(TextScale().points(11) == 11)
+        #expect(TextScale(size: .largest).points(11) == 11)
+    }
+}
+
+@Suite struct MonthTitleTests {
+    private func title(_ year: Int, _ month: Int, _ day: Int, short: Bool = false) -> String {
+        let date = Swedish.calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12))!
+        return Swedish.months(of: Swedish.week(of: date), short: short).lowercased()
+    }
+
+    @Test func aWeekInTwoMonthsNamesBoth() {
+        #expect(title(2027, 1, 1) == "dec 2026 – jan 2027")
+        #expect(title(2027, 1, 1, short: true) == "dec – jan")
+        #expect(title(2027, 3, 31) == "mars – apr 2027" || title(2027, 3, 31) == "mar – apr 2027")
+    }
+
+    @Test func aWeekInOneMonthNamesIt() {
+        #expect(title(2026, 12, 9) == "december 2026")
+    }
+}
+
+@MainActor @Suite struct DeleteCourseTests {
+    @Test func aSittingInTheCourseEndsWithIt() throws {
+        let state = AppState(store: .inMemory())
+        let course = try #require(state.courses.first), other = try #require(state.courses.last)
+        func sit(in key: String) {
+            state.studySession = StudySession(courseKey: key, topics: ["T"], isRehearsal: false, topic: "T", startedAt: .now)
+            state.focusCourse = key
+        }
+        sit(in: other.id)
+        state.deleteCourse(course.id)
+        #expect(!state.courses.contains { $0.id == course.id })
+        #expect(state.studySession?.courseKey == other.id && state.focusCourse == other.id)
+        state.deleteCourse(other.id)
+        #expect(state.studySession == nil && state.focusCourse == nil)
+    }
+}

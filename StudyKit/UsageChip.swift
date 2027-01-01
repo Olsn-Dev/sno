@@ -40,7 +40,8 @@ struct UsageChip: View {
                         row("Veckan", usage?.week)
                     }
                     .padding(14)
-                    .frame(width: 230, alignment: .leading)
+                    .frame(width: 250, alignment: .leading)
+                    .inOwnWindow()
                     .foregroundStyle(Paint.ink)
                     .background(Paint.panel)
                 }

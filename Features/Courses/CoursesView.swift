@@ -53,6 +53,9 @@ struct CoursesView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(item.id == course.id ? .isSelected : [])
+                            .contextMenu {
+                                Button("Ta bort kursen …", role: .destructive) { state.courseToDelete = item }
+                            }
                         }
                     }
                 }
@@ -109,6 +112,16 @@ struct CoursesView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .confirmationDialog(Text("Ta bort \(state.courseToDelete?.name ?? "")?"),
+                            isPresented: Binding(get: { state.courseToDelete != nil }, set: { if !$0 { state.courseToDelete = nil } }),
+                            presenting: state.courseToDelete) { course in
+            Button("Ta bort", role: .destructive) {
+                store?.deleteAll(courseKey: course.id)
+                state.deleteCourse(course.id)
+            }
+        } message: { _ in
+            Text("Kursens filer, chattar, flashcards, plan och resultat tas bort från Snø. Det går inte att ångra. Dina uppgifter och pluggdagar ligger kvar.")
+        }
         // A test that was halfway when the sitting was put aside is there again.
         .onChange(of: state.restoredTest?.test, initial: true) {
             guard let restored = state.restoredTest, let store else { return }
@@ -132,10 +145,11 @@ struct CoursesView: View {
                     state.endStudy()
                     ending = nil
                 }
+                .inOwnWindow()
             }
         }
         .sheet(item: $testing) { session in
-            if let store { SessionCards(courseKey: session.courseKey, topics: session.topics, topic: session.topic, store: store) }
+            if let store { SessionCards(courseKey: session.courseKey, topics: session.topics, topic: session.topic, store: store).inOwnWindow() }
         }
     }
 }

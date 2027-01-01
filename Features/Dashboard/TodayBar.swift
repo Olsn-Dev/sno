@@ -16,7 +16,7 @@ struct TodayBar: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let next = left.first {
                     Text("\(levels.count - left.count) av \(levels.count) nivåer i dag").font(.app(22, .light))
-                    Text("Ungefär \(minutes) min kvar. Nästa: \(next.level.topic) (\(next.course.name))")
+                    Text("Ungefär \(FocusTimeLine.text(minutes * 60)) kvar. Nästa: \(next.level.topic) (\(next.course.name))")
                         .font(.app(12)).foregroundStyle(Paint.muted).lineLimit(1)
                 } else {
                     Text("Dagens nivåer är klara.").font(.app(22, .light))

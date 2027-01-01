@@ -51,7 +51,7 @@ struct TaskImportSheet: View {
     private func row(_ proposal: Binding<Proposal>) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Button { proposal.wrappedValue.picked.toggle() } label: {
-                Image(systemName: proposal.wrappedValue.picked ? "checkmark.circle.fill" : "circle").font(.system(size: 18))
+                Image(systemName: proposal.wrappedValue.picked ? "checkmark.circle.fill" : "circle").font(.icon(18))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Ta med")

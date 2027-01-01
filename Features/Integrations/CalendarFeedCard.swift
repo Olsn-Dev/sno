@@ -9,7 +9,7 @@ struct CalendarFeedCard: View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 14) {
-                    Image(systemName: "graduationcap").font(.system(size: 20))
+                    Image(systemName: "graduationcap").font(.icon(20))
                         .foregroundStyle(Paint.accentOnStrong)
                         .frame(width: 50, height: 50)
                         .background(Paint.strong, in: RoundedRectangle(cornerRadius: 15))

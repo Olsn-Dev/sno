@@ -17,7 +17,7 @@ struct Backup {
     }
 
     static let format = 1
-    static let settingKeys = ["theme", "zoomLevel", "aura", "reducedMotion", "calendarHeight", "calendarColors", "calendarRoles",
+    static let settingKeys = ["theme", "zoomLevel", TextSize.key, "aura", "reducedMotion", "calendarHeight", "calendarColors", "calendarRoles",
                               "cladeModel", "badges", "tutorialSeen", "focusMethod", "focusOwn", "ownTasks",
                               "keptCourses", "mascotStyle", Hours.key, "refreshLevels", AIProvider.key,
                               AntigravityCLI.modelKey, "webSearch", "drawFigures", ChatMemory.key, Resistance.key, SnowVoice.key, SnowAttitude.key,

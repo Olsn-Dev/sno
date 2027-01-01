@@ -31,12 +31,18 @@ struct DashboardView: View {
             .zIndex(1)
             PlacedMissed()
             if let store { PlanNotices(store: store, courses: state.plannedCourses(store)) }
-            // With levels to do today they come first. The counts of tasks say less than the cards below.
-            if let store, !state.hasCourseData, !todayLevels(store).isEmpty {
-                TodayBar(store: store, levels: todayLevels(store)).entrance(0)
-            } else {
-                KPIRow().entrance(0)
+            // With levels to do today they come first. Otherwise the share of tasks done takes their place.
+            HStack(spacing: 24) {
+                if let store, !todayLevels(store).isEmpty {
+                    TodayBar(store: store, levels: todayLevels(store))
+                    KPINumbers()
+                } else {
+                    TasksDonePill()
+                    Spacer(minLength: 0)
+                    KPINumbers()
+                }
             }
+            .entrance(0)
             GeometryReader { space in
                 cards(narrow: space.size.width < Self.narrow)
             }
@@ -50,12 +56,12 @@ struct DashboardView: View {
         HStack(alignment: .top, spacing: 18) {
             Grid(horizontalSpacing: 18, verticalSpacing: 18) {
                 if narrow {
-                    row { standing; StudyLoadCard().entrance(2) }
-                    row { FocusTimerCard().entrance(3); AccordionCard().entrance(4) }
+                    row { AccordionCard().entrance(1); StudyLoadCard().entrance(2) }
+                    row { FocusTimerCard().entrance(3); standing }
                     row { MiniWeekCard().entrance(5).gridCellColumns(2) }
                 } else {
-                    row { standing; StudyLoadCard().entrance(2); FocusTimerCard().entrance(3) }
-                    row { AccordionCard().entrance(4); MiniWeekCard().entrance(5).gridCellColumns(2) }
+                    row { AccordionCard().entrance(1); StudyLoadCard().entrance(2); FocusTimerCard().entrance(3) }
+                    row { standing; MiniWeekCard().entrance(5).gridCellColumns(2) }
                 }
             }
             VStack(spacing: 14) {
@@ -86,7 +92,7 @@ struct DashboardView: View {
         Group {
             if state.courses.isEmpty { MailNeedsCard() } else { CourseStandingCard() }
         }
-        .entrance(1)
+        .entrance(4)
     }
 }
 
@@ -216,25 +222,32 @@ private struct ReviewButton: View {
     }
 }
 
-private struct KPIRow: View {
+/// How many of all tasks are done. For a day without levels.
+private struct TasksDonePill: View {
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        let done = Double(state.tasks.filter(\.done).count) / Double(max(1, state.tasks.count))
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Klara uppgifter").font(.app(12, .medium)).foregroundStyle(Paint.ink)
+            Text(done, format: .percent.precision(.fractionLength(0)))
+                .font(.app(13, .medium))
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .background(Hatch())
+                .clipShape(Capsule())
+                .overlay(Capsule().strokeBorder(Paint.ink.opacity(0.18)))
+        }
+        .frame(width: 240)
+    }
+}
+
+private struct KPINumbers: View {
     @Environment(AppState.self) private var state
     @AppStorage(Hours.key) private var wholeHours = false
 
     var body: some View {
-        let assignments = state.courses.flatMap(\.assignments)
-        let total = Double(max(1, assignments.count))
-        let share = { (status: Assignment.Status) in Double(assignments.filter { $0.status == status }.count) / total }
-        let done = Double(state.tasks.filter(\.done).count) / Double(max(1, state.tasks.count))
         HStack(alignment: .bottom, spacing: 12) {
-            if state.hasCourseData {
-                pill("Att göra", share(.notStarted), width: 150) { Rectangle().fill(Paint.strong) }.foregroundStyle(Paint.onStrong)
-                pill("Inlämnat", share(.submitted), width: 140) { Rectangle().fill(Paint.accent) }.foregroundStyle(Paint.onAccent)
-            }
-            pill("Klara uppgifter", done, width: state.hasCourseData ? nil : 240) { Hatch() }
-            if state.hasCourseData {
-                pill("Betygsatt", share(.graded), width: 130) { Color.clear }
-            }
-            Spacer(minLength: 16)
             if state.hasCourseData {
                 number(Text(state.deadlinesThisWeek, format: .number), "Deadlines i veckan", "flag")
             } else {
@@ -243,28 +256,13 @@ private struct KPIRow: View {
             number(Text(state.openTaskCount, format: .number), "Öppna uppgifter", "checklist")
             number(Text("\(Hours.text(state.classHours(on: .now), whole: wholeHours)) h"), state.countsLessons ? "Lektioner i dag" : "Bokat i dag", "clock")
         }
-    }
-
-    private func pill(_ title: LocalizedStringKey, _ value: Double, width: CGFloat?,
-                      @ViewBuilder fill: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.app(12, .medium)).foregroundStyle(Paint.ink)
-            Text(value, format: .percent.precision(.fractionLength(0)))
-                .font(.app(13, .medium))
-                .padding(.horizontal, 16)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .background(fill())
-                .clipShape(Capsule())
-                .overlay(Capsule().strokeBorder(Paint.ink.opacity(0.18)))
-        }
-        .frame(width: width)
-        .frame(maxWidth: width == nil ? .infinity : nil)
+        .fixedSize()
     }
 
     private func number(_ value: Text, _ label: LocalizedStringKey, _ icon: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Image(systemName: icon).font(.system(size: 12))
+                Image(systemName: icon).font(.icon(12))
                     .frame(width: 28, height: 28)
                     .background(Paint.surface.opacity(0.8), in: Circle())
                     .overlay(Circle().strokeBorder(Paint.line))

@@ -243,10 +243,13 @@ struct CheckCircle: View {
         Button(action: action) {
             ZStack {
                 Circle().fill(done ? Paint.accent : (onDark ? .onStrong.opacity(0.16) : .ink.opacity(0.12)))
-                if done { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Paint.onAccent) }
+                if done { Image(systemName: "checkmark").font(.icon(10, .bold)).foregroundStyle(Paint.onAccent) }
             }
-            .frame(width: 22, height: 22)
-            .contentShape(Circle())
+            .frame(width: 26, height: 26)
+            // Easier to hit than it looks, without taking more room. Little in height, as the rows lie close.
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .contentShape(Rectangle())
+            .padding(.horizontal, -6).padding(.vertical, -2)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(done ? "Markera som ej klar" : "Markera som klar")

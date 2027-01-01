@@ -4,18 +4,10 @@ import SwiftUI
 struct CourseAbout: View {
     let course: Course
     @Environment(AppState.self) private var state
-    @Environment(StudyStore.self) private var study: StudyStore?
-    @State private var confirmDelete = false
 
     var body: some View {
         ScrollView {
             detail(course)
-        }
-        .confirmationDialog("Ta bort kursen och dess kursmaterial?", isPresented: $confirmDelete) {
-            Button("Ta bort", role: .destructive) {
-                study?.deleteAll(courseKey: course.id)
-                state.deleteCourse(course.id)
-            }
         }
     }
 
@@ -29,7 +21,7 @@ struct CourseAbout: View {
                             EmblemButton(key: course.id, name: course.name, size: 46)
                             Text(course.name).font(.app(30, .light)).lineLimit(1)
                             Spacer()
-                            CircleButton(icon: "trash", label: "Ta bort kursen", size: 34) { confirmDelete = true }
+                            CircleButton(icon: "trash", label: "Ta bort kursen", size: 34) { state.courseToDelete = course }
                         }
                     }
                 }

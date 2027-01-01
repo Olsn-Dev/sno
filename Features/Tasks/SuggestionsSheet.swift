@@ -43,7 +43,7 @@ struct SuggestionsSheet: View {
         let selected = picked.contains(suggestion.id)
         return Button { picked.formSymmetricDifference([suggestion.id]) } label: {
             HStack(spacing: 10) {
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle").font(.system(size: 18))
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle").font(.icon(18))
                 EmblemView(badge: state.badge(for: TaskItem(title: suggestion.title, course: suggestion.course)), size: 32)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: suggestion.title).font(.app(13, .semibold)).lineLimit(1)

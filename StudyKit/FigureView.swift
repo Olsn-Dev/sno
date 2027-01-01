@@ -11,7 +11,7 @@ struct FigureCard: View {
                 .font(.app(11)).foregroundStyle(Paint.muted)
         }
         .padding(14)
-        .frame(maxWidth: 720, alignment: .leading)
+        .frame(maxWidth: 860, alignment: .leading)
         .background(Paint.surface.opacity(0.7), in: RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Paint.line))
     }
@@ -19,9 +19,14 @@ struct FigureCard: View {
 
 struct FigureView: View {
     let figure: Figure
+    @Environment(\.textScale) private var scale
 
     var body: some View {
         Canvas { context, size in
+            // The whole figure grows with the text, so that its labels keep their places.
+            var context = context
+            context.scaleBy(x: scale.drawing, y: scale.drawing)
+            let size = CGSize(width: size.width / scale.drawing, height: size.height / scale.drawing)
             let pen = FigurePen(context: context, size: size)
             switch figure.kind {
             case .beam: pen.beam(figure)
@@ -30,7 +35,7 @@ struct FigureView: View {
             case .sketch: pen.sketch(figure)
             }
         }
-        .modifier(FigureSize(figure: figure))
+        .modifier(FigureSize(figure: figure, scale: scale.drawing))
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: figure.title))
         .accessibilityAddTraits(.isImage)
@@ -41,12 +46,13 @@ struct FigureView: View {
 /// A sketch keeps its proportions. The others have the height they need.
 private struct FigureSize: ViewModifier {
     let figure: Figure
+    let scale: CGFloat
 
     func body(content: Content) -> some View {
         switch figure.kind {
-        case .beam: content.frame(height: 262)
-        case .graph: content.frame(height: 270)
-        case .flow: content.frame(height: CGFloat((figure.boxes?.map(\.row).max() ?? 0) + 1) * 92)
+        case .beam: content.frame(height: 262 * scale)
+        case .graph: content.frame(height: 270 * scale)
+        case .flow: content.frame(height: CGFloat((figure.boxes?.map(\.row).max() ?? 0) + 1) * 92 * scale)
         case .sketch: content.aspectRatio(100 / FigurePen.height(of: figure), contentMode: .fit)
         }
     }
@@ -93,7 +99,7 @@ private struct FigurePen {
     // MARK: Text
 
     private func resolved(_ text: String, _ paint: Paint, _ size: Double, _ weight: Font.Weight = .semibold) -> GraphicsContext.ResolvedText {
-        context.resolve(Text(verbatim: String(text.prefix(80))).font(.app(size, weight)).foregroundStyle(paint))
+        context.resolve(Text(verbatim: String(text.prefix(80))).font(.system(size: size, weight: weight, design: .rounded)).foregroundStyle(paint))
     }
 
     /// Text at a point, moved inwards when it would fall outside the figure.

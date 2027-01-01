@@ -61,7 +61,7 @@ struct DateField: View {
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .popover(isPresented: $open, arrowEdge: .bottom) { picker }
+            .popover(isPresented: $open, arrowEdge: .bottom) { picker.inOwnWindow() }
         }
     }
 

@@ -55,7 +55,7 @@ struct Theme: Equatable, Sendable {
     var isDark: Bool { kind == .polarnatt }
 
     static let nysno = Theme(
-        kind: .nysno, ink: Color(hex: 0x16233F), muted: Color(hex: 0x16233F).opacity(0.66),
+        kind: .nysno, ink: Color(hex: 0x16233F), muted: Color(hex: 0x16233F).opacity(0.76),
         strong: Color(hex: 0x16233F), onStrong: .white,
         accent: Color(hex: 0x8CC4F0), onAccent: Color(hex: 0x16233F),
         accentOnStrong: Color(hex: 0x8CC4F0), accentInk: Color(hex: 0x2A6FAE),
@@ -65,7 +65,7 @@ struct Theme: Equatable, Sendable {
         art: Color(hex: 0x2A6FAE))
 
     static let polarnatt = Theme(
-        kind: .polarnatt, ink: Color(hex: 0xF0F6FF), muted: Color(hex: 0xF0F6FF).opacity(0.66),
+        kind: .polarnatt, ink: Color(hex: 0xF0F6FF), muted: Color(hex: 0xF0F6FF).opacity(0.86),
         strong: Color(hex: 0xF0F6FF), onStrong: Color(hex: 0x16233F),
         accent: Color(hex: 0x6FE3C1), onAccent: Color(hex: 0x0B1226),
         accentOnStrong: Color(hex: 0x0F7560), accentInk: Color(hex: 0x6FE3C1),
@@ -75,7 +75,7 @@ struct Theme: Equatable, Sendable {
         art: Color(hex: 0x6C9BE8))
 
     static let stugan = Theme(
-        kind: .stugan, ink: Color(hex: 0x16233F), muted: Color(hex: 0x16233F).opacity(0.66),
+        kind: .stugan, ink: Color(hex: 0x16233F), muted: Color(hex: 0x16233F).opacity(0.76),
         strong: Color(hex: 0x16233F), onStrong: Color(hex: 0xFFFDF8),
         accent: Color(hex: 0xB93D35), onAccent: Color(hex: 0xFFFDF8),
         accentOnStrong: Color(hex: 0xF2968C), accentInk: Color(hex: 0xA8342D),
@@ -124,13 +124,6 @@ extension Color {
     }
 
     static let nowLine = Color(hex: 0xD7263D)
-}
-
-extension Font {
-    /// SF Rounded stands in for Outfit until the font is bundled.
-    static func app(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight, design: .rounded)
-    }
 }
 
 extension EnvironmentValues {

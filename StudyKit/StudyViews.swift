@@ -161,7 +161,7 @@ struct CardsView: View {
                             text: cards.isEmpty ? "Inga kort än." : "Allt är repeterat för nu.", size: 100)
             }
         }
-        .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)) }
+        .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)).inOwnWindow() }
         .onAppear { if topic.isEmpty { topic = startTopic } }
     }
 
@@ -307,7 +307,7 @@ struct ConceptMapView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)) }
+        .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)).inOwnWindow() }
     }
 }
 

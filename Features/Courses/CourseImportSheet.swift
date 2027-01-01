@@ -39,7 +39,7 @@ struct CourseImportSheet: View {
         let selected = picked.contains(course.id)
         return Button { picked.formSymmetricDifference([course.id]) } label: {
             HStack(spacing: 10) {
-                Image(systemName: selected || added ? "checkmark.circle.fill" : "circle").font(.system(size: 18))
+                Image(systemName: selected || added ? "checkmark.circle.fill" : "circle").font(.icon(18))
                 EmblemView(badge: .automatic(for: course.name), size: 32)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: course.name).font(.app(13, .semibold)).lineLimit(1)

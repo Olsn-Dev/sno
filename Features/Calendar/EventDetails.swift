@@ -9,7 +9,7 @@ private struct EventDetailsButton: ViewModifier {
         Button { shown = true } label: { content.contentShape(Rectangle()) }
             .buttonStyle(.plain)
             .help(event.title)
-            .popover(isPresented: $shown) { EventDetails(event: event) }
+            .popover(isPresented: $shown) { EventDetails(event: event).inOwnWindow() }
     }
 }
 
@@ -47,7 +47,7 @@ private struct EventDetails: View {
                 .frame(height: min(220, CGFloat(event.notes.count / 40 + event.notes.count(where: \.isNewline) + 1) * 17))
             }
         }
-        .font(.system(size: 12))
+        .font(.icon(12))
         .frame(width: 320, alignment: .leading)
         .padding(14)
     }

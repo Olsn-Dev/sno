@@ -140,7 +140,7 @@ struct PictureRow: View {
                         .overlay(alignment: .topTrailing) {
                             if let remove {
                                 Button { remove(index) } label: {
-                                    Image(systemName: "xmark").font(.system(size: 9, weight: .bold))
+                                    Image(systemName: "xmark").font(.icon(9, .bold))
                                         .foregroundStyle(.white).frame(width: 18, height: 18)
                                         .background(.black.opacity(0.7), in: Circle())
                                         .contentShape(Circle())

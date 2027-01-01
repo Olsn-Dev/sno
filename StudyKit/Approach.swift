@@ -272,7 +272,7 @@ struct LevelProgress: View {
                 } else {
                     Text("Alla steg klara. Dags för slutprovet.")
                 }
-                Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold))
+                Image(systemName: "chevron.right").font(.icon(9, .semibold))
             }
             .font(.app(12, .medium))
             .lineLimit(1)
@@ -292,6 +292,7 @@ struct LevelProgress: View {
             }
             .padding(14)
             .frame(width: 300, alignment: .leading)
+            .inOwnWindow()
             .foregroundStyle(Paint.ink)
             .background(Paint.panel)
         }

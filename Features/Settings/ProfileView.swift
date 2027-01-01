@@ -59,7 +59,7 @@ struct ProfileView: View {
     private func stat(_ icon: String, _ value: String, _ title: LocalizedStringKey) -> some View {
         Card(padding: 18) {
             HStack(spacing: 14) {
-                Image(systemName: icon).font(.system(size: 18, weight: .medium))
+                Image(systemName: icon).font(.icon(18, .medium))
                     .foregroundStyle(Paint.accentOnStrong)
                     .frame(width: 46, height: 46)
                     .background(Paint.strong, in: RoundedRectangle(cornerRadius: 15))
@@ -99,7 +99,7 @@ struct ProfileView: View {
                     .environment(\.mascotStyle, style)
                     .opacity(open ? 1 : 0.3)
                     .overlay {
-                        if !open { Image(systemName: "lock.fill").font(.system(size: 22)) }
+                        if !open { Image(systemName: "lock.fill").font(.icon(22)) }
                     }
                 Text(verbatim: style.name).font(.app(12, .medium))
             }

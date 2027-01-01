@@ -372,7 +372,7 @@ struct DoneToggle: View {
     var body: some View {
         Button(action: toggle) {
             Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                .font(.system(size: 15))
+                .font(.icon(15))
                 .foregroundStyle(done ? Paint.accent : Paint.muted)
                 .contentShape(Circle())
         }

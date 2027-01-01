@@ -130,7 +130,7 @@ struct InboxView: View {
                              : Swedish.string(mail.date, .dateTime.day().month(.abbreviated)))
                             .font(.app(11)).foregroundStyle(Paint.muted)
                         Image(systemName: mail.starred ? "star.fill" : "star")
-                            .font(.system(size: 10))
+                            .font(.icon(10))
                             .foregroundStyle(mail.starred ? Paint.accentInk : .clear)
                     }
                     Text(mail.subject).font(.app(12, mail.unread ? .semibold : .regular)).lineLimit(1)

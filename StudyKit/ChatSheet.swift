@@ -456,7 +456,6 @@ struct ChatView: View {
                 .frame(maxWidth: .infinity)
             }
             .defaultScrollAnchor(.bottom)
-            guideBar
             if !guided, let session, !session.topic.isEmpty {
                 HStack(spacing: 8) {
                     PillButton(title: "Var i boken står det?", icon: "book") {
@@ -475,40 +474,33 @@ struct ChatView: View {
             if unread {
                 Text("Bilden kunde inte läsas.").font(.app(11)).foregroundStyle(Paint.warning)
             }
-            HStack(spacing: 10) {
-                PillMenu {
-                    Button("Välj bild eller PDF …", systemImage: "photo") { picking = true }
-                    Button("Klistra in bild", systemImage: "doc.on.clipboard", action: paste)
-                } label: {
-                    Image(systemName: "paperclip")
+            TextField(guided ? "Ditt svar, eller /ledtråd …" : "Skriv en fråga …", text: Binding(get: { question }, set: { question = $0 }), axis: .vertical)
+                .font(.app(14))
+                .lineLimit(3...10)
+                .snoField(radius: 20)
+                .focused($focused)
+                .onKeyPress(.return, phases: .down) { press in
+                    guard press.modifiers.contains(.shift) else { return .ignored }
+                    NSApp.sendAction(#selector(NSResponder.insertNewlineIgnoringFieldEditor(_:)), to: nil, from: nil)
+                    return .handled
                 }
-                .disabled(pictures.count >= ChatPictures.limit)
-                .help("Bifoga bilder eller PDF, högst 6 bilder eller sidor")
-                .accessibilityLabel("Bifoga bild")
-                PillMenu {
-                    Section("Hur mycket av chatten Snø minns") {
-                        ForEach(ChatMemory.allCases) { choice in
-                            Toggle(isOn: Binding(get: { memory == choice }, set: { _ in memory = choice })) {
-                                Text(verbatim: choice.title)
-                                Text(verbatim: choice.detail(guided: guided))
-                            }
-                        }
-                    }
-                } label: {
-                    Label { Text("Minne: \(memory.title)") } icon: { Image(systemName: "brain") }
+                .onSubmit(send)
+            // The hint makes way first. With large text in a small window the buttons take two rows.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    tools
+                    Text("Retur skickar, skift + retur ger ny rad").font(.app(11)).foregroundStyle(Paint.muted).fixedSize()
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    sendButton
                 }
-                .help(Text(verbatim: memory.detail(guided: guided)))
-                .accessibilityLabel("Snøs minne: \(memory.title)")
-                TextField(guided ? "Ditt svar, eller /ledtråd …" : "Skriv en fråga …", text: Binding(get: { question }, set: { question = $0 }), axis: .vertical)
-                    .snoField()
-                    .lineLimit(1...4)
-                    .focused($focused)
-                    .onSubmit(send)
-                if waiting {
-                    PillButton(title: "Stoppa", icon: "stop.fill", style: .dark) { store.stopChat(chat) }
-                        .keyboardShortcut(".", modifiers: .command)
-                } else {
-                    PillButton(title: "Skicka", icon: "paperplane", style: .dark, action: send)
+                HStack(spacing: 10) {
+                    tools
+                    Spacer(minLength: 0)
+                    sendButton
+                }
+                VStack(alignment: .trailing, spacing: 8) {
+                    HStack(spacing: 10) { tools }.frame(maxWidth: .infinity, alignment: .leading)
+                    sendButton
                 }
             }
             HStack(alignment: .center, spacing: 8) {
@@ -534,92 +526,104 @@ struct ChatView: View {
                 await store.startGuide(courseKey: courseKey, model: model, resistance: resistance, topic: topic, chat: chat)
             }
         }
-        .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)) }
+        .sheet(item: $source) { SourceSheet(citation: $0, file: store.file(for: $0.documentID)).inOwnWindow() }
         .sheet(isPresented: $testing) {
-            LevelTestSheet(courseKey: courseKey, store: store, practise: practiseMissed)
+            LevelTestSheet(courseKey: courseKey, store: store, practise: practiseMissed).inOwnWindow()
         }
         .confirmationDialog("Börja en ny chatt? Den här tas bort.", isPresented: $confirmClear) {
             Button("Ny chatt", role: .destructive) { store.clearChat(chat) }
         }
     }
 
-    /// The switch for guided learning, and what belongs to it while it is on. On two rows when one is too narrow.
-    private var guideBar: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
-                guideSwitch
-                helpButtons
-                Spacer(minLength: 8)
-                chatButtons
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    guideSwitch
-                    Spacer(minLength: 8)
-                    chatButtons
-                }
-                HStack(spacing: 8) { helpButtons }
-            }
+    /// What is used all the time has its own button. The rest is in the menu for guided learning.
+    @ViewBuilder private var tools: some View {
+        PillMenu {
+            Button("Välj bild eller PDF …", systemImage: "photo") { picking = true }
+            Button("Klistra in bild", systemImage: "doc.on.clipboard", action: paste)
+        } label: {
+            Image(systemName: "paperclip")
         }
-    }
-
-    @ViewBuilder private var guideSwitch: some View {
-        PillButton(title: guided ? "Guidat läge på" : "Guidat läge", icon: "graduationcap", style: guided ? .gold : .light) {
-            if guided {
-                store.guides[chat] = nil
-            } else if !store.resumeGuide(chat) {
-                let topic = topic
-                let chat = chat
-                store.runChat(chat) {
-                    await store.startGuide(courseKey: courseKey, model: model, resistance: resistance, topic: topic, chat: chat)
-                }
-            }
-        }
-        .fixedSize()
-        .disabled(waiting)
-        if guided {
-            PillMenu {
-                ForEach(Resistance.allCases) { choice in
-                    Button(choice.title) { resistance = choice }
-                }
-            } label: {
-                Text(verbatim: resistance.title)
-            }
-            .help("Hur mycket hjälp du får")
-        }
-    }
-
-    @ViewBuilder private var helpButtons: some View {
+        .disabled(pictures.count >= ChatPictures.limit)
+        .help("Bifoga bilder eller PDF, högst 6 bilder eller sidor")
+        .accessibilityLabel("Bifoga bild")
+        chatMenu
         Group {
             if guided {
                 PillButton(title: "Ledtråd", icon: "lightbulb") { send("/ledtråd") }
-                PillButton(title: "Hur går det?") { send("/status") }
             }
             if turns.contains(where: { $0.answer != nil }) {
                 PillButton(title: "Rita det", icon: "pencil.and.outline") { send(Figure.request) }
                     .help("Snø ritar en figur till det ni pratar om")
             }
-            if store.study(courseKey).recap(beforeToday: false) != nil {
-                PillButton(title: "Repetera", icon: "arrow.clockwise") { repeatWeak() }
-                    .help("Gå igenom det du hade svårast för senast")
-            }
         }
         .fixedSize()
         .disabled(waiting)
+        if !topic.isEmpty, guided || session?.isLevel == true {
+            PillButton(title: "Ta slutprovet", icon: "checkmark.seal") { startTest() }
+                .fixedSize()
+                .disabled(store.isBusy(courseKey, "level"))
+        }
     }
 
-    @ViewBuilder private var chatButtons: some View {
-        Group {
-            if !turns.isEmpty {
-                PillButton(title: "Ny chatt", icon: "square.and.pencil") { confirmClear = true }
-                    .disabled(waiting)
+    /// Its label always says whether guided learning is on.
+    private var chatMenu: some View {
+        PillMenu {
+            Toggle("Guidat läge", isOn: Binding(get: { guided }, set: { _ in switchGuide() })).disabled(waiting)
+            if guided {
+                Picker("Hur mycket hjälp du får", selection: $resistance) {
+                    ForEach(Resistance.allCases) { Text(verbatim: $0.title).tag($0) }
+                }
+                .pickerStyle(.menu)
             }
-            if !topic.isEmpty, guided || session?.isLevel == true {
-                PillButton(title: "Ta slutprovet", icon: "checkmark.seal") { startTest() }
-                    .disabled(store.isBusy(courseKey, "level"))
+            Menu("Minne: \(memory.title)") {
+                Section("Hur mycket av chatten Snø minns") {
+                    ForEach(ChatMemory.allCases) { choice in
+                        Toggle(isOn: Binding(get: { memory == choice }, set: { _ in memory = choice })) {
+                            Text(verbatim: choice.title)
+                            Text(verbatim: choice.detail(guided: guided))
+                        }
+                    }
+                }
+            }
+            Divider()
+            Group {
+                if guided { Button("Hur går det?", systemImage: "chart.bar") { send("/status") } }
+                if store.study(courseKey).recap(beforeToday: false) != nil {
+                    Button("Repetera", systemImage: "arrow.clockwise") { repeatWeak() }
+                        .help("Gå igenom det du hade svårast för senast")
+                }
+                if !turns.isEmpty {
+                    Button("Ny chatt", systemImage: "square.and.pencil") { confirmClear = true }
+                }
+            }
+            .disabled(waiting)
+        } label: {
+            Label { Text(guided ? "Guidat läge på" : "Guidat läge av") } icon: { Image(systemName: "graduationcap") }
+        }
+    }
+
+    @ViewBuilder private var sendButton: some View {
+        Group {
+            if waiting {
+                PillButton(title: "Stoppa", icon: "stop.fill", style: .dark) { store.stopChat(chat) }
+                    .keyboardShortcut(".", modifiers: .command)
+            } else {
+                PillButton(title: "Skicka", icon: "paperplane", style: .dark, action: send)
             }
         }
         .fixedSize()
+    }
+
+    private func switchGuide() {
+        if guided {
+            store.guides[chat] = nil
+        } else if !store.resumeGuide(chat) {
+            let topic = topic
+            let chat = chat
+            store.runChat(chat) {
+                await store.startGuide(courseKey: courseKey, model: model, resistance: resistance, topic: topic, chat: chat)
+            }
+        }
     }
 
     private func repeatWeak() {

@@ -29,6 +29,9 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Texten är större och tydligare i hela appen, och du väljer storlek under Utseende. Skrivrutan i chatten är också större."),
+            String(localized: "Dashboarden visar dagens nivåer först, och chatten har en enda knapprad. Guidat läge, minne och Ny chatt ligger i samma meny."),
+            String(localized: "Ta bort en kurs genom att högerklicka på den under Kurser, eller under Mer."),
             String(localized: "Pluggkalendern visar en nivå som klar först när du har klarat den."),
             String(localized: "Snø kan rita figurer och grafer i chatten. Tryck på Rita det, eller slå på det under Snø och plugg."),
             String(localized: "Pluggkalendern i Kurser visar Snøs plan, vecka för vecka eller hela vägen till tentan. Dra en nivå till en annan dag för att flytta den."),
@@ -196,7 +199,7 @@ struct UpdateButton: View {
 
     var body: some View {
         Button { shown = true } label: {
-            Image(systemName: "arrow.down.circle.fill").font(.system(size: 15))
+            Image(systemName: "arrow.down.circle.fill").font(.icon(15))
                 .foregroundStyle(Paint.accentInk)
                 .frame(width: 24, height: 24)
                 .contentShape(Circle())
@@ -204,7 +207,7 @@ struct UpdateButton: View {
         .buttonStyle(.plain)
         .help(Text("Ny version finns"))
         .accessibilityLabel(Text("Ny version finns"))
-        .popover(isPresented: $shown) { UpdatePanel(check: .latest(release)) }
+        .popover(isPresented: $shown) { UpdatePanel(check: .latest(release)).inOwnWindow() }
     }
 }
 
@@ -246,7 +249,7 @@ struct UpdatePanel: View {
                 }
                 .frame(height: 220)
             }
-            .font(.system(size: 12))
+            .font(.icon(12))
             .frame(width: 320, alignment: .leading)
             .padding(14)
             .task { if check == nil { check = await Updates.check() } }

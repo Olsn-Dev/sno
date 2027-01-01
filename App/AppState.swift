@@ -243,6 +243,7 @@ final class AppState {
         theme = self.defaults.string(forKey: "theme").flatMap(ThemeChoice.init) ?? .automatic
         mascotStyle = self.defaults.string(forKey: "mascotStyle").flatMap(MascotStyle.init) ?? .viking
         zoom = self.defaults.object(forKey: "zoomLevel") as? Double ?? 1
+        textSize = self.defaults.string(forKey: TextSize.key).flatMap(TextSize.init) ?? .normal
         tutorialSeen = self.defaults.bool(forKey: "tutorialSeen")
         remindersOn = self.defaults.bool(forKey: "remindersOn")
         dailyReminderOn = self.defaults.bool(forKey: "dailyReminderOn")
@@ -319,7 +320,13 @@ final class AppState {
         selectedCourse = key
     }
 
+    /// The course the student is asked about before it is removed.
+    var courseToDelete: Course?
+
     func deleteCourse(_ key: String) {
+        // A sitting or a timer for the course has nothing left to belong to.
+        if studySession?.courseKey == key { studySession = nil }
+        if focusCourse == key { focusCourse = nil }
         store.delete(key)
         pausedSessions.removeAll { $0.courseKey == key }
         reloadCourses()
@@ -336,6 +343,9 @@ final class AppState {
     /// What the student picks, where 1 is the standard size. `scale` is what gets drawn.
     var zoom = 1.0 {
         didSet { defaults.set(zoom, forKey: "zoomLevel") }
+    }
+    var textSize = TextSize.normal {
+        didSet { defaults.set(textSize.rawValue, forKey: TextSize.key) }
     }
     var focusMethod = FocusMethod.pomodoro {
         willSet { resetFocus() }

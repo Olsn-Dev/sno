@@ -45,7 +45,7 @@ struct MaterialCard: View {
             if case .success(let urls) = result { add(urls, as: pickedKind) }
         }
         .sheet(item: $reading) { document in
-            PageTextSheet(document: document, pages: store?.pages(of: document.id) ?? [])
+            PageTextSheet(document: document, pages: store?.pages(of: document.id) ?? []).inOwnWindow()
         }
         .confirmationDialog("Ta bort filen?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             presenting: deleting) { document in
@@ -66,7 +66,7 @@ struct MaterialCard: View {
                 HStack {
                     Button { withAnimation(.snappy) { fold(kind, !isFolded(kind)) } } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
+                            Image(systemName: "chevron.right").font(.icon(10, .semibold))
                                 .rotationEffect(.degrees(isFolded(kind) ? 0 : 90))
                             Text(kind.title).font(.app(13, .semibold))
                             if isFolded(kind), !filed.isEmpty { Badge(count: filed.count) }
@@ -117,7 +117,7 @@ struct MaterialCard: View {
                 }
             } label: {
                 Image(systemName: "folder")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.icon(11, .medium))
                     .frame(width: 30, height: 30)
                     .background(Paint.surface.opacity(0.8), in: Circle())
                     .overlay(Circle().strokeBorder(Paint.line))

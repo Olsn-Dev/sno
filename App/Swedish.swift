@@ -19,6 +19,25 @@ enum Swedish {
             .hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
     }
 
+    /// "December 2026", or both months when the week lies in two: "Dec 2026 – jan 2027".
+    static func months(of week: [Date], short: Bool = false) -> String {
+        guard let first = week.first, let last = week.last else { return "" }
+        func name(_ date: Date, _ width: Date.FormatStyle.Symbol.Month) -> String {
+            string(date, .dateTime.month(width)).replacing(".", with: "")
+        }
+        let years = [first, last].map { String(calendar.component(.year, from: $0)) }
+        let text = if calendar.isDate(first, equalTo: last, toGranularity: .month) {
+            "\(name(first, short ? .abbreviated : .wide)) \(years[0])"
+        } else if short {
+            "\(name(first, .abbreviated)) – \(name(last, .abbreviated))"
+        } else if years[0] == years[1] {
+            "\(name(first, .abbreviated)) – \(name(last, .abbreviated)) \(years[1])"
+        } else {
+            "\(name(first, .abbreviated)) \(years[0]) – \(name(last, .abbreviated)) \(years[1])"
+        }
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
+
     static func string(_ date: Date, _ style: Date.FormatStyle) -> String {
         var style = style
         style.locale = locale

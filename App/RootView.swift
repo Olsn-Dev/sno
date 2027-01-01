@@ -25,6 +25,9 @@ struct RootView: View {
         .environment(\.motionDisabled, state.reducedMotion || systemReduceMotion)
         .foregroundStyle(Paint.ink)
         .environment(\.theme, theme)
+        // For text that has no size of its own, such as some fields. Inside the scale, so that it follows it.
+        .font(.app(13))
+        .environment(\.textScale, TextScale(ground: .canvas, size: state.textSize))
         .environment(\.mascotStyle, state.mascotStyle)
         .onChange(of: state.theme, initial: true) { NSApp.appearance = state.theme.appearance }
         .onAppear(perform: installKeyMonitor)
@@ -89,7 +92,7 @@ struct RootView: View {
                         .frame(height: state.page == .courses || state.page == .dashboard
                                || state.page == .calendar && state.calendarHeight == .fit
                                ? max(viewport.size.height - 6, state.page != .dashboard ? 540
-                                     : viewport.size.width < DashboardView.narrow ? 1180 : 830) : nil, alignment: .top)
+                                     : viewport.size.width < DashboardView.narrow ? 1280 : 900) : nil, alignment: .top)
                         .padding(.bottom, 6)
                         .id(state.page)
                 }

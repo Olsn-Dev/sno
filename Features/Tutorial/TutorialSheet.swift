@@ -121,7 +121,7 @@ private struct AIGuide: View {
 
     private func command(_ text: String) -> some View {
         HStack(spacing: 8) {
-            Text(verbatim: text).font(.system(size: 11, design: .monospaced)).textSelection(.enabled)
+            Text(verbatim: text).font(.code(11)).textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
             CircleButton(icon: copied == text ? "checkmark" : "doc.on.doc", label: "Kopiera kommandot", size: 28) {
                 NSPasteboard.general.clearContents()
