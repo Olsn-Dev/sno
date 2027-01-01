@@ -23,7 +23,7 @@ struct Backup {
                               AntigravityCLI.modelKey, "webSearch", "drawFigures", ChatMemory.key, Resistance.key, SnowVoice.key, SnowAttitude.key,
                               "notchOn", "notchOpenDelay", "notchCloseDelay", "notchCloseAsOpen", "reminderLead", "handedIn"]
     private static let stores = ["Courses.store", "Study/Study.store"]
-    private static let plain = ["tasks.json", "focus.json", "Study/Files"]
+    private static let plain = ["tasks.json", "focus.json", "Study/Files", "Study/student.json"]
     private var files: FileManager { .default }
     /// Where a chosen backup waits until the next start.
     private var pending: URL { folder.appending(path: "Restore", directoryHint: .isDirectory) }

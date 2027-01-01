@@ -143,6 +143,10 @@ final class StudyStore {
     }
     /// Whether Snø draws when it explains, without being asked.
     @ObservationIgnored var chatMemory: @MainActor () -> ChatMemory = { .current }
+    /// What Snø knows about the student, see `StudentMemory`. Changed with `changeStudent`.
+    private(set) var student = StudentMemory()
+    @ObservationIgnored var knowsStudent: @MainActor () -> Bool = { StudentMemory.isOn }
+    @ObservationIgnored private var studentUnreadable = false
     @ObservationIgnored var drawsFigures: @MainActor () -> Bool = { UserDefaults.standard.bool(forKey: Figure.key) }
     @ObservationIgnored var webSearchAllowed: @MainActor () -> Bool = {
         UserDefaults.standard.object(forKey: "webSearch") as? Bool ?? true
@@ -163,11 +167,13 @@ final class StudyStore {
     private let container: ModelContainer
     private let files: URL
     private let undoFile: URL
+    private let studentFile: URL
     var context: ModelContext { container.mainContext }
 
     init(folder: URL) throws {
         files = folder.appending(path: "Files", directoryHint: .isDirectory)
         undoFile = folder.appending(path: "undo.json")
+        studentFile = folder.appending(path: "student.json")
         try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
         container = try ModelContainer(
             for: StudyDocumentRecord.self, StudyPageRecord.self, ExamTaskRecord.self,
@@ -176,6 +182,7 @@ final class StudyStore {
         reload()
         loadChats()
         loadUndo()
+        loadStudent()
         for record in (try? context.fetch(FetchDescriptor<CourseStudyRecord>())) ?? [] {
             if let study = try? JSONDecoder().decode(CourseStudy.self, from: record.data) {
                 studies[record.courseKey] = study
@@ -204,6 +211,33 @@ final class StudyStore {
               Swedish.calendar.isDateInToday(undo.saved) else { return }
         // All read before the first is set, since each one saves them all.
         (planTalkBefore, placements, placementsBefore) = (undo.talk, undo.placements, undo.placed)
+    }
+
+    private func loadStudent() {
+        guard let data = try? Data(contentsOf: studentFile) else { return }
+        if let saved = try? JSONDecoder().decode(StudentMemory.self, from: data) {
+            student = saved
+            student.prune()
+        } else {
+            // Left as it is, and never written over.
+            studentUnreadable = true
+        }
+    }
+
+    @discardableResult
+    func changeStudent<Result>(_ change: (inout StudentMemory) -> Result) -> Result {
+        var changed = student
+        let result = change(&changed)
+        guard changed != student else { return result }
+        student = changed
+        guard !studentUnreadable else { return result }
+        do {
+            try JSONEncoder().encode(changed).write(to: studentFile, options: .atomic)
+            saveFailed = false
+        } catch {
+            saveFailed = true
+        }
+        return result
     }
 
     func study(_ courseKey: String) -> CourseStudy { studies[courseKey] ?? CourseStudy() }
@@ -419,6 +453,7 @@ final class StudyStore {
             clearChat(key)
         }
         analysis[courseKey] = nil
+        changeStudent { $0.forget(course: courseKey) }
         // The days studied stay counted towards the rank when the course goes.
         if courseKey != Self.gameKey {
             let course = study(courseKey)

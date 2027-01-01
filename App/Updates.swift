@@ -29,6 +29,7 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Snø kan lära känna dig. Slå på Lär känna mig under Snø och plugg, så minns Snø hur du lär dig bäst i alla kurser. Allt syns i profilen."),
             String(localized: "Texten är större och tydligare i hela appen, och du väljer storlek under Utseende. Skrivrutan i chatten är också större."),
             String(localized: "Dashboarden visar dagens nivåer först, och chatten har en enda knapprad. Guidat läge, minne och Ny chatt ligger i samma meny."),
             String(localized: "Ta bort en kurs genom att högerklicka på den under Kurser, eller under Mer."),

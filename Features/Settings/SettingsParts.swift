@@ -81,6 +81,7 @@ struct SettingSwitch: View {
 
 /// How Snø teaches and talks.
 struct TeachingCard: View {
+    @Environment(AppState.self) private var state
     @AppStorage(Figure.key) private var draws = false
     @AppStorage("webSearch") private var webSearch = true
     @AppStorage(StudyStore.refreshKey) private var refreshLevels = true
@@ -91,6 +92,11 @@ struct TeachingCard: View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Så lär Snø ut").font(.app(20, .medium))
+                SettingRow("Lär känna mig",
+                           "Snø sparar det som hjälper dig att plugga, till exempel hur du lär dig bäst, och skickar det till \(state.aiProvider.name) med dina frågor. Du ser och ändrar allt i profilen.") {
+                    PillButton(title: "Visa listan") { state.page = .profile }
+                    StudentMemorySwitch()
+                }
                 SettingRow("Rita när Snø förklarar",
                            "Figurer, grafer och scheman i chatten. Svaren tar längre tid och använder mer av din gräns. Knappen Rita det fungerar ändå.",
                            isOn: $draws)

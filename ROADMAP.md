@@ -6,7 +6,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 - **A new launch video** that shows the app as it looks today.
 - **Level pacing:** check that the levels, much shorter in 0.4.0, really take about 10 minutes.
-- **Smaller fixes** found while using 1.2.2 day to day.
+- **Smaller fixes** found while using 1.3.0 day to day.
 
 ## Later
 
@@ -15,6 +15,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 ## Done
 
+- **1.3.0:** Snø can get to know the student: how they learn best, what keeps going wrong, goals and habits, in every course. Off until switched on, all of it can be read and changed in the profile, and tests and grading never see it.
 - **1.2.2:** larger and clearer text in the whole app, a text size of your own, and a larger box to write in in the chat. The dashboard starts with today's levels, and the chat has one row of buttons.
 - **1.2.1:** the study calendar shows a level as cleared only when it is, like the dashboard.
 - **1.2.0:** Snø draws figures and graphs in the chat, a study calendar with what to study each week and the whole plan up to the exam, levels that can be dragged to another day, a memory of the chat that is chosen in it, settings in groups, a profile with rank, study time and courses, Next level in Courses, hand-ins that can be ticked off, earlier reminders, and a chat that keeps the thread when it searches the web.

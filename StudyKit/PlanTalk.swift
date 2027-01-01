@@ -131,10 +131,15 @@ extension StudyStore {
             }
             lines += earlier
             lines.append("Student: \(wish)")
-            let reply = try await ask([.text(lines.joined(separator: "\n"))], PlanTalk.system, model)
+            // Only what a plan can use. This is also where a student says which days are taken.
+            let about = aboutStudent("", topics: [.habits, .goal])
+            let parts = MemoryNotes.split(try await ask([.text(lines.joined(separator: "\n"))],
+                                                        PlanTalk.system + (about?.text ?? ""), model))
+            let reply = parts.reply
             guard let wanted = PlanTalk.read(reply) else { throw CoachError.unconfirmed }
             let changes = apply(wanted, commands: reply, to: planned, now: now)
-            say(([wanted.reply] + changes).joined(separator: "\n"))
+            let kept = remember(parts.notes, from: wish, about: about?.listed, course: "", chat: "talk")
+            say(([wanted.reply] + changes + kept.map(\.line)).joined(separator: "\n"))
         }
     }
 

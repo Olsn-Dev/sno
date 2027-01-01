@@ -44,6 +44,10 @@ struct ClaudeCLI: Sendable {
         ["-p", prompt] + flags(model: model, system: "You are Snø, a study tutor. Answer briefly.")
     }
 
+    /// Claude Code tells the model which account is signed in. That has nothing to do with the student's question.
+    private static let account = "\n\nYou may see details about the signed in account, such as an e-mail address. "
+        + "Never use or mention them, not even when asked what you know about the student."
+
     static func flags(model: ClaudeModel, system: String, tools: [String] = []) -> [String] {
         ["--model", model.rawValue,
          "--output-format", "stream-json", "--verbose",
@@ -52,7 +56,7 @@ struct ClaudeCLI: Sendable {
          "--setting-sources", "",
          "--disable-slash-commands",
          "--no-session-persistence",
-         "--system-prompt", system]
+         "--system-prompt", system + account]
     }
 
     /// One user message as a line of `stream-json`, which is how images are sent.

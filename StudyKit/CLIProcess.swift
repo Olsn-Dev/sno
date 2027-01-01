@@ -27,7 +27,11 @@ enum CLIProcess {
     private static func stoppable<T: Sendable>(_ work: @escaping @Sendable (Running) throws -> T) async throws -> T {
         let running = Running()
         return try await withTaskCancellationHandler {
-            let result = await Task.detached { Result { try work(running) } }.value
+            // The work waits for the program, so it has a thread of its own. Swift's shared threads are few, and with
+            // many questions at once they would all be waiting, with none left to send the questions.
+            let result = await withCheckedContinuation { continuation in
+                Thread.detachNewThread { continuation.resume(returning: Result { try work(running) }) }
+            }
             try Task.checkCancellation()
             return try result.get()
         } onCancel: {

@@ -24,6 +24,7 @@ struct ProfileView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .entrance(1)
+            StudentMemoryCard(store: store).entrance(2)
             HStack(alignment: .top, spacing: 18) {
                 StudyTimeWeekCard()
                 Card {

@@ -18,6 +18,8 @@ struct ChatTurn: Identifiable, Equatable, Codable, Sendable {
     var webFailed = false
     /// The names of the pictures sent along, see `ChatPictures`.
     var pictures: [String] = []
+    /// What the answer changed in the list about the student.
+    var memory: [MemoryChange] = []
 }
 
 extension ChatTurn {
@@ -35,6 +37,7 @@ extension ChatTurn {
         ready = try values.decodeIfPresent(Bool.self, forKey: .ready) ?? false
         webFailed = try values.decodeIfPresent(Bool.self, forKey: .webFailed) ?? false
         pictures = try values.decodeIfPresent([String].self, forKey: .pictures) ?? []
+        memory = (try? values.decodeIfPresent([MemoryChange].self, forKey: .memory)) ?? []
     }
 }
 
@@ -119,6 +122,35 @@ extension StudyStore {
             }
         }
         try? context.save()
+    }
+
+    /// What goes along about the student. Nil while the memory is off.
+    func aboutStudent(_ courseKey: String, topics: Set<StudentFact.Topic>? = nil) -> (text: String, listed: [UUID])? {
+        guard knowsStudent() else { return nil }
+        var results = ""
+        if topics == nil {
+            let cleared = topicNames(for: courseKey).filter { isPassed(courseKey, $0) }
+            let weak = study(courseKey).recap(beforeToday: false)?.topics ?? []
+            if !cleared.isEmpty { results += "Levels cleared in this course: \(cleared.suffix(8).joined(separator: "; ")). " }
+            if !weak.isEmpty { results += "Went worst lately: \(weak.joined(separator: "; "))." }
+        }
+        return MemoryNotes.rules(student, course: courseKey, topics: topics, results: results)
+    }
+
+    /// Keeps what an answer noted. Nothing once the student has stopped the answer or switched the memory off.
+    func remember(_ notes: [MemoryNote], from message: String, about listed: [UUID]?, course: String,
+                  chat: String) -> [MemoryChange] {
+        guard let listed, !notes.isEmpty, knowsStudent(), !Task.isCancelled else { return [] }
+        return changeStudent { $0.take(notes, message: message, listed: listed, course: course, chat: chat) }
+    }
+
+    func undoMemory(_ change: MemoryChange, in chat: String) {
+        changeStudent { $0.undo(change) }
+        for (index, turn) in (chats[chat] ?? []).enumerated() {
+            if let place = turn.memory.firstIndex(where: { $0.id == change.id }) {
+                chats[chat]?[index].memory[place].undone = true
+            }
+        }
     }
 
     private static let webSystem = """
@@ -214,6 +246,8 @@ extension StudyStore {
         }
 
         let drawing = Figure.rules(for: question, always: drawsFigures())
+        let about = aboutStudent(courseKey)
+        var notes: [MemoryNote] = []
         do {
             var sent = selection.text
             var imageCount = 0
@@ -231,8 +265,10 @@ extension StudyStore {
                 imageCount = images.count
                 let reply = try await self.ask(await Self.blocks(prompt: prompt, images: images, documents: ids)
                                                    + ChatPictures.blocks(attached, new: !pictures.isEmpty),
-                                               Tutor.system + Persona.rules() + (drawing ?? ""), model)
-                answer = Tutor.answer(from: reply, pages: selection.text, documents: ids)
+                                               Tutor.system + Persona.rules() + (drawing ?? "") + (about?.text ?? ""), model)
+                let parts = MemoryNotes.split(reply)
+                notes = parts.notes
+                answer = Tutor.answer(from: parts.reply, pages: selection.text, documents: ids)
                 guard !answer.found, mayAsk, !answer.search.isEmpty else { break }
                 rounds += 1
                 let more = Tutor.chatSelection(from: all, question: question, extra: answer.search.joined(separator: " "),
@@ -256,6 +292,11 @@ extension StudyStore {
             // The web gets only the words, which say too little when the question is about a picture.
             // A figure that was asked for is the answer, and the web would only replace it with text.
             let drawn = Figure.isAsked(in: question) && Figure.isIn(answer.text)
+            // What Snø knows about the student stays out of the search.
+            if let asked = answer.standalone, about != nil,
+               MemoryNotes.leaks(asked, facts: student.facts + student.unsure, own: history.map(\.question) + [question]) {
+                answer.standalone = nil
+            }
             if !answer.found, answer.relevant, note == nil, !hasPictures, !drawn, webSearchAllowed() {
                 do {
                     let asked = "Course: \(courseName.isEmpty ? "university course" : courseName)\n"
@@ -268,6 +309,7 @@ extension StudyStore {
                 }
             }
             turn.answer = answer
+            turn.memory = remember(notes, from: question, about: about?.listed, course: courseKey, chat: chat)
         } catch {
             turn.error = Self.describe(error)
         }
@@ -364,8 +406,12 @@ extension StudyStore {
                 : done || state.recap != nil ? nil : study(courseKey).recap(beforeToday: true)
             let recap = started ?? state.recap
             if let recap { system += recap.rules }
-            let reply = Guide.reply(try await self.ask(
+            // An exam or a review is done without regard to who wrote it.
+            let about = ["prov", "granska"].contains(state.mode) ? nil : aboutStudent(courseKey)
+            system += about?.text ?? ""
+            let parts = MemoryNotes.split(try await self.ask(
                 [.text(prompt)] + ChatPictures.blocks(attached, new: !pictures.isEmpty), system, model))
+            let reply = Guide.reply(parts.reply)
             if let recap {
                 let left = (started?.length ?? state.recapLeft ?? 0) - 1
                 guides[chat]?.recap = left > 0 ? recap : nil
@@ -374,6 +420,7 @@ extension StudyStore {
             }
             turn.answer = TutorAnswer(text: reply.text, found: true, citations: [], rejected: 0)
             turn.ready = reply.ready
+            turn.memory = remember(parts.notes, from: message, about: about?.listed, course: courseKey, chat: chat)
             if let level,
                let plan = Guide.progress(study(courseKey).levelPlans[level], steps: reply.steps, step: reply.step) {
                 update(courseKey) { $0.levelPlans[level] = plan }
@@ -668,11 +715,13 @@ struct ChatView: View {
             VStack(alignment: .leading, spacing: 8) {
                 if let answer = turn.answer, turn.guided {
                     AnswerText(text: answer.text)
+                    MemoryLines(turn: turn, chat: chat, store: store)
                     if turn.ready, turn.id == turns.last?.id, !topic.isEmpty {
                         PillButton(title: "Du verkar redo: ta slutprovet", icon: "checkmark.seal", style: .gold) { startTest() }
                     }
                 } else if let answer = turn.answer {
                     reply(answer, turn)
+                    MemoryLines(turn: turn, chat: chat, store: store)
                     Text("Skickade sidor: \(turn.sentPages), varav \(turn.sentImages) som bild")
                         .font(.app(10)).foregroundStyle(Paint.muted)
                 } else if let error = turn.error {
@@ -704,7 +753,7 @@ struct ChatView: View {
         } else if answer.source == .general {
             Label("Allmänkunskap, inte ur ditt material. Kontrollera svaret.", systemImage: "lightbulb")
                 .font(.app(13, .bold))
-        } else if !answer.found {
+        } else if !answer.found, turn.memory.isEmpty || answer.relevant {
             Group {
                 if turn.sentPages < turn.totalPages {
                     Label("Hittades inte på de \(turn.sentPages) av \(turn.totalPages) sidor som skickades.",
