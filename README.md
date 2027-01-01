@@ -29,9 +29,10 @@ that answers from your own course material. The app speaks English and Swedish a
 | **Tasks** | Type "CAD due Thursday" and the date is read. Import courses and tasks from a screenshot, get suggestions from your schedule and sync with TickTick. |
 | **Schedule** | Your schedule from Apple Calendar and the calendar link of your course platform, read only. Click an event to see more. |
 | **Email** | The inboxes of Apple Mail, read only. Promotions are set aside, and Calm shows only what seems to need you. |
-| **Courses** | Each course collects its tasks and files, and Snø leads you through setting it up. Chat about your course material with sources, send pictures of a task or your own attempt, guided learning where Snø asks and you work it out, exam analysis and an exam readiness meter, step by step grading, mock exams and flashcards, also made from what you got wrong. |
+| **Courses** | Each course collects its tasks and files, and Snø leads you through setting it up. Chat about your course material with sources, send pictures of a task or your own attempt, guided learning where Snø asks and you work it out, figures and graphs that Snø draws, exam analysis and an exam readiness meter, step by step grading, mock exams and flashcards, also made from what you got wrong. |
 | **Study path** | A level for each topic, in the order you choose: from the basics, easy to hard, straight to the exam or your own. Each level has a few short steps and a final test with one to five stars per answer. A plan up to exam day follows your pace. |
-| **Streak and rank** | One cleared level a day keeps the streak, and one missed day a week is forgiven. The same days raise your rank. |
+| **Study calendar** | The week in all courses, day by day: the levels planned, what is done or missed, hand-ins and exams. Or the whole plan of each course up to its exam. |
+| **Streak and rank** | One cleared level a day keeps the streak, and one missed day a week is forgiven. The same days raise your rank. The profile shows it all, with study time and how each course is going. |
 | **Snø** | Ask the mascot from any page (⌘J). Pick its look, voice and personality. |
 | **Snø in the notch** | Off until you turn it on. A menu at the top of the screen: scan a task or add a course by marking part of the screen, ask about what you see, send a screenshot or a file to the course chat, a quick flashcard, drop a file into a course and see what Spotify or Music is playing. |
 
@@ -91,11 +92,11 @@ Needs a Google account. How much you can ask depends on your plan.
 
 ### Then, in Snø
 
-Open **Settings**, pick **Claude Code** or **Antigravity (Gemini)** and press **Test the connection**.
+Open **Settings → Snø and studying**, pick **Claude Code** or **Antigravity (Gemini)** and press **Test the connection**.
 
 ## Language
 
-The app follows the language of your Mac. You can choose English or Swedish under **Settings → Theme and zoom**.
+The app follows the language of your Mac. You can choose English or Swedish under **Settings → Appearance**.
 
 ## Good to know
 
@@ -104,7 +105,7 @@ The app follows the language of your Mac. You can choose English or Swedish unde
 - The app runs **without a sandbox**, because it starts your own installation of Claude Code or Antigravity. It has
   the same access to your files as other ordinary apps. Claude is started without tools. Antigravity cannot be
   started without them, so Snø denies every tool call and stops the program if one is attempted. The one exception is
-  web search, for a separate request with only your question and the course name. It can be turned off.
+  web search, for a separate request with only your question, rewritten when it builds on the chat, and the course name. It can be turned off.
 - The study tutor can be wrong. Check what matters.
 - The study tutor starts the unmodified Claude Code that you have logged in to yourself. Snø handles neither your
   login nor any key. Anthropic's terms limit how other people's apps may use a subscription, and it is not confirmed

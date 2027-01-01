@@ -44,9 +44,10 @@ struct GuideState: Equatable, Codable, Sendable {
 }
 
 enum Guide {
-    /// Enough to count attempts on one step and to sum up the sitting, without sending it all every time.
+    /// How far back pictures are sent again. What Snø remembers is chosen by the student, see `ChatMemory`.
     static let historyLimit = 16
     static let materialLimit = 30_000
+    static var repeatMessage: String { String(localized: "Repetera det jag hade svårast för.") }
 
     /// What is added for a level with an approach: how to teach, and the short plan the app shows progress for.
     static func levelRules(approach: String?, plan: LevelPlan?) -> String {
@@ -165,14 +166,14 @@ enum Guide {
     }
 
     static func prompt(message: String, history: [(question: String, answer: String)],
-                       pages: [MaterialPage], topic: String) -> String {
+                       pages: [MaterialPage], topic: String, memory: Int = historyLimit) -> String {
         var parts = ["<kursmaterial>"]
         if pages.isEmpty { parts.append("Inget bifogat") }
         for page in pages {
             parts.append("<page file=\"\(page.title)\" page=\"\(page.number)\">\n\(page.text)\n</page>")
         }
         parts.append("</kursmaterial>")
-        for turn in history.suffix(historyLimit) {
+        for turn in history.suffix(memory) {
             parts.append("Student: \(turn.question)\nSnø: \(turn.answer.prefix(2_000))")
         }
         if !topic.isEmpty {

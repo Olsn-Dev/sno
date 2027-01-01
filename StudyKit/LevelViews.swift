@@ -243,7 +243,7 @@ struct LevelTestSheet: View {
 
     private func nextLevel(after topic: String) -> String? {
         let exam = state.examDate(for: courseKey, chosen: store.study(courseKey).examDate)
-        return store.levels(for: courseKey, exam: exam).first { $0 != topic && !store.isPassed(courseKey, $0) }
+        return store.nextLevel(courseKey, exam: exam, after: topic)
     }
 
     private func answer(_ index: Int) -> Binding<String> {

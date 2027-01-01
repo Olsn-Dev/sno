@@ -56,6 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 Task { @MainActor in await self?.state?.refreshCalendar() }
             })
         setNotch(state?.notchOn == true)
+        Connection.watch()
         // Here and not in a window, so that study time goes on when the main window is closed.
         counting = Task { [weak self] in
             while !Task.isCancelled {

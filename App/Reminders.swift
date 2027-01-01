@@ -8,12 +8,13 @@ struct Reminder: Equatable, Sendable {
     var date: Date
 }
 
-/// The evening before: one notification for a day's tasks, and one for each exam.
+/// The evening before: one notification for a day's tasks, and one for each exam. Hand-ins and exams can also be
+/// reminded of some days ahead.
 enum Reminders {
-    static func plan(_ items: [OverviewItem], now: Date) -> [Reminder] {
+    static func plan(_ items: [OverviewItem], now: Date, lead: Int = 0) -> [Reminder] {
         let calendar = Swedish.calendar
-        func evening(before date: Date) -> Date? {
-            guard let day = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: date)),
+        func evening(before date: Date, days: Int = 1) -> Date? {
+            guard let day = calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: date)),
                   let at = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: day), at > now else { return nil }
             return at
         }
@@ -45,6 +46,26 @@ enum Reminders {
                                       title: String(localized: "Tenta i morgon"),
                                       body: [exam.title, exam.detail].filter { !$0.isEmpty }.joined(separator: " · "),
                                       date: at))
+        }
+        if lead > 1 {
+            // Tasks are left out, as most of them are small.
+            for (day, due) in days {
+                let handIns = due.filter { $0.kind == .assignment }
+                guard !handIns.isEmpty, let at = evening(before: day, days: lead) else { continue }
+                reminders.append(Reminder(
+                    id: "early-\(Int(day.timeIntervalSince1970))",
+                    title: handIns.count == 1 ? String(localized: "Om \(lead) dagar: \(handIns[0].title)")
+                        : String(localized: "\(handIns.count) saker att lämna om \(lead) dagar"),
+                    body: handIns.count == 1 ? handIns[0].detail : handIns.map(\.title).sorted().joined(separator: ", "),
+                    date: at))
+            }
+            for exam in exams {
+                guard let date = exam.date, let at = evening(before: date, days: lead) else { continue }
+                reminders.append(Reminder(id: "early-exam-\(Int(date.timeIntervalSince1970))-\(exam.detail)",
+                                          title: String(localized: "Tenta om \(lead) dagar"),
+                                          body: [exam.title, exam.detail].filter { !$0.isEmpty }.joined(separator: " · "),
+                                          date: at))
+            }
         }
         // macOS keeps at most 64 waiting.
         return Array(reminders.sorted { ($0.date, $0.id) < ($1.date, $1.id) }.prefix(60))
@@ -103,7 +124,7 @@ final class ReminderPresenter: NSObject, UNUserNotificationCenterDelegate, Senda
 extension AppState {
     func reminders(study: StudyStore?, now: Date = .now) -> [Reminder] {
         guard remindersOn, hasOwnData else { return [] }
-        var all = Reminders.plan(Overview.items(state: self, study: study, now: now), now: now)
+        var all = Reminders.plan(Overview.items(state: self, study: study, now: now), now: now, lead: reminderLead)
         if dailyReminderOn, let study { all += Reminders.levels(levelsAhead(study, now: now), now: now) }
         return all
     }

@@ -29,6 +29,11 @@ enum Updates {
     /// Shown for the version that is running. Add a line here for every new version.
     static var currentNews: [String] {
         [
+            String(localized: "Snø kan rita figurer och grafer i chatten. Tryck på Rita det, eller slå på det under Snø och plugg."),
+            String(localized: "Pluggkalendern i Kurser visar Snøs plan, vecka för vecka eller hela vägen till tentan. Dra en nivå till en annan dag för att flytta den."),
+            String(localized: "Inställningarna är sorterade i grupper, och profilen visar din rang, din pluggtid och dina kurser."),
+            String(localized: "Nästa nivå öppnar guidat läge direkt från Kurser, och inlämningar kan bockas av."),
+            String(localized: "Chatten håller tråden när Snø söker på webben, och du väljer hur mycket Snø minns: Dansk, Svensk eller Norsk."),
             String(localized: "Koppla din kurskalender med en länk under Integrationer, så visas inlämningarna i Snø."),
             String(localized: "Skicka bilder och PDF i chatten, även från notchen med Till chatten."),
             String(localized: "En dag du avslutar med Klar för idag bryter inte sviten, och staplarna i notchen slår i takt."),
@@ -63,7 +68,7 @@ enum Updates {
             String(localized: "Välj hur du vill lära dig, så läggs banan upp efter det. Varje nivå visar hur långt du har kommit."),
             String(localized: "Börja plugga med en knapp, och få det du hade svårast för repeterat i chatten."),
             String(localized: "Pausa eller stäng Snø mitt i ett pass och klicka Fortsätt sen. Varje nivå har sin egen chatt."),
-            String(localized: "Välj din egen Snø under Inställningar. Professorn låser du upp vid Igloo."),
+            String(localized: "Välj din egen Snø under Profil. Professorn låser du upp vid Igloo."),
             String(localized: "Se pluggtiden för varje kurs under Studiebelastning."),
             String(localized: "Snø räknar pluggtiden själv, och du ser i chatten hur mycket av din gräns som är använd."),
             String(localized: "Nya rullmenyer, tydligare skrivfält och en tänkanimation som följer din rang."),

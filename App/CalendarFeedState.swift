@@ -84,6 +84,7 @@ extension AppState {
         feedServices.vault.delete()
         try? FileManager.default.removeItem(at: feedServices.cache)
         feed = nil
+        handedIn = []
         feedProblem = nil
     }
 

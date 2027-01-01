@@ -94,6 +94,31 @@ import Testing
         #expect(replies.web == ["Course: Mechanics\nQuestion: What is torque?"])
     }
 
+    private func followUp(_ question: String) -> String {
+        "Not there.\n===\n{\"found\": false, \"citations\": [], \"search\": [], \"source\": \"general\", \"relevant\": true, \"question\": \"\(question)\"}"
+    }
+
+    @Test func aFollowUpIsLookedUpAsAQuestionOfItsOwn() async throws {
+        let offer = String(repeating: "Long answer. ", count: 200) + "Shall I look up concept scoring?"
+        let replies = Replies(["\(offer)\n===\n{\"found\": true}", followUp("How does concept scoring work?")])
+        let store = try await store(replies)
+        await store.ask("What is a concept?", courseKey: "a", model: .sonnet, courseName: "Design")
+        await store.ask("okej visst", courseKey: "a", model: .sonnet, courseName: "Design")
+        // The offer comes last in the answer, and is what the student said yes to.
+        #expect(replies.prompts[1].contains("Shall I look up concept scoring?"))
+        #expect(!replies.prompts[0].contains("as one complete question") && replies.prompts[1].contains("as one complete question"))
+        #expect(replies.web == ["Course: Design\nQuestion: How does concept scoring work?"])
+    }
+
+    @Test func aFollowUpNeverTakesTheMaterialToTheWeb() async throws {
+        let replies = Replies(["Secret answer.\n===\n{\"found\": true}", followUp("What does alpha filler words here filler words here mean?")])
+        let store = try await store(replies)
+        try await store.add(pdfAt: book(["alpha"]), courseKey: "a", kind: .book)
+        await store.ask("What is alpha?", courseKey: "a", model: .sonnet, courseName: "Design")
+        await store.ask("And then?", courseKey: "a", model: .sonnet, courseName: "Design")
+        #expect(replies.web == ["Course: Design\nEarlier question: What is alpha?\nQuestion: And then?"])
+    }
+
     @Test func anUnrelatedQuestionIsNeverSearched() async throws {
         let replies = Replies([missing(relevant: false)])
         let store = try await store(replies)

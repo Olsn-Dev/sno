@@ -146,6 +146,15 @@ extension AppState {
                                     startedAt: now, isLevel: true)
     }
 
+    /// Opens a level with guided learning on, also when it was switched off in there. A new one Snø starts by itself.
+    func beginGuidedLevel(_ topic: String, course: String, store: StudyStore, now: Date = .now) {
+        beginLevel(topic, course: course, now: now)
+        let chat = StudySession.levelChat(course, topic)
+        if store.guides[chat] == nil, store.chats[chat]?.isEmpty == false, !store.resumeGuide(chat) {
+            store.guides[chat] = GuideState(start: 0)
+        }
+    }
+
     /// Starts the focus timer for a course. A timer that already runs is left as it is and only changes course.
     func startStudyTimer(_ method: FocusMethod, course: String, now: Date = .now) {
         focusCourse = course

@@ -36,24 +36,3 @@ struct NotificationsView: View {
         .onChange(of: notices.map(\.id), initial: true) { state.markNoticesSeen() }
     }
 }
-
-struct ProfileView: View {
-    @Environment(AppState.self) private var state
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            PageHeader(title: Text("Profil")) { EmptyView() }
-            Card {
-                HStack(spacing: 16) {
-                    Avatar(name: NSFullUserName(), size: 64)
-                    Text(verbatim: NSFullUserName()).font(.app(24, .light))
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .entrance(0)
-            Card { MascotEmpty(pose: .welcoming, text: "Snø – din læringspartner", size: 150) }
-                .fixedSize(horizontal: false, vertical: true)
-                .entrance(1)
-        }
-    }
-}

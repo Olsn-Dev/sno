@@ -40,6 +40,8 @@ struct TutorAnswer: Equatable, Codable, Sendable {
     var search: [String] = []
     /// The question belongs to the course, so it may be looked up elsewhere.
     var relevant = false
+    /// The question written so that it can be understood without the chat, for the web search.
+    var standalone: String?
 }
 
 /// Decides what is sent to Claude and checks what comes back.
@@ -49,8 +51,17 @@ enum Tutor {
     static let imageLimit = 2
     /// The chat gets more, since a textbook explanation runs over many pages.
     static let chatLimit = 40_000
-    /// How many of the last exchanges go along with a question.
+    /// How many of the last questions the web search may get, and how far back pictures are sent again.
+    /// What the chat itself remembers is chosen by the student, see `ChatMemory`.
     static let historyLimit = 2
+
+    /// Asked for when there is a chat behind the question. The web search gets nothing else of the chat.
+    static let standaloneNote = """
+    The student's message may only make sense together with the earlier exchanges, for example a yes to something you
+    offered. Work out what is meant and answer that. Also add "question" to the JSON object: what the student wants to
+    know now, as one complete question that can be understood without the chat, in the student's language. Use your own
+    words there and never copy text from the material. Judge "relevant" by that question.
+    """
 
     static let pictureNote = """
     The student attached pictures, which come last in this message. They show a task, the student's own work or something
@@ -200,7 +211,7 @@ enum Tutor {
 
     static func prompt(question: String, history: [(question: String, answer: String)],
                        pages: [MaterialPage], documents: [UUID], totalPages: Int,
-                       topics: [String] = [], note: String? = nil) -> String {
+                       topics: [String] = [], note: String? = nil, memory: Int = historyLimit) -> String {
         var parts = ["<material>"]
         for page in pages {
             let number = (documents.firstIndex(of: page.documentID) ?? 0) + 1
@@ -212,13 +223,45 @@ enum Tutor {
                 + "say that it was not on the pages you got, not that the material lacks it.")
         }
         // Only the last exchanges, to keep follow-up questions cheap.
-        for turn in history.suffix(historyLimit) {
-            parts.append("Earlier question: \(turn.question)\nYour earlier answer: \(turn.answer.prefix(600))")
+        for turn in history.suffix(memory) {
+            parts.append("Earlier question: \(turn.question)\nYour earlier answer: \(excerpt(turn.answer))")
         }
         if let note { parts.append(note) }
         if !topics.isEmpty { parts.append("The student is studying these topics now: \(topics.joined(separator: "; "))") }
         parts.append("Question: \(question)")
         return parts.joined(separator: "\n\n")
+    }
+
+    /// The start and the end of a long answer. What the student says yes to is usually offered last.
+    static func excerpt(_ answer: String) -> String {
+        answer.count <= 1_200 ? answer : "\(answer.prefix(400)) … \(answer.suffix(800))"
+    }
+
+    /// What the web search is asked. It knows nothing of the chat, so a follow-up is sent as a question of its own.
+    /// Without a usable one, the student's own earlier words go along. Answers never do, as they build on the material.
+    static func webQuestion(_ question: String, standalone: String?, earlier: [String], pages: [MaterialPage]) -> String {
+        guard !earlier.isEmpty else { return "Question: \(question)" }
+        if let standalone, !copies(standalone, from: pages, except: earlier + [question]) {
+            return "Question: \(standalone)"
+        }
+        return (earlier.suffix(historyLimit).map { "Earlier question: \($0.prefix(500))" } + ["Question: \(question)"])
+            .joined(separator: "\n")
+    }
+
+    /// Six words in a row from a page, which the student did not write, count as copied.
+    private static func copies(_ text: String, from pages: [MaterialPage], except own: [String]) -> Bool {
+        func words(_ text: String) -> [String] {
+            text.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        }
+        let run = 6
+        let asked = words(text)
+        guard asked.count >= run else { return false }
+        let material = pages.map { " \(words($0.text).joined(separator: " ")) " }
+        let written = own.map { " \(words($0).joined(separator: " ")) " }
+        return (0...(asked.count - run)).contains { start in
+            let part = " \(asked[start..<start + run].joined(separator: " ")) "
+            return material.contains { $0.contains(part) } && !written.contains { $0.contains(part) }
+        }
     }
 
     static func answer(from reply: String, pages: [MaterialPage], documents: [UUID]) -> TutorAnswer {
@@ -233,6 +276,7 @@ enum Tutor {
             let search: [String]?
             let source: String?
             let relevant: Bool?
+            let question: String?
         }
         // The answer is kept outside the JSON, where the backslashes of a formula would be misread.
         guard let divider = reply.range(of: "\n===", options: .backwards) else {
@@ -258,6 +302,8 @@ enum Tutor {
         answer.source = decoded.source == "general" && !decoded.found ? .general : .material
         answer.search = Array((decoded.search ?? []).prefix(8)).map { String($0.prefix(40)) }
         answer.relevant = decoded.relevant ?? false
+        let standalone = (decoded.question ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        answer.standalone = standalone.isEmpty ? nil : String(standalone.prefix(400))
         return answer
     }
 }

@@ -48,11 +48,20 @@ struct StudyTools: View {
         let tab = state.studyTool(for: courseKey)
         let group = CladeTab.training.contains(tab) ? .practice : tab
         VStack(alignment: .leading, spacing: 12) {
-            // One thing to do next, unless a sitting is already under way.
-            if state.studySession?.courseKey != courseKey, let next {
+            // The next level and what else is waiting, unless a sitting is already under way.
+            if state.studySession?.courseKey != courseKey {
+                let level = exam.flatMap { store.nextLevel(courseKey, exam: $0) }
                 HStack(spacing: 10) {
-                    Text("Nästa steg").font(.app(12, .semibold)).foregroundStyle(Paint.muted)
-                    NextStepButton(courseKey: courseKey, store: store, step: next)
+                    if let level {
+                        PillButton(title: "Nästa nivå: \(level)", icon: "play.fill", style: .dark) {
+                            state.beginGuidedLevel(level, course: courseKey, store: store)
+                        }
+                        .help("Öppnar nivån i guidat läge")
+                    }
+                    if let next, level == nil || !next.isTodaysLevels {
+                        if level == nil { Text("Nästa steg").font(.app(12, .semibold)).foregroundStyle(Paint.muted) }
+                        NextStepButton(courseKey: courseKey, store: store, step: next, style: level == nil ? .dark : .light)
+                    }
                 }
             }
             HStack(spacing: 10) {
@@ -135,7 +144,7 @@ struct StudyTools: View {
     }
 }
 
-/// Text from Claude, with its formulas drawn.
+/// Text from Claude, with its formulas and figures drawn.
 struct AnswerText: View {
     let text: String
     var size: CGFloat = 13
@@ -146,6 +155,10 @@ struct AnswerText: View {
                 switch part {
                 case .text(let text): Text(verbatim: text).font(.app(size)).textSelection(.enabled)
                 case .formula(let source): FormulaView(source: source)
+                case .figure(let figure): FigureCard(figure: figure)
+                case .brokenFigure:
+                    Label("Figuren gick inte att rita. Be om den igen.", systemImage: "pencil.slash")
+                        .font(.app(11)).foregroundStyle(Paint.muted)
                 }
             }
         }

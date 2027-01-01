@@ -222,6 +222,8 @@ struct AccordionCard: View {
         var badge: Emblem?
         /// What is left to do in a course.
         var tasks: [TaskItem] = []
+        /// Set for a deadline that the student can tick off here.
+        var deadline: String?
     }
 
     private var upcoming: [Row] {
@@ -245,8 +247,8 @@ struct AccordionCard: View {
             (due: task.due, row: Row(title: task.title, detail: [task.tag, task.due.map(day)].compactMap(\.self).joined(separator: " · "),
                                      badge: state.badge(for: task)))
         }
-        let deadlines = state.feedEvents.filter { $0.end > .now }.compactMap { event in
-            event.deadline.map { (due: Optional($0), row: Row(title: event.title, detail: day($0))) }
+        let deadlines = state.feedEvents.filter { $0.end > .now && !state.isHandedIn($0) }.compactMap { event in
+            event.deadline.map { (due: Optional($0), row: Row(title: event.title, detail: day($0), deadline: event.id)) }
         }
         return (tasks + deadlines).sorted { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }.map(\.row)
     }
@@ -362,6 +364,11 @@ struct AccordionCard: View {
                             }
                         }
                         Spacer(minLength: 0)
+                        if let deadline = items[index].deadline {
+                            CheckCircle(done: false) { state.setHandedIn(deadline, true) }
+                                .help("Markera som inlämnad. Ångra genom att klicka på den i kalendern.")
+                                .accessibilityLabel("Markera som inlämnad")
+                        }
                     }
                 }
             }
@@ -494,7 +501,7 @@ struct NextEventsCard: View {
     @Environment(AppState.self) private var state
 
     var body: some View {
-        let next = state.events.filter { $0.end > .now }.sorted { $0.start < $1.start }.prefix(2)
+        let next = state.events.filter { $0.end > .now && !state.isHandedIn($0) }.sorted { $0.start < $1.start }.prefix(2)
         VStack(alignment: .leading, spacing: 8) {
             Text("Närmast").font(.app(18, .medium))
             if next.isEmpty {

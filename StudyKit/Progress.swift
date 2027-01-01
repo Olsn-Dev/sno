@@ -147,7 +147,9 @@ enum StudyPlan {
             guard let set = adjustments.fixed[day.date], !day.isRehearsal, !(day.isRest && set.isEmpty) else { return day }
             // A level cleared since the day was set does not come back while others are still waiting.
             // What was cleared today stays, since today is where it is kept.
-            let waiting = uncleared.isEmpty ? set : set.filter { !finished.contains($0) }
+            let waiting = uncleared.isEmpty ? set : set.filter {
+                !finished.contains($0) || adjustments.repeats?[day.date]?.contains($0) == true
+            }
             guard !waiting.isEmpty || set.isEmpty else { return day }
             return PlanDay(date: day.date, topics: waiting, isRehearsal: false)
         }

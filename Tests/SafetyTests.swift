@@ -57,6 +57,23 @@ import Testing
     }
 }
 
+@Suite struct EarlyReminderTests {
+    @Test func handInsAndExamsRingDaysAheadToo() {
+        let now = Swedish.calendar.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 9))!
+        func item(_ kind: OverviewItem.Kind, _ title: String, days: Double) -> OverviewItem {
+            OverviewItem(id: title, kind: kind, title: title, detail: "Kurs", date: now.addingTimeInterval(days * 86_400))
+        }
+        let items = [item(.task, "liten", days: 6), item(.assignment, "Labb", days: 6), item(.exam, "Tentamen", days: 8),
+                     item(.assignment, "nära", days: 2)]
+        #expect(Reminders.plan(items, now: now).count == 3)
+        let early = Reminders.plan(items, now: now, lead: 3).filter { $0.id.hasPrefix("early") }
+        // What is closer than that has no earlier one.
+        #expect(early.map { Swedish.calendar.component(.day, from: $0.date) } == [7, 9])
+        #expect(early[0].title.contains("Labb") && !early[0].title.contains("liten"))
+        #expect(Set(Reminders.plan(items, now: now, lead: 3).map(\.id)).count == 5)
+    }
+}
+
 @Suite struct BackupTests {
     private let files = FileManager.default
 
@@ -76,6 +93,9 @@ import Testing
         defer { defaults.removePersistentDomain(forName: name) }
         defaults.set("kept", forKey: "theme")
         defaults.set(true, forKey: "mailConnected")
+        defaults.set(1.2, forKey: "zoomLevel")
+        defaults.set("viking", forKey: SnowVoice.key)
+        defaults.set(AIProvider.antigravity.rawValue, forKey: AIProvider.key)
 
         let zip = base.appending(path: "copy.zip")
         let backup = Backup(folder: folder)
@@ -84,12 +104,19 @@ import Testing
         try files.removeItem(at: folder.appending(path: "Study/Files/a.pdf"))
         defaults.set("changed", forKey: "theme")
         defaults.set(false, forKey: "mailConnected")
+        defaults.set(0.8, forKey: "zoomLevel")
+        defaults.removeObject(forKey: SnowVoice.key)
+        defaults.set(AIProvider.claude.rawValue, forKey: AIProvider.key)
+        defaults.set(true, forKey: "calendarToClaude")
 
         try backup.prepareRestore(from: zip)
         backup.applyPendingRestore(defaults: defaults)
         #expect(Backup.run("SELECT v FROM t", on: database) == "before")
         #expect(files.fileExists(atPath: folder.appending(path: "Study/Files/a.pdf").path))
         #expect(defaults.string(forKey: "theme") == "kept")
+        #expect(defaults.double(forKey: "zoomLevel") == 1.2 && defaults.string(forKey: SnowVoice.key) == "viking")
+        // A yes to Claude does not follow along to Gemini.
+        #expect(defaults.string(forKey: AIProvider.key) == "antigravity" && defaults.object(forKey: "calendarToClaude") == nil)
         // Connections are never part of a backup.
         #expect(defaults.bool(forKey: "mailConnected") == false)
     }

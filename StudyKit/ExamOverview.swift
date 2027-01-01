@@ -13,6 +13,9 @@ struct ExamStatus: Equatable {
 
 /// What is worth doing next, most pressing first.
 enum NextStep: Equatable {
+    /// Today's sitting, which the button for the next level leads into as well.
+    var isTodaysLevels: Bool { if case .today = self { true } else { false } }
+
     case analyse(Int)
     case moveMissed(Int)
     case today(TodayStudy)

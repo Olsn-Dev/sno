@@ -59,6 +59,11 @@ extension StudyStore {
         .sorted { $0.number < $1.number }
     }
 
+    /// The first level on the path that is not cleared, other than the one just done.
+    func nextLevel(_ courseKey: String, exam: Date?, after topic: String? = nil, now: Date = .now) -> String? {
+        levels(for: courseKey, exam: exam, now: now).first { $0 != topic && !isPassed(courseKey, $0) }
+    }
+
     /// Ticks the day off once every level planned for it is cleared.
     func meetGoalIfCleared(_ courseKey: String, exam: Date?, now: Date = .now) {
         guard let today = today(courseKey, exam: exam, now: now), !today.isRehearsal else { return }
@@ -80,6 +85,15 @@ extension StudyStore {
     var goalDays: Int {
         Set(studies.values.flatMap { $0.goals + $0.levelDays + $0.passed.values }
             .map { Swedish.calendar.startOfDay(for: $0) }).count
+    }
+
+    /// How it goes in the topics that have been practised enough to say, as an average. Nil before that.
+    func confidence(in courseKeys: [String]) -> Double? {
+        let known = courseKeys.flatMap { key in
+            let events = study(key).events
+            return Set(events.map { $0.topic.lowercased() }).compactMap { Mastery.of($0, in: events) }
+        }
+        return known.isEmpty ? nil : known.reduce(0, +) / Double(known.count)
     }
 
     /// Study days in a row, over the courses given. One cleared level is enough for a day. Only planned days

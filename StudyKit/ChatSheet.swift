@@ -38,6 +38,12 @@ extension ChatTurn {
     }
 }
 
+/// A message that is not sent yet.
+struct ChatDraft: Equatable {
+    var text = ""
+    var pictures: [Data] = []
+}
+
 /// A course's chat as it is saved.
 struct SavedChat: Codable {
     var turns: [ChatTurn]
@@ -72,6 +78,7 @@ extension StudyStore {
 
     func clearChat(_ courseKey: String) {
         stopChat(courseKey)
+        chatDrafts[courseKey] = nil
         guides[courseKey] = nil
         removePictures((chats[courseKey] ?? []).flatMap(\.pictures))
         chats[courseKey] = nil
@@ -158,7 +165,7 @@ extension StudyStore {
         let chat = chat ?? courseKey
         let earlier = chats[chat] ?? []
         let history = earlier.compactMap { turn in
-            turn.answer.map { (question: turn.said, answer: $0.text) }
+            turn.answer.map { (question: turn.said, answer: Figure.described($0.text)) }
         }
         var turn = ChatTurn(question: question)
         guard let attached = attach(pictures, to: &turn, in: chat, earlier: earlier.suffix(Tutor.historyLimit)) else { return }
@@ -206,6 +213,7 @@ extension StudyStore {
             }
         }
 
+        let drawing = Figure.rules(for: question, always: drawsFigures())
         do {
             var sent = selection.text
             var imageCount = 0
@@ -215,13 +223,15 @@ extension StudyStore {
             while true {
                 try Task.checkCancellation()
                 let said = (note ?? Tutor.fallbackNote(mayAsk: mayAsk)) + (hasPictures ? "\n\n" + Tutor.pictureNote : "")
+                    + (history.isEmpty ? "" : "\n\n" + Tutor.standaloneNote)
                 let prompt = Tutor.prompt(question: question, history: history, pages: selection.text, documents: ids,
-                                          totalPages: all.count, topics: topics, note: said)
+                                          totalPages: all.count, topics: topics, note: said,
+                                          memory: chatMemory().limit(guided: false))
                 let images = selection.images.map { (file: file(for: $0.documentID), page: $0) }
                 imageCount = images.count
                 let reply = try await self.ask(await Self.blocks(prompt: prompt, images: images, documents: ids)
                                                    + ChatPictures.blocks(attached, new: !pictures.isEmpty),
-                                               Tutor.system + Persona.rules(), model)
+                                               Tutor.system + Persona.rules() + (drawing ?? ""), model)
                 answer = Tutor.answer(from: reply, pages: selection.text, documents: ids)
                 guard !answer.found, mayAsk, !answer.search.isEmpty else { break }
                 rounds += 1
@@ -244,9 +254,12 @@ extension StudyStore {
             answer.fromTypedBook = fromTypedBook
             try Task.checkCancellation()
             // The web gets only the words, which say too little when the question is about a picture.
-            if !answer.found, answer.relevant, note == nil, !hasPictures, webSearchAllowed() {
+            // A figure that was asked for is the answer, and the web would only replace it with text.
+            let drawn = Figure.isAsked(in: question) && Figure.isIn(answer.text)
+            if !answer.found, answer.relevant, note == nil, !hasPictures, !drawn, webSearchAllowed() {
                 do {
-                    let asked = "Course: \(courseName.isEmpty ? "university course" : courseName)\nQuestion: \(question)"
+                    let asked = "Course: \(courseName.isEmpty ? "university course" : courseName)\n"
+                        + Tutor.webQuestion(question, standalone: answer.standalone, earlier: history.map(\.question), pages: sent)
                     let web = try await searchWeb(asked, Self.webSystem, model)
                     answer = TutorAnswer(text: web.text, found: false, citations: [], rejected: 0, source: .web,
                                          links: web.links)
@@ -271,6 +284,23 @@ extension StudyStore {
         }
         chats[chat, default: []].append(turn)
         return turn.error == nil ? picturesToSend(turn.pictures, earlier: earlier) : nil
+    }
+
+    /// Switches guided learning back on where it was, with what was said before. False when the chat has had none.
+    func resumeGuide(_ chat: String) -> Bool {
+        guard guides[chat] == nil, let start = chats[chat]?.firstIndex(where: \.guided) else { return false }
+        guides[chat] = GuideState(start: start)
+        return true
+    }
+
+    /// Takes away a last message that got no answer, and gives back what was sent.
+    func takeBackFailed(_ chat: String) -> ChatDraft? {
+        guard let last = chats[chat]?.last, last.error != nil, last.answer == nil else { return nil }
+        let draft = ChatDraft(text: last.question,
+                              pictures: last.pictures.compactMap(pictureFile).compactMap { try? Data(contentsOf: $0) })
+        chats[chat]?.removeLast()
+        removePictures(last.pictures)
+        return draft
     }
 
     /// Switches guided learning on and lets Snø start.
@@ -303,7 +333,7 @@ extension StudyStore {
             guides[chat] = state
         }
         let earlier = (chats[chat] ?? []).dropFirst(state.start)
-        let history = earlier.compactMap { turn in turn.answer.map { (question: turn.said, answer: $0.text) } }
+        let history = earlier.compactMap { turn in turn.answer.map { (question: turn.said, answer: Figure.described($0.text)) } }
         var turn = ChatTurn(question: message, guided: true)
         guard let attached = attach(pictures, to: &turn, in: chat, earlier: earlier.suffix(Guide.historyLimit)) else { return }
 
@@ -317,7 +347,8 @@ extension StudyStore {
         if tooBig, !attached.isEmpty { extra += " " + (await ChatPictures.words(in: attached)) }
         let pages = Tutor.chatSelection(from: all, question: focus, extra: extra, limit: Guide.materialLimit).text
         do {
-            let prompt = Guide.prompt(message: message, history: history, pages: pages, topic: topic)
+            let prompt = Guide.prompt(message: message, history: history, pages: pages, topic: topic,
+                                      memory: chatMemory().limit(guided: true))
             var system = Guide.system(resistance: command.resistance ?? resistance, mode: state.mode)
             // A level of a course with a chosen approach gets a plan of its own.
             let level = chat != courseKey && !topic.isEmpty ? topic.lowercased() : nil
@@ -326,7 +357,7 @@ extension StudyStore {
                 system += Guide.levelRules(approach: study(courseKey).approach?.teaching(note: note),
                                            plan: study(courseKey).levelPlans[level])
             }
-            system += Persona.rules()
+            system += Persona.rules() + (Figure.rules(for: message, always: drawsFigures()) ?? "")
             // Asked for, or the first guided question of a new day.
             let done = study(courseKey).recapped.map { Calendar.current.isDateInToday($0) } ?? false
             let started = repeating ? study(courseKey).recap(beforeToday: false)
@@ -362,8 +393,12 @@ extension StudyStore {
         case .notLoggedIn: String(localized: "Claude Code är inte inloggad. Guiden under Inställningar visar hur du loggar in.")
         case .notSubscription(let method): String(localized: "Avbröt: inloggningen är inte ett Claude-abonnemang (\(method)).")
         case .unsafeSession: String(localized: "Avbröt: Claude fick verktyg som den inte ska ha.")
-        case .noAnswer, nil: String(localized: "Inget svar från Claude. Gränsen kan vara nådd, se Inställningar.")
+        case .noAnswer, nil: offline ?? String(localized: "Inget svar från Claude. Gränsen kan vara nådd, se Inställningar.")
         }
+    }
+
+    private static var offline: String? {
+        Connection.isOffline ? String(localized: "Ingen internetanslutning. Försök igen när du är uppkopplad.") : nil
     }
 
     private static func describe(_ error: AntigravityCLI.Failure) -> String {
@@ -371,7 +406,7 @@ extension StudyStore {
         case .notInstalled: String(localized: "Antigravity CLI hittades inte. Guiden under Inställningar visar hur du installerar.")
         case .notLoggedIn: String(localized: "Antigravity är inte inloggad. Guiden under Inställningar visar hur du loggar in.")
         case .unsafeSession: String(localized: "Avbröt: Gemini försökte använda ett verktyg.")
-        case .noAnswer: String(localized: "Inget svar från Gemini. Gränsen kan vara nådd, se Inställningar.")
+        case .noAnswer: offline ?? String(localized: "Inget svar från Gemini. Gränsen kan vara nådd, se Inställningar.")
         case .modelRefused: String(localized: "Gemini-modellen går inte att använda. Välj en annan under Inställningar.")
         }
     }
@@ -382,19 +417,26 @@ struct ChatView: View {
     let store: StudyStore
     @Environment(AppState.self) private var state
     @AppStorage("cladeModel") private var preferred = ClaudeModel.sonnet
-    @State private var question = ""
-    /// Attached to the message being written.
-    @State private var pictures: [Data] = []
     @State private var picking = false
     @State private var unread = false
     @State private var source: Citation?
     @State private var testing = false
     @AppStorage(Resistance.key) private var resistance = Resistance.normal
+    @AppStorage(ChatMemory.key) private var memory = ChatMemory.standard
     @FocusState private var focused: Bool
 
     private var chat: String { state.chatKey(for: courseKey) }
     private var turns: [ChatTurn] { store.chats[chat] ?? [] }
     private var waiting: Bool { store.isWaiting(chat) }
+    private var question: String {
+        get { store.chatDrafts[chat]?.text ?? "" }
+        nonmutating set { store.chatDrafts[chat, default: ChatDraft()].text = newValue }
+    }
+    /// Attached to the message being written.
+    private var pictures: [Data] {
+        get { store.chatDrafts[chat]?.pictures ?? [] }
+        nonmutating set { store.chatDrafts[chat, default: ChatDraft()].pictures = newValue }
+    }
     private var model: ClaudeModel { .forTask(.chat, preferred: preferred) }
     /// The sitting under way in this course, if any.
     private var session: StudySession? { state.studySession.flatMap { $0.courseKey == courseKey ? $0 : nil } }
@@ -443,7 +485,21 @@ struct ChatView: View {
                 .disabled(pictures.count >= ChatPictures.limit)
                 .help("Bifoga bilder eller PDF, högst 6 bilder eller sidor")
                 .accessibilityLabel("Bifoga bild")
-                TextField(guided ? "Ditt svar, eller /ledtråd …" : "Skriv en fråga …", text: $question, axis: .vertical)
+                PillMenu {
+                    Section("Hur mycket av chatten Snø minns") {
+                        ForEach(ChatMemory.allCases) { choice in
+                            Toggle(isOn: Binding(get: { memory == choice }, set: { _ in memory = choice })) {
+                                Text(verbatim: choice.title)
+                                Text(verbatim: choice.detail(guided: guided))
+                            }
+                        }
+                    }
+                } label: {
+                    Label { Text("Minne: \(memory.title)") } icon: { Image(systemName: "brain") }
+                }
+                .help(Text(verbatim: memory.detail(guided: guided)))
+                .accessibilityLabel("Snøs minne: \(memory.title)")
+                TextField(guided ? "Ditt svar, eller /ledtråd …" : "Skriv en fråga …", text: Binding(get: { question }, set: { question = $0 }), axis: .vertical)
                     .snoField()
                     .lineLimit(1...4)
                     .focused($focused)
@@ -487,39 +543,73 @@ struct ChatView: View {
         }
     }
 
-    /// The switch for guided learning, and what belongs to it while it is on.
+    /// The switch for guided learning, and what belongs to it while it is on. On two rows when one is too narrow.
     private var guideBar: some View {
-        HStack(spacing: 8) {
-            PillButton(title: guided ? "Guidat läge på" : "Guidat läge", icon: "graduationcap", style: guided ? .gold : .light) {
-                if guided {
-                    store.guides[chat] = nil
-                } else {
-                    let topic = topic
-                    let chat = chat
-                    store.runChat(chat) {
-                        await store.startGuide(courseKey: courseKey, model: model, resistance: resistance, topic: topic, chat: chat)
-                    }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                guideSwitch
+                helpButtons
+                Spacer(minLength: 8)
+                chatButtons
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    guideSwitch
+                    Spacer(minLength: 8)
+                    chatButtons
+                }
+                HStack(spacing: 8) { helpButtons }
+            }
+        }
+    }
+
+    @ViewBuilder private var guideSwitch: some View {
+        PillButton(title: guided ? "Guidat läge på" : "Guidat läge", icon: "graduationcap", style: guided ? .gold : .light) {
+            if guided {
+                store.guides[chat] = nil
+            } else if !store.resumeGuide(chat) {
+                let topic = topic
+                let chat = chat
+                store.runChat(chat) {
+                    await store.startGuide(courseKey: courseKey, model: model, resistance: resistance, topic: topic, chat: chat)
                 }
             }
-            .disabled(waiting)
-            if guided {
-                PillMenu {
-                    ForEach(Resistance.allCases) { choice in
-                        Button(choice.title) { resistance = choice }
-                    }
-                } label: {
-                    Text(verbatim: resistance.title)
+        }
+        .fixedSize()
+        .disabled(waiting)
+        if guided {
+            PillMenu {
+                ForEach(Resistance.allCases) { choice in
+                    Button(choice.title) { resistance = choice }
                 }
-                .help("Hur mycket hjälp du får")
-                PillButton(title: "Ledtråd", icon: "lightbulb") { send("/ledtråd") }.disabled(waiting)
-                PillButton(title: "Hur går det?") { send("/status") }.disabled(waiting)
+            } label: {
+                Text(verbatim: resistance.title)
+            }
+            .help("Hur mycket hjälp du får")
+        }
+    }
+
+    @ViewBuilder private var helpButtons: some View {
+        Group {
+            if guided {
+                PillButton(title: "Ledtråd", icon: "lightbulb") { send("/ledtråd") }
+                PillButton(title: "Hur går det?") { send("/status") }
+            }
+            if turns.contains(where: { $0.answer != nil }) {
+                PillButton(title: "Rita det", icon: "pencil.and.outline") { send(Figure.request) }
+                    .help("Snø ritar en figur till det ni pratar om")
             }
             if store.study(courseKey).recap(beforeToday: false) != nil {
                 PillButton(title: "Repetera", icon: "arrow.clockwise") { repeatWeak() }
-                    .disabled(waiting)
                     .help("Gå igenom det du hade svårast för senast")
             }
-            Spacer(minLength: 8)
+        }
+        .fixedSize()
+        .disabled(waiting)
+    }
+
+    @ViewBuilder private var chatButtons: some View {
+        Group {
             if !turns.isEmpty {
                 PillButton(title: "Ny chatt", icon: "square.and.pencil") { confirmClear = true }
                     .disabled(waiting)
@@ -529,6 +619,7 @@ struct ChatView: View {
                     .disabled(store.isBusy(courseKey, "level"))
             }
         }
+        .fixedSize()
     }
 
     private func repeatWeak() {
@@ -537,7 +628,7 @@ struct ChatView: View {
         let chat = chat
         if store.guides[chat] == nil { store.guides[chat] = GuideState(start: turns.count) }
         store.runChat(chat) {
-            await store.guide(String(localized: "Repetera det jag hade svårast för."), courseKey: courseKey, model: model,
+            await store.guide(Guide.repeatMessage, courseKey: courseKey, model: model,
                               resistance: resistance, topic: topic, chat: chat, repeating: true)
         }
     }
@@ -582,6 +673,9 @@ struct ChatView: View {
                         .font(.app(10)).foregroundStyle(Paint.muted)
                 } else if let error = turn.error {
                     Text(verbatim: error).font(.app(13)).foregroundStyle(Paint.warning)
+                    if turn.id == turns.last?.id {
+                        PillButton(title: "Försök igen", icon: "arrow.clockwise") { retry() }
+                    }
                 } else {
                     ThinkingSnow(text: turn.guided ? "Snø tänker …" : "Läser materialet …", showsMascot: false).frame(width: 270)
                 }
@@ -617,12 +711,7 @@ struct ChatView: View {
             }
             .font(.app(13, .bold))
         }
-        ForEach(Array(AnswerPart.split(answer.text).enumerated()), id: \.offset) { _, part in
-            switch part {
-            case .text(let text): Text(verbatim: text).font(.app(13)).textSelection(.enabled)
-            case .formula(let source): FormulaView(source: source)
-            }
-        }
+        AnswerText(text: answer.text)
         if turn.webFailed {
             Text("Webbsökningen gick inte att göra den här gången.").font(.app(11)).foregroundStyle(Paint.warning)
         }
@@ -674,6 +763,12 @@ struct ChatView: View {
         question = ""
         pictures = []
         send(text, pictures: sent)
+    }
+
+    private func retry() {
+        guard let failed = store.takeBackFailed(chat) else { return }
+        // The same button as before, since the words alone do not say what to repeat.
+        if failed.text == Guide.repeatMessage, guided { repeatWeak() } else { send(failed.text, pictures: failed.pictures) }
     }
 
     private func send(_ text: String, pictures: [Data] = []) {

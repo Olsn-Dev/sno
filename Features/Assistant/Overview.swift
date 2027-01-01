@@ -70,7 +70,7 @@ enum Overview {
                                       fromCalendar: state.usesRealCalendar || state.feed != nil))
         }
         let listed = Set(exams.map(\.id))
-        for event in state.events where event.end >= now && event.start < end && !listed.contains(event.id) {
+        for event in state.events where event.end >= now && event.start < end && !listed.contains(event.id) && !state.isHandedIn(event) {
             // A deadline also shown in the calendar is listed once, as the assignment. When unsure both are shown,
             // since a double is harmless and a hidden deadline is not.
             if event.source == .feed, deadlines.contains(where: {

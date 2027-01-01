@@ -13,6 +13,8 @@ struct PlanAdjustments: Codable, Equatable, Sendable {
     var focus: [String: Double] = [:]
     /// Days set by hand, by their date. An empty list is a day whose pass was moved away.
     var fixed: [Date: [String]] = [:]
+    /// Levels on those days that were cleared already when the day was set, and are there to be repeated.
+    var repeats: [Date: [String]]?
 }
 
 /// The few things that can be done to a plan. Rules and Claude can only ask for these.
@@ -65,6 +67,7 @@ extension PlanAdjustments {
             case .restart:
                 result.start = today
                 result.fixed = [:]
+                result.repeats = nil
                 done = true
             }
         }

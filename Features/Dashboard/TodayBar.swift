@@ -28,7 +28,7 @@ struct TodayBar: View {
             }
             if let next = left.first {
                 PillButton(title: "Nästa nivå", icon: "play.fill", style: .dark) {
-                    state.beginLevel(next.level.topic, course: next.course.key)
+                    state.beginGuidedLevel(next.level.topic, course: next.course.key, store: store)
                 }
             }
         }

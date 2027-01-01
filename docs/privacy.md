@@ -11,11 +11,12 @@ The chat of each course is saved on your Mac, in Snø's own folder, until you st
 
 | To | What | When |
 | --- | --- | --- |
-| Claude (Anthropic) | The question, relevant pages of the course material, and for grading your solution and photos | When you use the study tutor |
+| Claude (Anthropic) | The question, as much of the earlier chat as you choose under the memory in the chat (the last 2, 8 or 24 answers), relevant pages of the course material, and for grading your solution and photos | When you use the study tutor |
 | Claude | Pictures and PDF pages you attach in the chat, the latest ones also with your follow-up questions | Only when you press Send, in the chat or in the notch |
+| Claude | Instructions for how to describe a figure, which Snø then draws on your Mac. Follow-up questions only carry the title of an earlier figure | When you ask for a figure, or always if Snø may draw when it explains |
 | Claude | More pages of the material | When the first ones were not enough, at most two more rounds |
-| Claude, and its web search | The question and the course's name, nothing from the material | When the material does not have the answer and web search is on in Settings |
-| Claude | What you write in guided mode, earlier turns of that round and pages about the topic | While guided mode is on |
+| Claude, and its web search | The question and the course's name. A follow-up is rewritten so that it can be understood without the chat, or sent with your two questions before it. No text from the material | When the material does not have the answer and web search is on in Settings |
+| Claude | What you write in guided mode, earlier turns of that round (the last 8, 16 or 40, by the same choice) and pages about the topic | While guided mode is on |
 | Claude | The topic, pages about it and your answers | When you take a level's test |
 | Claude | The table of contents of the course book (or the book name and contents you typed), and the topics of today's session | When you ask about pages or chapters, or ask a question during a study session |
 | Claude | Each old exam in full, once | When you analyse old exams |
@@ -40,7 +41,8 @@ macOS clears them. What Google keeps is governed by your Antigravity account's t
 ## Web search
 
 It is the only tool the AI is ever given, and only for one separate request that holds the question and the course's
-name. It can be turned off under Settings. Claude is started with its search tool alone. Antigravity is started with
+name. A follow-up such as "yes please" is first rewritten as a question of its own. If that one copies text from your
+material, your own last two questions are sent along instead. It can be turned off under Settings. Claude is started with its search tool alone. Antigravity is started with
 its search tool, and every other call is denied and stops the program. What the search finds may be wrong, and the
 answer is marked as coming from the web.
 

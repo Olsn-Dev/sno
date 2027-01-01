@@ -17,6 +17,13 @@ extension [FocusEntry] {
         }
     }
 
+    /// The time of each of the days, over all courses, in seconds.
+    func perDay(_ days: [Date]) -> [Int] {
+        days.map { day in
+            filter { Swedish.calendar.isDate($0.day, inSameDayAs: day) }.reduce(0) { $0 + $1.seconds }
+        }
+    }
+
     /// All time and this week's, in seconds.
     func time(for course: String, now: Date = .now) -> (total: Int, week: Int) {
         let own = filter { $0.course == course }

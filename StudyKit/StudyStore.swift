@@ -105,6 +105,8 @@ final class StudyStore {
     var usageProvider: AIProvider?
     @ObservationIgnored var usageRead: Date?
     var drafts: [String: Draft] = [:]
+    /// What is being written in each chat, kept while the student looks at something else.
+    var chatDrafts: [String: ChatDraft] = [:]
     /// Apple's model on the Mac. Off unless the app turns it on, so that tests never depend on it.
     @ObservationIgnored var local = LocalModel.none
     /// Reads the text in the picture of a page. Off unless the app turns it on, like the local model.
@@ -139,6 +141,9 @@ final class StudyStore {
     @ObservationIgnored var searchWeb: @Sendable (String, String, ClaudeModel) async throws -> WebAnswer = { prompt, system, model in
         try await AI.searchWeb(prompt, system: system, model: model)
     }
+    /// Whether Snø draws when it explains, without being asked.
+    @ObservationIgnored var chatMemory: @MainActor () -> ChatMemory = { .current }
+    @ObservationIgnored var drawsFigures: @MainActor () -> Bool = { UserDefaults.standard.bool(forKey: Figure.key) }
     @ObservationIgnored var webSearchAllowed: @MainActor () -> Bool = {
         UserDefaults.standard.object(forKey: "webSearch") as? Bool ?? true
     }

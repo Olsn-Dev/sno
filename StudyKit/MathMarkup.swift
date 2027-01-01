@@ -184,13 +184,22 @@ enum MathMarkup {
     }
 }
 
-/// An answer split into running text and formulas that stand on their own.
+/// An answer split into running text, formulas that stand on their own and figures.
 enum AnswerPart: Equatable {
     case text(String)
     case formula(String)
+    case figure(Figure)
+    /// A figure was meant to be here but could not be read.
+    case brokenFigure
 
     static func split(_ answer: String) -> [AnswerPart] {
-        answer.components(separatedBy: "$$").enumerated().compactMap { index, piece in
+        Figure.pieces(of: answer).flatMap { piece in
+            piece.isFigure ? [Figure.read(piece.text).map(AnswerPart.figure) ?? .brokenFigure] : formulas(in: piece.text)
+        }
+    }
+
+    private static func formulas(in text: String) -> [AnswerPart] {
+        text.components(separatedBy: "$$").enumerated().compactMap { index, piece in
             let trimmed = piece.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return nil }
             return index.isMultiple(of: 2) ? .text(readable(trimmed)) : .formula(trimmed)

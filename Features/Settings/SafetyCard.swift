@@ -1,8 +1,38 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Reminders and backup.
-struct SafetyCard: View {
+struct RemindersCard: View {
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Påminnelser").font(.app(20, .medium))
+                SettingRow("Påminn mig kvällen före deadlines och tentor", isOn: Binding(
+                    get: { state.remindersOn }, set: { on in Task { await state.setReminders(on) } }))
+                if state.remindersOn {
+                    SettingRow("Inlämningar och tentor") {
+                        PillPicker(title: "Påminn även", selection: Binding(
+                            get: { state.reminderLead }, set: { state.reminderLead = $0 }), options: [0, 2, 3, 7]) {
+                            switch $0 {
+                            case 0: String(localized: "Nej, bara kvällen före")
+                            case 7: String(localized: "En vecka före")
+                            default: String(localized: "\($0) dagar före")
+                            }
+                        }
+                    }
+                    SettingRow("Påminn mig om dagens nivåer kl. 17", isOn: Binding(
+                        get: { state.dailyReminderOn }, set: { state.dailyReminderOn = $0 }))
+                }
+                if let problem = state.reminderProblem {
+                    Text(verbatim: problem).font(.app(12)).foregroundStyle(Paint.warning)
+                }
+            }
+        }
+    }
+}
+
+struct BackupCard: View {
     @Environment(AppState.self) private var state
     @State private var message: String?
     @State private var chosen: URL?
@@ -10,18 +40,7 @@ struct SafetyCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Notiser och säkerhetskopia").font(.app(20, .medium))
-                Toggle("Påminn mig kvällen före deadlines och tentor", isOn: Binding(
-                    get: { state.remindersOn }, set: { on in Task { await state.setReminders(on) } }))
-                    .font(.app(13))
-                if state.remindersOn {
-                    Toggle("Påminn mig om dagens nivåer kl. 17", isOn: Binding(
-                        get: { state.dailyReminderOn }, set: { state.dailyReminderOn = $0 }))
-                        .font(.app(13))
-                }
-                if let problem = state.reminderProblem {
-                    Text(verbatim: problem).font(.app(12)).foregroundStyle(Paint.warning)
-                }
+                Text("Säkerhetskopia").font(.app(20, .medium))
                 HStack {
                     PillButton(title: "Spara säkerhetskopia", icon: "square.and.arrow.down", action: save)
                     PillButton(title: "Återställ från kopia", icon: "arrow.uturn.backward", action: choose)

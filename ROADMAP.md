@@ -6,7 +6,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 - **A new launch video** that shows the app as it looks today.
 - **Level pacing:** check that the levels, much shorter in 0.4.0, really take about 10 minutes.
-- **Smaller fixes** found while using 1.1.1 day to day.
+- **Smaller fixes** found while using 1.2.0 day to day.
 
 ## Later
 
@@ -15,6 +15,7 @@ Where Snø is going. Nothing here has a date, and the order can change with what
 
 ## Done
 
+- **1.2.0:** Snø draws figures and graphs in the chat, a study calendar with what to study each week and the whole plan up to the exam, levels that can be dragged to another day, a memory of the chat that is chosen in it, settings in groups, a profile with rank, study time and courses, Next level in Courses, hand-ins that can be ticked off, earlier reminders, and a chat that keeps the thread when it searches the web.
 - **1.1.1:** the calendar of the course platform, read from its link, with hand-ins in the calendar, on the dashboard and in the reminders.
 - **1.1.0:** pictures and PDFs in the chat, and a button in the notch that sends a screenshot or a file to the chat of the course.
 - **1.0.5:** a day ended with Done for today and nothing cleared is a day off for the streak, and the music bars that do not follow the sound move to a beat.

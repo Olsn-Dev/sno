@@ -17,9 +17,11 @@ struct Backup {
     }
 
     static let format = 1
-    static let settingKeys = ["theme", "zoom", "aura", "reducedMotion", "calendarHeight", "calendarColors", "calendarRoles",
+    static let settingKeys = ["theme", "zoomLevel", "aura", "reducedMotion", "calendarHeight", "calendarColors", "calendarRoles",
                               "cladeModel", "badges", "tutorialSeen", "focusMethod", "focusOwn", "ownTasks",
-                              "keptCourses"]
+                              "keptCourses", "mascotStyle", Hours.key, "refreshLevels", AIProvider.key,
+                              AntigravityCLI.modelKey, "webSearch", "drawFigures", ChatMemory.key, Resistance.key, SnowVoice.key, SnowAttitude.key,
+                              "notchOn", "notchOpenDelay", "notchCloseDelay", "notchCloseAsOpen", "reminderLead", "handedIn"]
     private static let stores = ["Courses.store", "Study/Study.store"]
     private static let plain = ["tasks.json", "focus.json", "Study/Files"]
     private var files: FileManager { .default }
@@ -105,6 +107,12 @@ struct Backup {
         }
         if let data = try? Data(contentsOf: pending.appending(path: "settings.plist")),
            let settings = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] {
+            // A yes to one AI is not a yes to another, see `AppState.aiProvider`.
+            let provider = defaults.string(forKey: AIProvider.key) ?? AIProvider.claude.rawValue
+            if let restored = settings[AIProvider.key] as? String, restored != provider {
+                defaults.removeObject(forKey: "calendarToClaude")
+                defaults.removeObject(forKey: "mailToClaude")
+            }
             for key in Self.settingKeys {
                 if let value = settings[key] { defaults.set(value, forKey: key) }
             }

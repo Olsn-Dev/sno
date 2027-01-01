@@ -51,6 +51,45 @@ import Testing
         #expect(sent.calls.withLock { $0[0].system }.contains("Bilder från studenten"))
     }
 
+    @Test func theGuideGoesOnWhereItWasSwitchedOff() async throws {
+        let sent = Sent()
+        let store = try store(sent)
+        #expect(!store.resumeGuide("a"))
+        await store.ask("Före guiden", courseKey: "a", model: .sonnet)
+        await store.startGuide(courseKey: "a", model: .sonnet, resistance: .normal, topic: "Moment")
+        await store.guide("Mitt första svar", courseKey: "a", model: .sonnet, resistance: .normal, topic: "Moment")
+        store.guides["a"] = nil
+        await store.ask("okej visst", courseKey: "a", model: .sonnet)
+        #expect(store.resumeGuide("a") && store.chats["a"]?.count == 4)
+        await store.guide("Och sen?", courseKey: "a", model: .sonnet, resistance: .normal, topic: "Moment")
+        #expect(sent.text(4).contains("Mitt första svar") && sent.text(4).contains("okej visst"))
+        #expect(!sent.text(4).contains("Före guiden"))
+    }
+
+    @Test func theNextLevelOpensGuidedAlsoWhenTheGuideWasOff() async throws {
+        let store = try store(Sent())
+        let state = AppState(store: .inMemory())
+        let chat = StudySession.levelChat("a", "Moment")
+        state.beginGuidedLevel("Moment", course: "a", store: store)
+        // The chat itself starts a new level, so nothing is set beforehand.
+        #expect(state.studySession?.isLevel == true && state.chatKey(for: "a") == chat && state.studyTool(for: "a") == .chat)
+        #expect(store.guides[chat] == nil)
+        await store.startGuide(courseKey: "a", model: .sonnet, resistance: .normal, topic: "Moment", chat: chat)
+        store.guides[chat] = nil
+        state.beginGuidedLevel("Moment", course: "a", store: store)
+        #expect(store.guides[chat] == GuideState(start: 0) && store.chats[chat]?.count == 1)
+    }
+
+    @Test func aFailedMessageCanBeSentAgainWithItsPictures() async throws {
+        let store = try store(Sent())
+        store.ask = { _, _, _ in throw ClaudeCLI.Failure.noAnswer }
+        await store.ask("Vad är det här?", courseKey: "a", model: .sonnet, pictures: [one])
+        // The Mac is online here, so the network is not blamed.
+        #expect(store.chats["a"]?.last?.error?.contains("Gränsen kan vara nådd") == true && saved.count == 1)
+        #expect(store.takeBackFailed("a") == ChatDraft(text: "Vad är det här?", pictures: [one]))
+        #expect(store.chats["a"]?.isEmpty == true && saved.isEmpty && store.takeBackFailed("a") == nil)
+    }
+
     @Test func aPictureFromBeforeTheGuideIsNotSentAgain() async throws {
         let sent = Sent()
         let store = try store(sent)

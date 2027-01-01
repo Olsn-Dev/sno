@@ -91,6 +91,24 @@ import Testing
         #expect(!later.contains { $0.title.hasPrefix("Labb") || $0.overdue })
     }
 
+    @Test func aTickedOffDeadlineIsNotRemindedOfAndCanBeTakenBack() async throws {
+        let state = await connected()
+        let lab = try #require(state.events.first { $0.title.hasPrefix("Labb") })
+        let talk = try #require(state.events.first { $0.title == "Seminarium" })
+        func titles() -> [String] { Overview.items(state: state, study: nil, now: now).map(\.title) }
+        state.setHandedIn(lab.id, true)
+        #expect(state.isHandedIn(lab) && !titles().contains(lab.title) && titles().contains(talk.title))
+        #expect(!state.notices(now: now).contains { $0.title == lab.title })
+        // Still in the calendar, and ticked at the next start.
+        #expect(state.events.contains { $0.id == lab.id })
+        #expect(AppState(store: .inMemory(), defaults: state.defaults, feed: services).isHandedIn(lab))
+        state.setHandedIn(lab.id, false)
+        #expect(titles().contains(lab.title))
+        state.setHandedIn(lab.id, true)
+        state.disconnectFeed()
+        #expect(state.handedIn.isEmpty)
+    }
+
     @Test func nothingIsSentToTheAIBeforeAYesAndTheLinkNever() async {
         let state = await connected()
         #expect(state.hasOwnData && state.calendarToClaude == nil)

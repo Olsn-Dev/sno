@@ -17,9 +17,15 @@ struct CoursesView: View {
     }
 
     var body: some View {
+        @Bindable var state = state
         let course = state.courses.first { $0.id == state.selectedCourse } ?? state.courses.first
         VStack(alignment: .leading, spacing: 14) {
-            PageHeader(title: Text("Kurser"), subtitle: Text(verbatim: course?.name ?? "")) {
+            PageHeader(title: Text("Kurser"), subtitle: state.showsStudyWeek ? Text("Pluggkalender") : Text(verbatim: course?.name ?? "")) {
+                if !state.courses.isEmpty, store != nil {
+                    CapsulePicker(options: [false, true], selection: $state.showsStudyWeek) {
+                        Text($0 ? "Pluggkalender" : "Kurs")
+                    }
+                }
                 PillButton(title: "Från skärmbild", icon: "camera.viewfinder") { state.overlay = .courseImport }
                 PillButton(title: "Ny kurs", icon: "plus", style: .dark) { state.overlay = .newCourse }
             }
@@ -29,7 +35,9 @@ struct CoursesView: View {
                     Text("Databasen kunde inte öppnas. Ändringar i kurser sparas inte.").font(.app(13, .medium))
                 }
             }
-            if let course {
+            if state.showsStudyWeek, !state.courses.isEmpty, let store {
+                StudyWeekView(store: store)
+            } else if let course {
                 ScrollView(.horizontal) {
                     HStack(spacing: 8) {
                         ForEach(state.courses) { item in

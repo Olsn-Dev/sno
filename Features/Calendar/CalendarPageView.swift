@@ -44,6 +44,7 @@ struct EventBlock: View {
     var compact = false
     /// Too low for two lines.
     var short = false
+    @Environment(AppState.self) private var state
 
     var body: some View {
         let style = EventStyle.of(event)
@@ -61,6 +62,7 @@ struct EventBlock: View {
         .clipShape(RoundedRectangle(cornerRadius: compact || short ? 8 : 15, style: .continuous))
         .foregroundStyle(style.text)
         .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
+        .opacity(state.isHandedIn(event) ? 0.45 : 1)
         .accessibilityElement(children: .combine)
         .opensDetails(of: event)
     }
@@ -134,6 +136,7 @@ struct CalendarPageView: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .background(style.fill, in: RoundedRectangle(cornerRadius: 9))
                                     .foregroundStyle(style.text)
+                                    .opacity(state.isHandedIn(event) ? 0.45 : 1)
                                     .opensDetails(of: event)
                             }
                         }
@@ -227,7 +230,7 @@ struct CalendarPageView: View {
     }
 
     private var upNext: some View {
-        let next = state.events.filter { $0.end > .now }.sorted { $0.start < $1.start }.prefix(5)
+        let next = state.events.filter { $0.end > .now && !state.isHandedIn($0) }.sorted { $0.start < $1.start }.prefix(5)
         return Card(padding: 18) {
             VStack(spacing: 10) {
                 HStack {

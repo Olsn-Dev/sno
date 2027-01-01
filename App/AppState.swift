@@ -57,10 +57,16 @@ final class AppState {
         set { baseEvents = newValue }
     }
     var mails = MockData.mails()
+    /// The courses page shows the study calendar instead of a course.
+    var showsStudyWeek = false
     var selectedCourse: String? {
-        didSet { defaults.set(selectedCourse, forKey: "selectedCourse") }
+        didSet {
+            defaults.set(selectedCourse, forKey: "selectedCourse")
+            // Whoever picks a course wants to see it.
+            showsStudyWeek = false
+        }
     }
-    var showsIntegrations = false
+    var settingsGroup = SettingsGroup.look
     /// The two halves of the study page.
     /// The tabs the student had open, so that they are open again next time. See `OpenTabs.swift`.
     var studyTools: [String: String] = [:] {
@@ -128,6 +134,10 @@ final class AppState {
     }
     /// Drawn with the rest of the calendar. Made once for each fetch, since the pages ask all the time.
     private(set) var feedEvents: [EventItem] = []
+    /// The deadlines of the calendar link that the student has ticked off.
+    var handedIn: Set<String> = [] {
+        didSet { defaults.set(handedIn.sorted(), forKey: "handedIn") }
+    }
     var feedProblem: String?
     var feedSyncing = false
     var materialCourses: Set<String> = []
@@ -236,6 +246,8 @@ final class AppState {
         tutorialSeen = self.defaults.bool(forKey: "tutorialSeen")
         remindersOn = self.defaults.bool(forKey: "remindersOn")
         dailyReminderOn = self.defaults.bool(forKey: "dailyReminderOn")
+        reminderLead = self.defaults.integer(forKey: "reminderLead")
+        handedIn = Set(self.defaults.stringArray(forKey: "handedIn") ?? [])
         notchOn = self.defaults.bool(forKey: "notchOn")
         notchFollowsMusic = self.defaults.bool(forKey: "notchFollowsMusic")
         notchOpenDelay = self.defaults.object(forKey: "notchOpenDelay") as? Double ?? 0.2
@@ -351,6 +363,10 @@ final class AppState {
     /// The optional reminder of today's levels. Only used while reminders are on.
     var dailyReminderOn = false {
         didSet { defaults.set(dailyReminderOn, forKey: "dailyReminderOn") }
+    }
+    /// How many days ahead a hand-in or an exam is reminded of as well. 0 for the evening before only.
+    var reminderLead = 0 {
+        didSet { defaults.set(reminderLead, forKey: "reminderLead") }
     }
     var remindersOn = false {
         didSet { defaults.set(remindersOn, forKey: "remindersOn") }

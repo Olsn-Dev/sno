@@ -19,6 +19,7 @@ extension View {
 
 private struct EventDetails: View {
     let event: EventItem
+    @Environment(AppState.self) private var state
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -33,6 +34,9 @@ private struct EventDetails: View {
             }
             if !event.calendarName.isEmpty {
                 Label { Text(verbatim: event.calendarName) } icon: { Image(systemName: "calendar") }
+            }
+            if event.deadline != nil {
+                Toggle("Inlämnad", isOn: Binding(get: { state.isHandedIn(event) }, set: { state.setHandedIn(event.id, $0) }))
             }
             if !event.notes.isEmpty {
                 Divider()

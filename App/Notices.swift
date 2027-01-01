@@ -25,7 +25,7 @@ extension AppState {
                                 page: .tasks, badge: badge(for: task)))
         }
         let end = calendar.date(byAdding: .day, value: 2, to: calendar.startOfDay(for: now))!
-        for event in events.sorted(by: { $0.start < $1.start }) where event.end > now && event.start < end && !event.allDay {
+        for event in events.sorted(by: { $0.start < $1.start }) where event.end > now && event.start < end && !event.allDay && !isHandedIn(event) {
             found.append(Notice(id: "event:\(event.id):\(event.start.timeIntervalSince1970)", icon: "calendar",
                                 title: event.title, detail: Overview.when(event.start, now: now), page: .calendar))
         }
